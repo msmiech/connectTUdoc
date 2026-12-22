@@ -29,7 +29,7 @@ public class SwaggerConfig {
     public Docket productApi() {
         return new Docket(DocumentationType.SWAGGER_2)
                 .select()
-                .apis(RequestHandlerSelectors.basePackage("at.ws18_ase_qse_03.backend"))
+                .apis(RequestHandlerSelectors.basePackage("at.connectTUdoc.backend"))
                 .paths(PathSelectors.any())
                 .build()
                 .apiInfo(apiInfo());

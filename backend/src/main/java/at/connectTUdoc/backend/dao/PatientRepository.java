@@ -37,7 +37,7 @@ public interface PatientRepository extends JpaRepository<Patient, Long> {
      * @param office - the office to search for
      * @return a list of patients where patients are not confirmed
      */
-    @Query("Select p from at.ws18_ase_qse_03.backend.model.Patient p where exists (Select a from Appointment a where a.office = :office AND a.patient = p) AND EXISTS (Select o from Office o where o = :office AND p not member of o.officePatients) ORDER BY p.lastName, p.firstName")
+    @Query("Select p from at.connectTUdoc.backend.model.Patient p where exists (Select a from Appointment a where a.office = :office AND a.patient = p) AND EXISTS (Select o from Office o where o = :office AND p not member of o.officePatients) ORDER BY p.lastName, p.firstName")
     List<Patient> getUnconfirmedPatients(@Param("office") Office office);
 
 }

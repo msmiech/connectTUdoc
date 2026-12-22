@@ -2,12 +2,6 @@ package at.connectTUdoc.backend.controller;
 
 import at.connectTUdoc.backend.dto.*;
 import at.connectTUdoc.backend.service.*;
-import at.docTUconnectr.backend.dto.*;
-import at.docTUconnectr.backend.service.*;
-import at.medconnect.backend.dto.*;
-import at.medconnect.backend.service.*;
-import at.ws18_ase_qse_03.backend.dto.*;
-import at.ws18_ase_qse_03.backend.service.*;
 import com.google.firebase.FirebaseException;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

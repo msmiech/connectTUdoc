@@ -1,9 +1,6 @@
 package at.connectTUdoc.backend.service;
 
 import at.connectTUdoc.backend.dao.*;
-import at.docTUconnectr.backend.dao.*;
-import at.medconnect.backend.dao.*;
-import at.ws18_ase_qse_03.backend.dao.*;
 import at.connectTUdoc.backend.dto.AppointmentDTO;
 import at.connectTUdoc.backend.model.Appointment;
 import at.connectTUdoc.backend.service.impl.AppointmentServiceImpl;

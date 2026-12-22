@@ -21,11 +21,6 @@ services:
     ports:
       - 9100:9100
       - 8443:8443
-  web:
-    build: ./web
-    ports:
-      - 8080:80
-      - 443:443
 networks:
   medconnect:
     driver: bridge

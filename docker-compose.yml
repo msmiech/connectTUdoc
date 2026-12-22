@@ -8,14 +8,17 @@ services:
     environment:
       - POSTGRES_DB=medconnect
       - POSTGRES_USER=medconnect
-      - POSTGRES_PASSWORD=1337
+      - POSTGRES_PASSWORD=${DB_PASSWORD:?copy .env.example to .env and set it}
     ports:
-      - 5432:5432
+      - 127.0.0.1:5432:5432
     restart: always
   backend:
     build: ./backend
     networks:
       - medconnect
+    environment:
+      - DB_PASSWORD=${DB_PASSWORD:?copy .env.example to .env and set it}
+      - SSL_KEY_STORE_PASSWORD=${SSL_KEY_STORE_PASSWORD:?copy .env.example to .env and set it}
     depends_on:
       - "db"
     ports:

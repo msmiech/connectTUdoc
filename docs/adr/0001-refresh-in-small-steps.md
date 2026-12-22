@@ -5,7 +5,7 @@
 
 ## Context
 
-The backend dates from 2019 and does not compile as published. Its versions no longer get security updates, and login is checked but permissions are not. It also has 196 test methods and working domain rules for appointments, offices and chats.
+The backend dates from 2019 and does not compile as published. Its versions no longer get security updates, and login is checked but permissions are not. It also has 194 active test methods and working domain rules for appointments, offices and chats.
 
 ## Options
 

@@ -1,7 +1,7 @@
 package at.connectTUdoc.backend.dto;
 
 import at.connectTUdoc.backend.model.MedWorkerType;
-import at.ws18_ase_qse_03.backend.model.*;
+import at.connectTUdoc.backend.model.*;
 
 import java.util.List;
 import java.util.Objects;

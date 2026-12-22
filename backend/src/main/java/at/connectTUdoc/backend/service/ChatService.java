@@ -1,9 +1,6 @@
 package at.connectTUdoc.backend.service;
 
 import at.connectTUdoc.backend.dto.*;
-import at.docTUconnectr.backend.dto.*;
-import at.medconnect.backend.dto.*;
-import at.ws18_ase_qse_03.backend.dto.*;
 
 import java.io.IOException;
 import java.util.List;

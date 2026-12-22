@@ -2,12 +2,6 @@ package at.connectTUdoc.backend.utils;
 
 import at.connectTUdoc.backend.dto.*;
 import at.connectTUdoc.backend.model.*;
-import at.docTUconnectr.backend.dto.*;
-import at.docTUconnectr.backend.model.*;
-import at.medconnect.backend.dto.*;
-import at.medconnect.backend.model.*;
-import at.ws18_ase_qse_03.backend.dto.*;
-import at.ws18_ase_qse_03.backend.model.*;
 import org.modelmapper.ModelMapper;
 
 import java.time.LocalDateTime;

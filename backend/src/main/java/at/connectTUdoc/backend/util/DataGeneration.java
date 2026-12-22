@@ -1,10 +1,7 @@
 package at.connectTUdoc.backend.util;
 
 import at.connectTUdoc.backend.model.*;
-import at.docTUconnectr.backend.model.*;
-import at.medconnect.backend.model.*;
 import at.connectTUdoc.backend.dto.OfficeHourDTO;
-import at.ws18_ase_qse_03.backend.model.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;

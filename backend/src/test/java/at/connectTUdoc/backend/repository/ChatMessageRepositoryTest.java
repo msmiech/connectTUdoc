@@ -10,7 +10,7 @@ import at.connectTUdoc.backend.model.ChatThread;
 import at.connectTUdoc.backend.model.Office;
 import at.connectTUdoc.backend.model.Patient;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import at.ws18_ase_qse_03.backend.model.*;
+import at.connectTUdoc.backend.model.*;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;

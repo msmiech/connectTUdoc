@@ -12,4 +12,4 @@ RUN mvn package -DskipTests
 EXPOSE 9100
 # HTTPS port
 EXPOSE 8443
-CMD ["java", "-agentlib:jdwp=transport=dt_socket,address=8000,server=y,suspend=n", "-jar","target/Backend.jar"]
+CMD ["java", "-jar","target/Backend.jar"]

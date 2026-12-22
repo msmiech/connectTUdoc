@@ -30,7 +30,7 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
       - name: Build and test
-        run: sh ./mvnw --batch-mode verify
+        run: sh ./mvnw --batch-mode -DforkCount=1C verify
       - name: Keep test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

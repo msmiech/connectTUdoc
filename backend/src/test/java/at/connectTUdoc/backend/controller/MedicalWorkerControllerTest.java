@@ -65,7 +65,7 @@ public class MedicalWorkerControllerTest extends AbstractWebTest {
                 ",\"specialities\":[{\"id\":3,\"specialityName\":\"Dentist\"}],\"type\":\"DOCTOR\"},"+
                 "{\"id\":4,\"uid\":\"igi3pmYNRRWeQurhojiX8fDJmGj2\",\"preTitle\":\"\",\"firstName\":\"Mist\",\"lastName\":\"Eria\",\"posTitle\":\"Dipl.Ing\",\"eMail\":\"mist.eria@dracu.la\""+
                 ",\"specialities\":[{\"id\":4,\"specialityName\":\"Common Allergic\"}],\"type\":\"ASSISTANT\"},"+
-                "{\"id\":5,\"uid\":\"Ea3D4hYZjAU8UNMM3JYpwACMI303\",\"preTitle\":\"\",\"firstName\":\"Manuel\",\"lastName\":\"Meister\",\"posTitle\":\"Dr.\",\"eMail\":\"manuel.meister@dracu.la\",\"privateKey\":\"\",\"publicKey\":\"\"" +
+                "{\"id\":5,\"uid\":\"Ea3D4hYZjAU8UNMM3JYpwACMI303\",\"preTitle\":\"\",\"firstName\":\"Manuel\",\"lastName\":\"Meister\",\"posTitle\":\"Dr.\",\"eMail\":\"manuel.meister@dracu.la\"" +
                 ",\"specialities\":[{\"id\":5,\"specialityName\":\"Technician\"}],\"type\":\"DOCTOR\"},"+
                 "{\"id\":6,\"uid\":\"V3ZYOd3fn5b8q7INqUG06Akh5uI3\",\"preTitle\":\"\",\"firstName\":\"Eva\",\"lastName\":\"Jung\",\"posTitle\":\"Dr.\",\"eMail\":\"eva.jung@dracu.la\""+
                 ",\"specialities\":[{\"id\":6,\"specialityName\":\"Psychology\"}],\"type\":\"DOCTOR\"}]",content);

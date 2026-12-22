@@ -489,7 +489,7 @@ class ChatFragment : Fragment() {
             ".jpg", /* suffix */
             storageDir /* directory */
         ).apply {
-            // Save a file: path for/home/vanessa/Downloads/import_medicine.sql use with ACTION_VIEW intents
+            // Save a file: path for use with ACTION_VIEW intents
             mCurrentPhotoPath = absolutePath
         }
     }

@@ -1,0 +1,13 @@
+# Known findings in the commit that published the 2019 project. They are gone from the current code.
+# History is not rewritten, because forks keep the old commits anyway.
+# Do not add findings from new commits here. Remove the secret and replace it instead.
+
+# Development passwords for a local database and keystore, no longer used
+c966744ffd019c8810bf3a4b6b1c739239f33a6a:backend/src/main/resources/application.properties:password-in-config:8
+c966744ffd019c8810bf3a4b6b1c739239f33a6a:backend/src/main/resources/application.properties:password-in-config:25
+c966744ffd019c8810bf3a4b6b1c739239f33a6a:docker-compose.yml:password-in-config:11
+c966744ffd019c8810bf3a4b6b1c739239f33a6a:docker-compose-remote.yml:password-in-config:11
+
+# Google Maps keys of the archived Android app, to be deleted in the Google Cloud console
+c966744ffd019c8810bf3a4b6b1c739239f33a6a:mobile/app/src/debug/res/values/google_maps_api.xml:google-api-key:23
+c966744ffd019c8810bf3a4b6b1c739239f33a6a:mobile/app/src/release/res/values/google_maps_api.xml:google-api-key:19

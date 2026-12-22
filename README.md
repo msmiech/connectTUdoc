@@ -32,7 +32,7 @@ The course set one central requirement: every request is checked by an external 
 
 ## Who built what
 
-**2018/19:** a team of five students. My part was the backend features (appointments, offices, chat storage, patient registration) and the web client. Teammates built the original login, the Android app and the deployment.
+**2018/19:** a team of five. My part was the backend features (appointments, offices, chat storage, patient registration) and the web client. Teammates built the original login, the Android app and the deployment.
 
 **Since December 2026:** the refresh is my work, done with AI assistance (Claude). AI writes most of the code and text. I decide on direction and design, and I review every pull request before it is merged. Each pull request says what AI did.
 

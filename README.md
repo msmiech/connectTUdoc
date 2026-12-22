@@ -2,7 +2,7 @@
 
 A prototype that connects patients and doctors' offices: office search, appointments, chat and patient registration. It started as a course project at TU Wien in winter 2018/19. Since December 2026, the backend is being refreshed step by step.
 
-> **Status: refresh in progress. The backend does not compile yet.** The version published in 2019 still refers to an old package name. Issue [#5](https://github.com/msmiech/connectTUdoc/issues/5) fixes this and brings the tests into CI.
+> **Status: refresh in progress.** The backend builds and its tests run in CI, still on the versions of 2019. The permission gaps below are open.
 
 This is a prototype for learning and demonstration. Do not use it for real patient data.
 

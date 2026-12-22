@@ -38,9 +38,6 @@ public class SwaggerConfig {
     private ApiInfo apiInfo() {
         return new ApiInfoBuilder().title("MedicalConnect")
                 .description("MedicalConnect API reference for developers")
-                .termsOfServiceUrl("https://reset.inso.tuwien.ac.at/")
-                .license("TU-Vienna License")
-                .licenseUrl("medconnect@gmail.com")
                 .version(applicationVersion)
                 .build();
     }

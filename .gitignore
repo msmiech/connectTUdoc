@@ -5,6 +5,11 @@
 # Keystore files
 *.jks
 *.keystore
+*.p12
+
+# Local secrets
+.env
+*serviceAccountKey.json
 
 # macOS stuff
 .DS_Store

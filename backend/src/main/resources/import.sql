@@ -88,16 +88,16 @@ insert into speciality (speciality_name) values ('Gefäßchirurgie');
 insert into speciality (speciality_name) values ('Thoraxchirurgie');
 insert into speciality (speciality_name) values ('Viszeralchirurgie');
 
-insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values ('demo-staff-01','staff01@example.org','Anna','Arzt','','Dr.','','',0);  -- #1
-insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values ('demo-staff-02','staff02@example.org','Ben','Befund','','','','',1);  -- #2
-insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values ('demo-staff-03','staff03@example.org','Carla','Chirurg','','Dr.','','',0);  -- #3
-insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values ('demo-staff-04','staff04@example.org','David','Diagnose','','','','',1);  -- #4
-insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values ('demo-staff-05','staff05@example.org','Eva','Epikrise','','Dr.','','',0);  -- #5
-insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values ('demo-staff-06','staff06@example.org','Felix','Fieber','','Dr.','','',0);  -- #6
-insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values ('demo-staff-07','staff07@example.org','Greta','Gips','','Dr.','','',0);  -- #7
-insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values ('demo-staff-08','staff08@example.org','Hugo','Husten','','Dr.','','',0);  -- #8
-insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values ('demo-staff-09','staff09@example.org','Ida','Impfung','','Dr.','','',0);  -- #9
-insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values ('demo-staff-10','staff10@example.org','Jonas','Jod','','Dr.','','',0);  -- #10
+insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,type) values ('demo-staff-01','staff01@example.org','Anna','Arzt','','Dr.',0);  -- #1
+insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,type) values ('demo-staff-02','staff02@example.org','Ben','Befund','','',1);  -- #2
+insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,type) values ('demo-staff-03','staff03@example.org','Carla','Chirurg','','Dr.',0);  -- #3
+insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,type) values ('demo-staff-04','staff04@example.org','David','Diagnose','','',1);  -- #4
+insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,type) values ('demo-staff-05','staff05@example.org','Eva','Epikrise','','Dr.',0);  -- #5
+insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,type) values ('demo-staff-06','staff06@example.org','Felix','Fieber','','Dr.',0);  -- #6
+insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,type) values ('demo-staff-07','staff07@example.org','Greta','Gips','','Dr.',0);  -- #7
+insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,type) values ('demo-staff-08','staff08@example.org','Hugo','Husten','','Dr.',0);  -- #8
+insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,type) values ('demo-staff-09','staff09@example.org','Ida','Impfung','','Dr.',0);  -- #9
+insert into medicalworker (uid,e_mail,first_name,last_name,pos_title,pre_title,type) values ('demo-staff-10','staff10@example.org','Jonas','Jod','','Dr.',0);  -- #10
 
 insert into doctor_speciality (doctorid,specialityid) values (1,1);
 insert into doctor_speciality (doctorid,specialityid) values (2,2);
@@ -121,19 +121,19 @@ insert into office_worker (officeid,medical_workerid) values (2,9);
 insert into office_worker (officeid,medical_workerid) values (2,10);
 insert into office_worker (officeid,medical_workerid) values (2,6);
 
-insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values ('demo-patient-01','patient01@example.org','Karla','Kamille','','','','','0010010190');  -- #1
-insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values ('demo-patient-02','patient02@example.org','Leo','Lavendel','','','','','0020010190');  -- #2
-insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values ('demo-patient-03','patient03@example.org','Mia','Minze','','','','','0030010190');  -- #3
-insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values ('demo-patient-04','patient04@example.org','Nina','Nelke','','','','','0041010190');  -- #4
-insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values ('demo-patient-05','patient05@example.org','Otto','Oregano','','','','','0050010190');  -- #5
-insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values ('demo-patient-06','patient06@example.org','Pia','Petersilie','','','','','0060010190');  -- #6
-insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values ('demo-patient-07','patient07@example.org','Quentin','Quendel','','','','','0070010190');  -- #7
-insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values ('demo-patient-08','patient08@example.org','Rosa','Rosmarin','','','','','0080010190');  -- #8
-insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values ('demo-patient-09','patient09@example.org','Simon','Salbei','','','','','0090010190');  -- #9
-insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values ('demo-patient-10','patient10@example.org','Tina','Thymian','','','','','0100010190');  -- #10
-insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values ('demo-patient-11','patient11@example.org','Ulli','Ulme','','','','','0110010190');  -- #11
-insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values ('demo-patient-12','patient12@example.org','Vera','Veilchen','','','','','0121010190');  -- #12
-insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values ('demo-patient-13','patient13@example.org','Willi','Weide','','','','','0130010190');  -- #13
+insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values ('demo-patient-01','patient01@example.org','Karla','Kamille','','','0010010190');  -- #1
+insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values ('demo-patient-02','patient02@example.org','Leo','Lavendel','','','0020010190');  -- #2
+insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values ('demo-patient-03','patient03@example.org','Mia','Minze','','','0030010190');  -- #3
+insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values ('demo-patient-04','patient04@example.org','Nina','Nelke','','','0041010190');  -- #4
+insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values ('demo-patient-05','patient05@example.org','Otto','Oregano','','','0050010190');  -- #5
+insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values ('demo-patient-06','patient06@example.org','Pia','Petersilie','','','0060010190');  -- #6
+insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values ('demo-patient-07','patient07@example.org','Quentin','Quendel','','','0070010190');  -- #7
+insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values ('demo-patient-08','patient08@example.org','Rosa','Rosmarin','','','0080010190');  -- #8
+insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values ('demo-patient-09','patient09@example.org','Simon','Salbei','','','0090010190');  -- #9
+insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values ('demo-patient-10','patient10@example.org','Tina','Thymian','','','0100010190');  -- #10
+insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values ('demo-patient-11','patient11@example.org','Ulli','Ulme','','','0110010190');  -- #11
+insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values ('demo-patient-12','patient12@example.org','Vera','Veilchen','','','0121010190');  -- #12
+insert into patient (uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values ('demo-patient-13','patient13@example.org','Willi','Weide','','','0130010190');  -- #13
 
 insert into appointment (office_id,patient_name,appointment_begin,appointment_end) values (1,'Testperson 01','2019-01-03 11:10:00','2019-01-03 12:10:00');
 insert into appointment (office_id,patient_name,appointment_begin,appointment_end) values (1,'Testperson 02','2019-01-07 11:10:00','2019-01-07 12:10:00');

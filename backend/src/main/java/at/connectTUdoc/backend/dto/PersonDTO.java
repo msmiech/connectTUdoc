@@ -13,8 +13,6 @@ public abstract class PersonDTO extends AbstractDTO {
     private String lastName;
     private String posTitle;
     private String eMail;
-    private String privateKey;
-    private String publicKey;
 
     @Override
     public boolean equals(Object o) {
@@ -27,14 +25,12 @@ public abstract class PersonDTO extends AbstractDTO {
                 Objects.equals(firstName, personDTO.firstName) &&
                 Objects.equals(lastName, personDTO.lastName) &&
                 Objects.equals(posTitle, personDTO.posTitle) &&
-                Objects.equals(eMail, personDTO.eMail) &&
-                Objects.equals(privateKey, personDTO.privateKey) &&
-                Objects.equals(publicKey, personDTO.publicKey);
+                Objects.equals(eMail, personDTO.eMail);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, uid, preTitle, firstName, lastName, posTitle, eMail, privateKey, publicKey);
+        return Objects.hash(id, uid, preTitle, firstName, lastName, posTitle, eMail);
     }
 
     public Long getId() {
@@ -91,21 +87,5 @@ public abstract class PersonDTO extends AbstractDTO {
 
     public void seteMail(String eMail) {
         this.eMail = eMail;
-    }
-
-    public String getPrivateKey() {
-        return privateKey;
-    }
-
-    public void setPrivateKey(String privateKey) {
-        this.privateKey = privateKey;
-    }
-
-    public String getPublicKey() {
-        return publicKey;
-    }
-
-    public void setPublicKey(String publicKey) {
-        this.publicKey = publicKey;
     }
 }

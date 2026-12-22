@@ -117,8 +117,6 @@ public class DataGeneration {
         med1.setLastName(lastName);
         med1.setPosTitle(postTitle);
         med1.setPreTitle(priTitle);
-        med1.setPrivateKey(String.format("%04d", random.nextInt(10000)));
-        med1.setPublicKey(String.format("%04d", random.nextInt(10000)));
 
         return med1;
     }

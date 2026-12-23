@@ -1,234 +1,155 @@
-package at.connectTUdoc.backend.controller;
+package at.connectTUdoc.backend.controller
 
-import at.connectTUdoc.backend.dto.*;
-import at.connectTUdoc.backend.service.*;
-import com.google.firebase.FirebaseException;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Operation;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import at.connectTUdoc.backend.exception.ResourceNotFoundException;
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.util.ObjectUtils;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
+import at.connectTUdoc.backend.dto.ChatAttachmentDTO
+import at.connectTUdoc.backend.dto.ChatMessageDTO
+import at.connectTUdoc.backend.dto.ChatThreadDTO
+import at.connectTUdoc.backend.exception.ResourceNotFoundException
+import at.connectTUdoc.backend.helper.currentUid
+import at.connectTUdoc.backend.service.ChatService
+import at.connectTUdoc.backend.service.FirebaseService
+import at.connectTUdoc.backend.service.MedicalWorkerService
+import at.connectTUdoc.backend.service.OfficeService
+import at.connectTUdoc.backend.service.PatientService
+import com.google.firebase.FirebaseException
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.tags.Tag
+import java.io.IOException
+import org.slf4j.LoggerFactory
+import org.springframework.http.ContentDisposition
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.CrossOrigin
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.multipart.MultipartFile
+import org.springframework.web.server.ResponseStatusException
 
-import jakarta.validation.Valid;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-
-/**
- * This class handles the methods to communicate with the backend and the chats
- */
 @Tag(name = "The Chat REST service")
 @RestController
 @RequestMapping("/chat")
-public class ChatController {
-
-    private static final Logger LOG = LoggerFactory.getLogger(ChatController.class);
-
-    @Autowired
-    ChatService chatService;
-    @Autowired
-    MedicalWorkerService medicalWorkerService;
-    @Autowired
-    PatientService patientService;
-    @Autowired
-    OfficeService officeService;
-    @Autowired
-    FirebaseService firebaseService;
+@CrossOrigin
+class ChatController(
+    private val chatService: ChatService,
+    private val medicalWorkerService: MedicalWorkerService,
+    private val patientService: PatientService,
+    private val officeService: OfficeService,
+    private val firebaseService: FirebaseService
+) {
+    private val log = LoggerFactory.getLogger(javaClass)
 
     @GetMapping("/thread")
     @Operation(summary = "Get a list of all chat threads between the office and patients")
-    @CrossOrigin
-    @ResponseBody
-    public List<ChatThreadDTO> findAllChatThreads() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String uid = authentication.getName();
-
-        if (patientService.existsByUid(uid)) {
-            return chatService.findAllChatThreads(patientService.findPatientByUid(uid));
+    fun findAllChatThreads(): List<ChatThreadDTO> {
+        val uid = currentUid()
+        return if (patientService.existsByUid(uid)) {
+            chatService.findAllChatThreads(patientService.findPatientByUid(uid))
         } else {
-            MedicalWorkerDTO medicalWorker = medicalWorkerService.findMedicalWorkerByUID(uid);
-            return chatService.findAllChatThreads(officeService.findOfficeByMedicalWorker(medicalWorker));
+            chatService.findAllChatThreads(officeOfStaff(uid))
         }
     }
 
     @GetMapping("/thread/{threadID}")
     @Operation(summary = "Get a chat thread by its id")
-    @CrossOrigin
-    @ResponseBody
-    public ChatThreadDTO getThreadByThreadID(@Valid @PathVariable("threadID") Long threadID) {
-        return chatService.getChatThreadByThreadID(threadID);
-    }
+    fun getThreadByThreadID(@PathVariable threadID: Long): ChatThreadDTO = chatService.getChatThreadByThreadID(threadID)
 
     @GetMapping("/officeThread/{officeID}")
     @Operation(summary = "Get the chat thread of the current user with a specific office")
-    @CrossOrigin
-    @ResponseBody
-    public ChatThreadDTO getPatientsThreadByOfficeID(@Valid @PathVariable("officeID") Long officeId) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String uid = authentication.getName();
+    fun getPatientsThreadByOfficeID(@PathVariable officeID: Long): ChatThreadDTO =
+        chatService.findChatThread(patientService.findPatientByUid(currentUid()), officeService.findOfficeById(officeID))
 
-        PatientDTO patient = patientService.findPatientByUid(uid);
-        OfficeDTO office = officeService.findOfficeById(officeId);
-
-        return chatService.findChatThread(patient, office);
-    }
-
-
+    /** @param id the office if a patient asks, the patient if the staff asks */
     @PostMapping("/thread")
     @Operation(summary = "Create new thread")
-    @CrossOrigin
-    @ResponseBody
-    public ChatThreadDTO createThread(@Valid @RequestBody Long id) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String uid = authentication.getName();
-
-        PatientDTO patient = null;
-        OfficeDTO office = null;
+    fun createThread(@RequestBody id: Long): ChatThreadDTO {
+        val uid = currentUid()
         if (patientService.existsByUid(uid)) {
-            patient = patientService.findPatientByUid(uid);
-            office = officeService.findOfficeById(id);
-        } else {
-            patient = patientService.findPatientById(id);
-            office = officeService.findOfficeByMedicalWorker(medicalWorkerService.findMedicalWorkerByUID(uid));
+            return chatService.createThread(patientService.findPatientByUid(uid), officeService.findOfficeById(id))
         }
-
-        return chatService.createThread(patient, office);
+        val office = officeOfStaff(uid) // first, so that strangers cannot find out which patients exist
+        val patient = patientService.findPatientById(id) ?: throw ResourceNotFoundException("Kein Patient mit der ID: $id gespeichert.")
+        return chatService.createThread(patient, office)
     }
 
     @GetMapping("/message/{threadID}")
     @Operation(summary = "Get a list of all chat messages of a specific chat thread")
-    @CrossOrigin
-    @ResponseBody
-    public List<ChatMessageDTO> getAllChatMessagesByThreadID(@Valid @PathVariable("threadID") Long threadID) throws IOException {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String uid = authentication.getName();
-        if (!patientService.existsByUid(uid)) {
-            chatService.setZeroUnreadMessagesByChatThreadID(threadID);
+    fun getAllChatMessagesByThreadID(@PathVariable threadID: Long): List<ChatMessageDTO> {
+        if (!patientService.existsByUid(currentUid())) {
+            chatService.setZeroUnreadMessagesByChatThreadID(threadID)
         }
-        return chatService.findAllChatMessagesByThreadID(threadID);
+        return chatService.findAllChatMessagesByThreadID(threadID)
     }
-
 
     @PostMapping("/message/{threadID}")
     @Operation(summary = "Post a simple message without attachment")
-    @CrossOrigin
-    @ResponseBody
-    public ChatMessageDTO createSimpleMessage(@Valid @RequestBody String message, @Valid @PathVariable("threadID") Long threadID) throws IOException {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String uid = authentication.getName();
+    fun createSimpleMessage(@RequestBody message: String, @PathVariable threadID: Long): ChatMessageDTO =
+        createMessage(message, threadID, null)
 
-        return createMessage(uid, message, threadID, null);
-    }
-
-    /**
-     * The following method is a multipart upload call, needs to be respected by client
-     *
-     * @param message
-     * @param threadID
-     * @param file
-     * @return The created chatmessage object
-     */
     @PostMapping("/attachment/{threadID}")
     @Operation(summary = "Post a a chat message with file attachment")
-    @CrossOrigin
-    @ResponseBody
-    public ChatMessageDTO createMessageWithAttachment(@Valid @PathVariable("threadID") Long threadID, @RequestParam("message") String message, @RequestParam("file") MultipartFile file) throws IOException {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String uid = authentication.getName();
-
-        ChatAttachmentDTO attachment = null;
-        if (!ObjectUtils.isEmpty(file)) {
-            try {
-                byte[] fileContent = file.getBytes();
-                attachment = new ChatAttachmentDTO(); // only create file attachment if it actually exists and it's valid
-                attachment.setFileContent(fileContent);
-                attachment.setFileName(file.getOriginalFilename()); // cause of test cases the property fileName ist always "file"
-                attachment.setFileType(file.getContentType());
-            } catch (IOException e) {
-                LOG.error("Could not read file attachment of message: " + e.getMessage());
+    fun createMessageWithAttachment(@PathVariable threadID: Long, @RequestParam message: String, @RequestParam file: MultipartFile): ChatMessageDTO {
+        val attachment = try {
+            ChatAttachmentDTO().apply {
+                fileContent = file.bytes
+                fileName = file.originalFilename
+                fileType = file.contentType
             }
+        } catch (e: IOException) {
+            log.error("Could not read file attachment of message: {}", e.message)
+            null
         }
-
-        var messageWithAttachment = createMessage(uid, message, threadID, attachment); // var for debug
-
-        return messageWithAttachment;
+        return createMessage(message, threadID, attachment)
     }
 
-    private ChatMessageDTO createMessage(String uid, String message, Long threadID, ChatAttachmentDTO chatAttachmentDTO) throws IOException {
+    private fun createMessage(message: String, threadID: Long, attachment: ChatAttachmentDTO?): ChatMessageDTO {
+        val uid = currentUid()
+        val chatThread = chatService.getChatThreadByThreadID(threadID)
+        chatService.increaseUnreadMessagesByChatThreadID(threadID)
 
-        ChatThreadDTO chatThread = chatService.getChatThreadByThreadID(threadID);
-        String officeTopic = "office-" + chatThread.getOffice().getId().toString();
-        String patientTopic = chatThread.getPatient().getUid();
-        chatService.increaseUnreadMessagesByChatThreadID(threadID);
+        val fromPatient = patientService.existsByUid(uid)
+        val participants = if (fromPatient) listOf(chatThread.patient!!) else chatThread.office!!.officeWorkers!!
+        if (participants.none { it.uid == uid }) {
+            throw ResponseStatusException(HttpStatus.CONFLICT, "Der Benutzer ist kein Teilnehmer an diesem Chat!", ResourceNotFoundException())
+        }
 
-        if (patientService.existsByUid(uid)) {
-            PatientDTO patient = chatThread.getPatient();
+        val newMessage = chatService.createMessage(message, threadID, fromPatient, uid, attachment)
+        try {
+            sendNotifications(chatThread, fromPatient)
+        } catch (e: FirebaseException) {
+            log.error("Can't send notification!")
+        }
+        return newMessage
+    }
 
-            if (!patient.getUid().equals(uid)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Der Benutzer ist kein Teilnehmer an diesem Chat!", new ResourceNotFoundException());
-            }
-
-            ChatMessageDTO newMessage = chatService.createMessage(message, threadID, true, uid, chatAttachmentDTO);
-
-            try {
-                //Send office id to patient without notification title and body to fetch new messages
-                firebaseService.sendNotification("", "", chatThread.getOffice().getId().toString(), patientTopic);
-                //Send notification to office
-                firebaseService.sendNotification(patient.getFirstName() + " " +patient.getLastName(), "Neue Nachricht", chatThread.getId().toString(), officeTopic);
-            } catch (FirebaseException e) {
-                LOG.error("Can't send notification!");
-            }
-
-            return newMessage;
+    /** Without title and body, the devices of the sender only fetch the new message. The other side sees a notification. */
+    private fun sendNotifications(chatThread: ChatThreadDTO, fromPatient: Boolean) {
+        val patient = chatThread.patient!!
+        val office = chatThread.office!!
+        val patientTopic = patient.uid!!
+        val officeTopic = "office-${office.id}"
+        if (fromPatient) {
+            firebaseService.sendNotification("", "", office.id.toString(), patientTopic)
+            firebaseService.sendNotification("${patient.firstName} ${patient.lastName}", "Neue Nachricht", chatThread.id.toString(), officeTopic)
         } else {
-
-            List<MedicalWorkerDTO> medicalWorkerDTOList = chatService.getChatThreadByThreadID(threadID).getOffice().getOfficeWorkers();
-            boolean workingAtOffice = false;
-            for (MedicalWorkerDTO medicalWorkerDTO : medicalWorkerDTOList) {
-                if (medicalWorkerDTO.getUid().equals(uid)) {
-                    workingAtOffice = true;
-                    break;
-                }
-            }
-            if (!workingAtOffice) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Der Benutzer ist kein Teilnehmer an diesem Chat!", new ResourceNotFoundException());
-            }
-
-            ChatMessageDTO newMessage = chatService.createMessage(message, threadID, false, uid, chatAttachmentDTO);
-
-            try {
-                //Send chatThread id to office without notification title and body to fetch new messages
-                firebaseService.sendNotification("","", chatThread.getId().toString(), officeTopic);
-                //Send notification to patient
-                firebaseService.sendNotification(chatThread.getOffice().getName(), "Neue Nachricht", chatThread.getOffice().getId().toString(), patientTopic);
-            } catch (FirebaseException e) {
-                LOG.error("Can't send notification!");
-            }
-
-            return newMessage;
+            firebaseService.sendNotification("", "", chatThread.id.toString(), officeTopic)
+            firebaseService.sendNotification(office.name!!, "Neue Nachricht", office.id.toString(), patientTopic)
         }
     }
 
     @GetMapping("/attachment/{messageid}")
     @Operation(summary = "Get the attachment of a specific message")
-    @CrossOrigin
-    @ResponseBody
-    public ResponseEntity<byte[]> getAttachmentToMessage(@PathVariable long messageid) throws ResponseStatusException, IOException {
-        ChatMessageDTO chatMessageDTO = chatService.findChatMessageById(messageid);
+    fun getAttachmentToMessage(@PathVariable messageid: Long): ResponseEntity<ByteArray> {
+        val attachment = chatService.findChatMessageById(messageid).chatAttachment!!
+        val disposition = ContentDisposition.attachment().filename(attachment.fileName!!, Charsets.UTF_8).build()
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
-                        .filename(chatMessageDTO.getChatAttachment().getFileName(), StandardCharsets.UTF_8).build().toString())
-                .body(chatMessageDTO.getChatAttachment().getFileContent());
+            .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+            .body(attachment.fileContent)
     }
+
+    private fun officeOfStaff(uid: String) = officeService.findOfficeByMedicalWorker(medicalWorkerService.findMedicalWorkerByUID(uid))
 }

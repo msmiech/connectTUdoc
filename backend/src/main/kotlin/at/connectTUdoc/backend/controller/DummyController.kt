@@ -1,15 +1,15 @@
-package at.connectTUdoc.backend.controller;
+package at.connectTUdoc.backend.controller
 
-import org.springframework.web.bind.annotation.*;
-
+import org.springframework.web.bind.annotation.CrossOrigin
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/dummy")
-public class DummyController {
-    
-    @RequestMapping(name="/", method = RequestMethod.GET)
-    @CrossOrigin // For testing from other origins (not behind gateway)
-    public String dummy() {
-        return "Hello World!";
-    }
+@CrossOrigin
+class DummyController {
+
+    @GetMapping
+    fun dummy() = "Hello World!"
 }

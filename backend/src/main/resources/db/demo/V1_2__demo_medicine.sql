@@ -1,4 +1,5 @@
 -- Small sample for the demo. The names are made up.
+
 insert into medicine (id,name) values ('000001','Beispielin 10 mg Tabl.');
 insert into medicine (id,name) values ('000002','Beispielin 20 mg Tabl.');
 insert into medicine (id,name) values ('000003','Musterol Salbe');

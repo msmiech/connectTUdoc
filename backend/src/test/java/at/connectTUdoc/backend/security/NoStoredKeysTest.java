@@ -1,5 +1,7 @@
 package at.connectTUdoc.backend.security;
 
+import at.connectTUdoc.backend.utils.FreshTables;
+import org.springframework.context.annotation.Import;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +20,7 @@ import static org.junit.Assert.assertFalse;
  * SEC-02: the backend stores no encryption keys.
  */
 @RunWith(SpringRunner.class)
+@Import(FreshTables.class)
 @DataJpaTest(showSql = false)
 public class NoStoredKeysTest {
 

@@ -1,6 +1,8 @@
 package at.connectTUdoc.backend.repository;
 
 
+import at.connectTUdoc.backend.utils.FreshTables;
+import org.springframework.context.annotation.Import;
 import at.connectTUdoc.backend.dao.ChatThreadRepository;
 import at.connectTUdoc.backend.dao.OfficeRepository;
 import at.connectTUdoc.backend.dao.PatientRepository;
@@ -28,6 +30,7 @@ import static org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTest
  */
 @RunWith(SpringRunner.class)
 @AutoConfigureTestDatabase(replace = NONE)
+@Import(FreshTables.class)
 @DataJpaTest(showSql = false)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public class ChatThreadRepositoryTest

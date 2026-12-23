@@ -1,22 +1,15 @@
-package at.connectTUdoc.backend.dao;
+package at.connectTUdoc.backend.dao
 
-import at.connectTUdoc.backend.model.ChatThread;
-import at.connectTUdoc.backend.model.Office;
-import at.connectTUdoc.backend.model.Patient;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import at.connectTUdoc.backend.model.ChatThread
+import at.connectTUdoc.backend.model.Office
+import at.connectTUdoc.backend.model.Patient
+import org.springframework.data.jpa.repository.JpaRepository
 
-import java.util.List;
+interface ChatThreadRepository : JpaRepository<ChatThread, Long> {
 
-/**
- * This class represents the queries for the service layer to interact with the database.
- */
-@Repository
-public interface ChatThreadRepository extends JpaRepository<ChatThread, Long> {
+    fun findAllByOffice(office: Office): List<ChatThread>
 
-    List<ChatThread> findAllByOffice(Office office);
+    fun findAllByPatient(patient: Patient): List<ChatThread>
 
-    List<ChatThread> findAllByPatient(Patient patient);
-
-    ChatThread findOneByPatientAndOffice(Patient patient, Office office);
+    fun findOneByPatientAndOffice(patient: Patient, office: Office): ChatThread?
 }

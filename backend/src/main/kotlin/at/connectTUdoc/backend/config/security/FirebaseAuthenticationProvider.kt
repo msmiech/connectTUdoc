@@ -1,36 +1,22 @@
-package at.connectTUdoc.backend.config.security;
+package at.connectTUdoc.backend.config.security
 
-import at.connectTUdoc.backend.service.FirebaseService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.stereotype.Component;
+import at.connectTUdoc.backend.service.FirebaseService
+import org.springframework.security.authentication.AuthenticationProvider
+import org.springframework.security.core.Authentication
+import org.springframework.stereotype.Component
 
-/**
- * This class holds the needed method for firebase provider
- */
+/** Asks Firebase who the token belongs to. */
 @Component
-public class FirebaseAuthenticationProvider implements AuthenticationProvider {
+class FirebaseAuthenticationProvider(private val firebaseService: FirebaseService) : AuthenticationProvider {
 
-    @Autowired
-    private FirebaseService firebaseService;
+    override fun supports(authentication: Class<*>): Boolean =
+        FirebaseAuthenticationToken::class.java.isAssignableFrom(authentication)
 
-    @Override
-    public boolean supports(Class<?> authentication) {
-        return (FirebaseAuthenticationToken.class.isAssignableFrom(authentication));
-    }
-
-    @Override
-    public Authentication authenticate(Authentication authentication) throws AuthenticationException {
-        if (!supports(authentication.getClass())) {
-            return null;
+    override fun authenticate(authentication: Authentication): Authentication? {
+        if (!supports(authentication.javaClass)) {
+            return null
         }
-
-        FirebaseAuthenticationToken authenticationToken = (FirebaseAuthenticationToken) authentication;
-
-        String uid = firebaseService.getUserIdFromIdToken(authenticationToken.getCredentials().toString());
-
-        return new FirebaseAuthenticationToken(uid, authentication.getCredentials(), null);
+        val uid = firebaseService.getUserIdFromIdToken(authentication.credentials.toString())
+        return FirebaseAuthenticationToken(uid, authentication.credentials, authenticated = true)
     }
 }

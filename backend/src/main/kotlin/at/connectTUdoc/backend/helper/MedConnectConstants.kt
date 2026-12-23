@@ -1,12 +1,9 @@
-package at.connectTUdoc.backend.helper;
+package at.connectTUdoc.backend.helper
 
-/**
- * This class holds common used settings for the project
- */
-public class MedConnectConstants {
-    public static final String JSON_FORMAT_LOCALTIME = "HH:mm";
-    public static final String JSON_FORMAT_LOCALDATETIME = "yyyy-MM-dd HH:mm";
-    public static final String JSON_FORMAT_DATETIME = "yyyy-MM-dd";
+object MedConnectConstants {
+    const val JSON_FORMAT_LOCALTIME = "HH:mm"
+    const val JSON_FORMAT_LOCALDATETIME = "yyyy-MM-dd HH:mm"
+    const val JSON_FORMAT_DATETIME = "yyyy-MM-dd"
 
-    public static final String FIREBASE_URL = "https://medconnect-5ac1b.firebaseio.com/";
+    const val FIREBASE_URL = "https://medconnect-5ac1b.firebaseio.com/"
 }

@@ -1,54 +1,37 @@
-package at.connectTUdoc.backend.config.security;
+package at.connectTUdoc.backend.config.security
 
-import com.google.api.client.util.Strings;
-import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.AuthenticationEntryPoint;
-import org.springframework.security.web.authentication.Http403ForbiddenEntryPoint;
-import org.springframework.web.filter.OncePerRequestFilter;
+import jakarta.servlet.FilterChain
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.security.authentication.AuthenticationProvider
+import org.springframework.security.core.AuthenticationException
+import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.web.authentication.Http403ForbiddenEntryPoint
+import org.springframework.web.filter.OncePerRequestFilter
 
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
+private const val TOKEN_HEADER = "X-Firebase-Auth"
 
-/**
- * Checks the Firebase token of a request before anything else sees the request
- */
-public class FirebaseAuthenticationTokenFilter extends OncePerRequestFilter {
+/** Checks the Firebase token of a request before anything else sees the request. */
+class FirebaseAuthenticationTokenFilter(private val authenticationProvider: AuthenticationProvider) : OncePerRequestFilter() {
 
-    private static final String TOKEN_HEADER = "X-Firebase-Auth";
+    private val refusal = Http403ForbiddenEntryPoint()
 
-    private final AuthenticationProvider authenticationProvider;
-    private final AuthenticationEntryPoint refusal = new Http403ForbiddenEntryPoint();
-
-    public FirebaseAuthenticationTokenFilter(AuthenticationProvider authenticationProvider) {
-        this.authenticationProvider = authenticationProvider;
-    }
-
-    @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
-        final String authToken = request.getHeader(TOKEN_HEADER);
-
-        if (Strings.isNullOrEmpty(authToken)) {
-            chain.doFilter(request, response);
-            return;
+    override fun doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, chain: FilterChain) {
+        val token = request.getHeader(TOKEN_HEADER)
+        if (token.isNullOrEmpty()) {
+            chain.doFilter(request, response)
+            return
         }
-
         try {
-            Authentication auth = authenticationProvider.authenticate(new FirebaseAuthenticationToken(null, authToken));
-            SecurityContext context = SecurityContextHolder.createEmptyContext();
-            context.setAuthentication(auth);
-            SecurityContextHolder.setContext(context);
-        } catch (AuthenticationException e) {
-            refusal.commence(request, response, e);
-            return;
+            val context = SecurityContextHolder.createEmptyContext()
+            context.authentication = authenticationProvider.authenticate(
+                FirebaseAuthenticationToken(principal = null, credentials = token, authenticated = false)
+            )
+            SecurityContextHolder.setContext(context)
+        } catch (e: AuthenticationException) {
+            refusal.commence(request, response, e)
+            return
         }
-
-        chain.doFilter(request, response);
+        chain.doFilter(request, response)
     }
 }

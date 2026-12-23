@@ -1,16 +1,13 @@
-package at.connectTUdoc.backend.config;
+package at.connectTUdoc.backend.config
 
-import org.modelmapper.ModelMapper;
-import org.springframework.context.annotation.Bean;
-import org.springframework.stereotype.Component;
+import org.modelmapper.ModelMapper
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
 
-/**
- * This class holds additional configuration for the model mapper technology
- */
-@Component
-public class SpringConfig {
+@Configuration
+class SpringConfig {
+
+    /** Copies values between database classes and DTOs. */
     @Bean
-    public ModelMapper modelMapper() {
-        return new ModelMapper();
-    }
+    fun modelMapper() = ModelMapper()
 }

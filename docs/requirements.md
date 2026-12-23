@@ -36,7 +36,7 @@ IDs are stable: they are never reused or renumbered.
 | SEC-04 | Users can only read and change data of offices, chats and appointments they belong to. | 2026 | open |
 | SEC-05 | Only staff of an office can change that office. | 2026 | open |
 | SEC-06 | Registration codes cannot be guessed in practice. | 2026 | open |
-| SEC-07 | The repository contains no credentials and no real personal data. | 2026 | open |
+| SEC-07 | The repository contains no credentials and no real personal data. | 2026 | done |
 | SEC-08 | The API is only reachable over HTTPS. | Code | 2019 |
 
 ## Quality

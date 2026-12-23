@@ -48,4 +48,4 @@ IDs are stable: they are never reused or renumbered.
 | QR-03 | Java and Spring Boot versions still receive free security updates. | 2026 | done |
 | QR-04 | Domain and use cases do not depend on Spring, JPA or Firebase. A test enforces this. | 2026 | open |
 | QR-05 | One command starts the backend with demo data. | 2026 | open |
-| QR-06 | Data survives a restart. | 2026 | open |
+| QR-06 | Data survives a restart. | 2026 | done |

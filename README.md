@@ -14,6 +14,8 @@ This is a prototype for learning and demonstration. Do not use it for real patie
 | `legacy/` | Angular and Android clients from 2019. Archived, they do not run. [Why](legacy/README.md) |
 | `docs/` | [Requirements](docs/requirements.md) and [decisions](docs/adr) |
 
+Run the tests with Java 25 and a running Docker: `sh ./mvnw verify` in `backend/`. They start their own PostgreSQL.
+
 ## Login and permissions
 
 The course set one central requirement: every request is checked by an external authority, and the backend stores no keys.

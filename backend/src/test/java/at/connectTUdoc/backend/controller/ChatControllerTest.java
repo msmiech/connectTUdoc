@@ -194,6 +194,20 @@ public class ChatControllerTest extends AbstractWebTest {
     }
 
     @Test
+    public void createThread_onlyStaffLearnsWhetherAPatientExists() throws Exception {
+        assertEquals(404, createThreadWithUnknownPatient(UID_FOR_MEDICALWORKER_WITH_ID_1));
+        assertEquals(401, createThreadWithUnknownPatient("stranger"));
+    }
+
+    private int createThreadWithUnknownPatient(String uid) throws Exception {
+        Mockito.when(authentication.getName()).thenReturn(uid);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        SecurityContextHolder.setContext(securityContext);
+        return mvc.perform(MockMvcRequestBuilders.post(URI_GET_ALL_CHATTHREADS)
+                .contentType(MediaType.APPLICATION_JSON).content("999")).andReturn().getResponse().getStatus();
+    }
+
+    @Test
     public void createSimpleMessage_shouldCreateANewSimpleMessage() throws Exception {
         String compareText = "Hugo wird es bringen";
 

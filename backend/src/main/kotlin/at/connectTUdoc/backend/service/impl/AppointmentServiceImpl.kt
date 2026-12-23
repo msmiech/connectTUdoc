@@ -5,6 +5,7 @@ import at.connectTUdoc.backend.dao.OfficeRepository
 import at.connectTUdoc.backend.dto.AppointmentDTO
 import at.connectTUdoc.backend.exception.InvalidAppointmentException
 import at.connectTUdoc.backend.exception.ResourceNotFoundException
+import at.connectTUdoc.backend.helper.currentUid
 import at.connectTUdoc.backend.model.Appointment
 import at.connectTUdoc.backend.model.DayType
 import at.connectTUdoc.backend.model.Office
@@ -22,7 +23,6 @@ import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
-import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
 
@@ -178,8 +178,6 @@ class AppointmentServiceImpl : AppointmentService {
         val end = LocalDate.parse(endDate, dayFormat).atTime(LocalTime.MAX)
         return modelMapper.mapAll(appointmentRepository.getAppointmentsBetweenDatesByOffice(office, start, end))
     }
-
-    private fun currentUid(): String = SecurityContextHolder.getContext().authentication!!.name
 
     private fun currentMinute(): LocalDateTime = LocalDateTime.now().withSecond(0).withNano(0)
 

@@ -1,0 +1,39 @@
+package at.connectTUdoc.backend
+
+import at.connectTUdoc.backend.dao.UnknownIdRepository
+import at.connectTUdoc.backend.helper.MedConnectConstants
+import at.connectTUdoc.backend.property.FileStorageProperties
+import com.google.auth.oauth2.GoogleCredentials
+import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseOptions
+import org.slf4j.LoggerFactory
+import org.springframework.boot.autoconfigure.SpringBootApplication
+import org.springframework.boot.context.properties.EnableConfigurationProperties
+import org.springframework.boot.runApplication
+import org.springframework.core.io.ClassPathResource
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories
+
+@SpringBootApplication
+@EnableJpaRepositories(repositoryBaseClass = UnknownIdRepository::class)
+@EnableConfigurationProperties(FileStorageProperties::class)
+class BackendApplication
+
+fun main(args: Array<String>) {
+    runApplication<BackendApplication>(*args)
+    connectToFirebase()
+}
+
+/** Needs firebase.serviceAccountKey.json. Without this file the backend runs, but refuses every login. */
+private fun connectToFirebase() {
+    try {
+        val credentials = ClassPathResource("/firebase.serviceAccountKey.json").inputStream.use { GoogleCredentials.fromStream(it) }
+        FirebaseApp.initializeApp(
+            FirebaseOptions.builder()
+                .setCredentials(credentials)
+                .setDatabaseUrl(MedConnectConstants.FIREBASE_URL)
+                .build()
+        )
+    } catch (e: Exception) {
+        LoggerFactory.getLogger(BackendApplication::class.java).error(e.message, e.cause)
+    }
+}

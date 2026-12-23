@@ -6,6 +6,7 @@ import org.springframework.beans.BeanWrapperImpl;
 import org.springframework.data.jpa.repository.support.JpaEntityInformation;
 import org.springframework.data.jpa.repository.support.SimpleJpaRepository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ReflectionUtils;
 
 import java.lang.reflect.Field;
 import java.util.Collection;
@@ -51,7 +52,8 @@ public class UnknownIdRepository<T, ID> extends SimpleJpaRepository<T, ID> {
         }
         for (var attribute : entityManager.getMetamodel().entity(Hibernate.getClass(entity)).getAttributes()) {
             Field field = (Field) attribute.getJavaMember();
-            Object value = new BeanWrapperImpl(entity).getPropertyValue(attribute.getName());
+            ReflectionUtils.makeAccessible(field);
+            Object value = ReflectionUtils.getField(field, Hibernate.unproxy(entity));
             if (field.isAnnotationPresent(GeneratedValue.class)) {
                 if (value != null && entityManager.find(Hibernate.getClass(entity), value) == null) {
                     unknownIds.put(entity, value);

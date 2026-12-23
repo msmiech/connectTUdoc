@@ -1,201 +1,113 @@
-package at.connectTUdoc.backend.service.impl;
+package at.connectTUdoc.backend.service.impl
 
-import at.connectTUdoc.backend.dao.ChatMessageRepository;
-import at.connectTUdoc.backend.dao.ChatThreadRepository;
-import at.connectTUdoc.backend.dto.*;
-import at.connectTUdoc.backend.model.ChatMessage;
-import at.connectTUdoc.backend.model.ChatThread;
-import at.connectTUdoc.backend.model.Office;
-import at.connectTUdoc.backend.model.Patient;
-import at.connectTUdoc.backend.service.ChatService;
-import at.connectTUdoc.backend.service.FileStorageService;
-import org.modelmapper.ModelMapper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.Resource;
-import at.connectTUdoc.backend.exception.ResourceNotFoundException;
-import org.springframework.http.HttpStatus;
-import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.stereotype.Service;
-import org.springframework.util.ObjectUtils;
-import org.springframework.util.StringUtils;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
-import java.util.*;
-
+import at.connectTUdoc.backend.dao.ChatMessageRepository
+import at.connectTUdoc.backend.dao.ChatThreadRepository
+import at.connectTUdoc.backend.dto.ChatAttachmentDTO
+import at.connectTUdoc.backend.dto.ChatMessageDTO
+import at.connectTUdoc.backend.dto.ChatThreadDTO
+import at.connectTUdoc.backend.dto.OfficeDTO
+import at.connectTUdoc.backend.dto.PatientDTO
+import at.connectTUdoc.backend.exception.ResourceNotFoundException
+import at.connectTUdoc.backend.model.ChatMessage
+import at.connectTUdoc.backend.model.ChatThread
+import at.connectTUdoc.backend.service.ChatService
+import at.connectTUdoc.backend.service.FileStorageService
+import java.io.IOException
+import java.nio.file.Paths
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import org.modelmapper.ModelMapper
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.HttpStatus
+import org.springframework.mock.web.MockMultipartFile
+import org.springframework.stereotype.Service
+import org.springframework.web.server.ResponseStatusException
 
 @Service
-public class ChatServiceImpl implements ChatService {
+class ChatServiceImpl : ChatService {
 
-    private static final Logger LOG = LoggerFactory.getLogger(ChatServiceImpl.class);
+    private val attachmentTimeFormat = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
 
     @Autowired
-    ChatMessageRepository chatMessageRepository;
+    private lateinit var chatMessageRepository: ChatMessageRepository
+
     @Autowired
-    ChatThreadRepository chatThreadRepository;
+    private lateinit var chatThreadRepository: ChatThreadRepository
+
     @Autowired
-    ModelMapper modelMapper;
+    private lateinit var modelMapper: ModelMapper
+
     @Autowired
-    FileStorageService fileStorageServiceImpl;
+    private lateinit var fileStorageService: FileStorageService
 
-    @Override
-    public ChatThreadDTO createThread(PatientDTO patient, OfficeDTO office) {
-        Patient p = modelMapper.map(patient, Patient.class);
-        Office o = modelMapper.map(office, Office.class);
-        return modelMapper.map(chatThreadRepository.save(new ChatThread(p, o)), ChatThreadDTO.class);
+    override fun createThread(patient: PatientDTO, office: OfficeDTO): ChatThreadDTO =
+        modelMapper.mapTo(chatThreadRepository.save(ChatThread(modelMapper.mapTo(patient), modelMapper.mapTo(office))))
+
+    @Throws(IOException::class)
+    override fun createMessage(message: String, threadId: Long, patientMessage: Boolean, senderUid: String, chatAttachment: ChatAttachmentDTO?): ChatMessageDTO {
+        val chatThread = chatThreadRepository.findById(threadId).orElseThrow { chatConflict(threadId) }
+        chatAttachment?.validate()
+        val attachmentPath = if (chatAttachment == null) "" else store(chatAttachment, chatThread)
+        val chatMessage = ChatMessage(patientMessage, senderUid, chatThread, LocalDateTime.now(), message, attachmentPath, chatAttachment != null)
+        return toDto(chatMessageRepository.save(chatMessage), withContent = false)
     }
 
-    //@Transactional // required for LOB, which is used in chat attachments
-    @Override
-    public ChatMessageDTO createMessage(String message, Long threadId, Boolean patientMessage, String senderUid, ChatAttachmentDTO chatAttachmentDTO) throws ResponseStatusException, IOException {
+    override fun getChatThreadByThreadID(threadId: Long): ChatThreadDTO = modelMapper.mapTo(findThread(threadId))
 
-        Optional<ChatThread> chatThread = chatThreadRepository.findById(threadId);
-        if (!chatThread.isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Kein Chat mit der ID " + threadId + " gefunden!", new ResourceNotFoundException());
-        }
+    @Throws(IOException::class)
+    override fun findAllChatMessagesByThreadID(threadId: Long): List<ChatMessageDTO> =
+        chatMessageRepository.findAllByChatThreadOrderByCreateDateTimeAsc(findThread(threadId)).map { toDto(it, withContent = false) }
 
-        String chatAttachment = "";
-        boolean chatAttachmentPresent = false;
-        if (chatAttachmentDTO != null) {
-            chatAttachmentDTO.validate();
-            chatAttachmentPresent = true;
-            chatAttachment = storeChatAttachment(chatAttachmentDTO.getFileContent(), generateAttachmentPath(chatAttachmentDTO.getFileName(), chatThread.get().getOffice().getId().toString(), threadId.toString()));
-        }
-
-        ChatMessage chatMessage = new ChatMessage(patientMessage, senderUid, chatThread.get(), LocalDateTime.now(), message, chatAttachment, chatAttachmentPresent);
-
-        ChatMessage savedOne = chatMessageRepository.save(chatMessage);
-        return convertChatMessageToChatMessageDtoWithAttachment(savedOne, false);
-    }
-
-    @Override
-    public ChatThreadDTO getChatThreadByThreadID(Long threadId) throws ResourceNotFoundException {
-        Optional<ChatThread> chatThread = chatThreadRepository.findById(threadId);
-        if (!chatThread.isPresent()) {
-            throw new ResourceNotFoundException("Kein Chat mit der ID " + threadId + " gefunden!");
-        }
-        return modelMapper.map(chatThread.get(), ChatThreadDTO.class);
-    }
-
-
-    @Override
-    public List<ChatMessageDTO> findAllChatMessagesByThreadID(Long threadId) throws ResourceNotFoundException, IOException {
-        Optional<ChatThread> chatThread = chatThreadRepository.findById(threadId);
-        if (!chatThread.isPresent()) {
-            throw new ResourceNotFoundException("Kein Chat mit der ID " + threadId + " gefunden!");
-        }
-
-        var sortedMessages = chatMessageRepository.findAllByChatThreadOrderByCreateDateTimeAsc(chatThread.get());
-        return putAttachmentsToChatMessages(sortedMessages);
-    }
-
-    private List<ChatMessageDTO> putAttachmentsToChatMessages(List<ChatMessage> chatMessageList) throws IOException {
-        List<ChatMessageDTO> resultList = new ArrayList<>();
-
-        for (ChatMessage content : chatMessageList) {
-            if (!StringUtils.isEmpty(content.getChatAttachment())) {
-                resultList.add(convertChatMessageToChatMessageDtoWithAttachment(content, false));
-            } else {
-                resultList.add(modelMapper.map(content, ChatMessageDTO.class));
+    private fun toDto(chatMessage: ChatMessage, withContent: Boolean): ChatMessageDTO {
+        val dto = modelMapper.mapTo<ChatMessageDTO>(chatMessage)
+        val path = chatMessage.chatAttachment
+        if (!path.isNullOrEmpty()) {
+            val file = fileStorageService.loadFileAsResource(path)
+            dto.chatAttachment = ChatAttachmentDTO().apply {
+                fileName = file.filename
+                fileType = file.filename?.takeIf { '.' in it }?.substringAfter('.')
+                if (withContent) {
+                    fileContent = file.contentAsByteArray
+                }
             }
         }
-        return resultList;
+        return dto
     }
 
-    private ChatMessageDTO convertChatMessageToChatMessageDtoWithAttachment(ChatMessage chatMessage, boolean withAttachment) throws IOException {
-        ChatMessageDTO input = modelMapper.map(chatMessage, ChatMessageDTO.class);
-        if (!ObjectUtils.isEmpty(chatMessage.getChatAttachment())) {
-            Resource att = getChatAttachment(chatMessage.getChatAttachment());
-            ChatAttachmentDTO chatAttachmentDTO = new ChatAttachmentDTO();
-            if (withAttachment) {
-                chatAttachmentDTO.setFileContent(Files.readAllBytes(att.getFile().toPath()));
-            }
-            chatAttachmentDTO.setFileName(att.getFilename());
-            var filename = att.getFilename();
-            if (filename != null && filename.lastIndexOf('.') != -1) {
-                chatAttachmentDTO.setFileType(filename.substring(filename.indexOf('.') + 1));
-            }
-            input.setChatAttachment(chatAttachmentDTO);
-        }
-        return input;
+    override fun findAllChatThreads(patient: PatientDTO): List<ChatThreadDTO> =
+        modelMapper.mapAll(chatThreadRepository.findAllByPatient(modelMapper.mapTo(patient)))
+
+    override fun findAllChatThreads(office: OfficeDTO): List<ChatThreadDTO> =
+        modelMapper.mapAll(chatThreadRepository.findAllByOffice(modelMapper.mapTo(office)))
+
+    override fun findChatThread(patient: PatientDTO, office: OfficeDTO): ChatThreadDTO =
+        modelMapper.mapTo(chatThreadRepository.findOneByPatientAndOffice(modelMapper.mapTo(patient), modelMapper.mapTo(office)))
+
+    @Throws(IOException::class)
+    override fun findChatMessageById(messageId: Long): ChatMessageDTO =
+        toDto(chatMessageRepository.findById(messageId).orElseThrow { chatConflict(messageId) }, withContent = true)
+
+    private fun store(attachment: ChatAttachmentDTO, chatThread: ChatThread): String? {
+        val name = "${LocalDateTime.now().format(attachmentTimeFormat)}_${attachment.fileName}"
+        val path = Paths.get(chatThread.office!!.id.toString(), chatThread.id.toString(), name).toString()
+        return fileStorageService.storeFile(MockMultipartFile("file", path, "text/plain", attachment.fileContent))
     }
 
-    @Override
-    public List<ChatThreadDTO> findAllChatThreads(PatientDTO patient) {
-        return Arrays.asList(modelMapper.map(chatThreadRepository.findAllByPatient(modelMapper.map(patient, Patient.class)), ChatThreadDTO[].class));
+    override fun increaseUnreadMessagesByChatThreadID(threadId: Long) {
+        val chatThread = findThread(threadId)
+        chatThread.unreadMessages++
+        chatThreadRepository.save(chatThread)
     }
 
-    @Override
-    public List<ChatThreadDTO> findAllChatThreads(OfficeDTO office) {
-        return Arrays.asList(modelMapper.map(chatThreadRepository.findAllByOffice(modelMapper.map(office, Office.class)), ChatThreadDTO[].class));
+    override fun setZeroUnreadMessagesByChatThreadID(threadId: Long) {
+        val chatThread = findThread(threadId)
+        chatThread.unreadMessages = 0
+        chatThreadRepository.save(chatThread)
     }
 
-    @Override
-    public ChatThreadDTO findChatThread(PatientDTO patient, OfficeDTO office) {
-        return modelMapper.map(chatThreadRepository.findOneByPatientAndOffice(modelMapper.map(patient, Patient.class), modelMapper.map(office, Office.class)), ChatThreadDTO.class);
-    }
+    private fun findThread(threadId: Long): ChatThread = chatThreadRepository.findById(threadId)
+        .orElseThrow { ResourceNotFoundException("Kein Chat mit der ID $threadId gefunden!") }
 
-    @Override
-    public ChatMessageDTO findChatMessageById(Long messageId) throws ResponseStatusException, IOException {
-        Optional<ChatMessage> chatMessage = chatMessageRepository.findById(messageId);
-        if (!chatMessage.isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Kein Chat mit der ID " + messageId + " gefunden!", new ResourceNotFoundException());
-        }
-
-        return convertChatMessageToChatMessageDtoWithAttachment(chatMessage.get(), true);
-    }
-
-    private Resource getChatAttachment(String fullAttachmentPath) {
-        return fileStorageServiceImpl.loadFileAsResource(fullAttachmentPath);
-    }
-
-    private String generateAttachmentPath(String fileName, String officeId, String patientId) {
-        DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd_HHmmss");
-        Date date = new Date();
-        return Paths.get(officeId, patientId, dateFormat.format(date) + "_" + fileName).toString();
-    }
-
-    private String storeChatAttachment(byte[] attachment, String fullAttachmentPath) {
-        return fileStorageServiceImpl.storeFile(new MockMultipartFile("file",
-                fullAttachmentPath, "text/plain", attachment));
-    }
-
-    public void increaseUnreadMessagesByChatThreadID(Long threadId) {
-        Optional<ChatThread> chatThread = chatThreadRepository.findById(threadId);
-        if (!chatThread.isPresent()) {
-            throw new ResourceNotFoundException("Kein Chat mit der ID " + threadId + " gefunden!");
-        }
-        ChatThread myChatThread = chatThread.get();
-        myChatThread.setUnreadMessages(myChatThread.getUnreadMessages() + 1);
-        chatThreadRepository.save(myChatThread);
-    }
-
-    public void setZeroUnreadMessagesByChatThreadID(Long threadId) {
-        Optional<ChatThread> chatThread = chatThreadRepository.findById(threadId);
-        if (!chatThread.isPresent()) {
-            throw new ResourceNotFoundException("Kein Chat mit der ID " + threadId + " gefunden!");
-        }
-        ChatThread myChatThread = chatThread.get();
-        myChatThread.setUnreadMessages(0);
-        chatThreadRepository.save(myChatThread);
-    }
-
-    /*@Override
-    public List<ChatAttachmentDTO> findAllChatAttachmentsByThreadID(Long threadId) {
-        Optional<ChatThread> chatThread = chatThreadRepository.findById(threadId);
-        if (!chatThread.isPresent()) {
-            throw new ResourceNotFoundException("No chat thread with id " + threadId + " found!");
-        }
-
-        List<ChatAttachment> sortedAttachments = chatAttachmentRepository.findAllByChatThreadOrderByCreateDateTimeAsc(chatThread.get());
-
-        return Arrays.asList(modelMapper.map(sortedAttachments, ChatAttachmentDTO[].class));
-    }*/
+    private fun chatConflict(id: Long) =
+        ResponseStatusException(HttpStatus.CONFLICT, "Kein Chat mit der ID $id gefunden!", ResourceNotFoundException())
 }

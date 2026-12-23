@@ -1,34 +1,22 @@
-package at.connectTUdoc.backend.service.impl;
+package at.connectTUdoc.backend.service.impl
 
-import at.connectTUdoc.backend.dao.MedicineRepository;
-import at.connectTUdoc.backend.dto.MedicineDTO;
-import at.connectTUdoc.backend.model.Medicine;
-import at.connectTUdoc.backend.service.MedicineService;
-import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import at.connectTUdoc.backend.exception.ResourceNotFoundException;
-import org.springframework.stereotype.Service;
-
-import java.util.Optional;
-
+import at.connectTUdoc.backend.dao.MedicineRepository
+import at.connectTUdoc.backend.dto.MedicineDTO
+import at.connectTUdoc.backend.exception.ResourceNotFoundException
+import at.connectTUdoc.backend.service.MedicineService
+import org.modelmapper.ModelMapper
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.stereotype.Service
 
 @Service
-public class MedicineServiceImpl implements MedicineService {
-    @Autowired
-    private MedicineRepository medicineRepository;
-    @Autowired
-    ModelMapper modelMapper;
+class MedicineServiceImpl : MedicineService {
 
-    /**
-     * @param id id of the medicine to search for
-     * @return medicine with the given id
-     */
-    @Override
-    public MedicineDTO getMedicineById(String id) {
-        Optional<Medicine> medicine = medicineRepository.findById(id);
-        if(!medicine.isPresent()) {
-            throw new ResourceNotFoundException("Diese Medizin existiert nicht.");
-        }
-        return modelMapper.map(medicine.get(), MedicineDTO.class);
-    }
+    @Autowired
+    private lateinit var medicineRepository: MedicineRepository
+
+    @Autowired
+    private lateinit var modelMapper: ModelMapper
+
+    override fun getMedicineById(id: String): MedicineDTO =
+        modelMapper.mapTo(medicineRepository.findById(id).orElseThrow { ResourceNotFoundException("Diese Medizin existiert nicht.") })
 }

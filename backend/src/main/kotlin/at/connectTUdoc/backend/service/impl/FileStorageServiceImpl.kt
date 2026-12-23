@@ -1,86 +1,61 @@
-package at.connectTUdoc.backend.service.impl;
+package at.connectTUdoc.backend.service.impl
 
-import at.connectTUdoc.backend.exception.FileStorageException;
-import at.connectTUdoc.backend.exception.MyFileNotFoundException;
-import at.connectTUdoc.backend.property.FileStorageProperties;
-import at.connectTUdoc.backend.service.FileStorageService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
-import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
-import java.net.MalformedURLException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-
+import at.connectTUdoc.backend.exception.FileStorageException
+import at.connectTUdoc.backend.exception.MyFileNotFoundException
+import at.connectTUdoc.backend.property.FileStorageProperties
+import at.connectTUdoc.backend.service.FileStorageService
+import java.io.IOException
+import java.net.MalformedURLException
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+import java.nio.file.StandardCopyOption
+import org.springframework.core.io.Resource
+import org.springframework.core.io.UrlResource
+import org.springframework.stereotype.Service
+import org.springframework.util.StringUtils
+import org.springframework.web.multipart.MultipartFile
 
 /**
  * Based on https://www.callicoder.com/spring-boot-file-upload-download-rest-api-example/
  */
 @Service
-public class FileStorageServiceImpl implements FileStorageService {
+class FileStorageServiceImpl(properties: FileStorageProperties) : FileStorageService {
 
-    private final Path fileStorageLocation;
+    private val folder: Path = Paths.get(properties.uploadDir).toAbsolutePath().normalize()
 
-    @Autowired
-    public FileStorageServiceImpl(FileStorageProperties fileStorageProperties) {
-        this.fileStorageLocation = Paths.get(fileStorageProperties.getUploadDir())
-                .toAbsolutePath().normalize();
-
+    init {
         try {
-            Files.createDirectories(this.fileStorageLocation);
-        } catch (Exception ex) {
-            throw new FileStorageException("Konnte das Verzeichnis nicht anlegen wo die Dateien gespeichert werden.", ex);
+            Files.createDirectories(folder)
+        } catch (e: IOException) {
+            throw FileStorageException("Konnte das Verzeichnis nicht anlegen wo die Dateien gespeichert werden.", e)
         }
     }
 
-    @Override
-    public String storeFile(MultipartFile file) {
-        // Normalize file name
-        var path = file.getOriginalFilename();
-        if (path == null) {
-            return null;
+    override fun storeFile(file: MultipartFile): String? {
+        val fileName = StringUtils.cleanPath(file.originalFilename ?: return null)
+        if (".." in fileName) {
+            throw FileStorageException("Entschuldigung! Der Dateiname enthält ungültige zeichen $fileName")
         }
-        String fileName = StringUtils.cleanPath(path);
-
         try {
-            // Check if the file's name contains invalid characters
-            if (fileName.contains("..")) {
-                throw new FileStorageException("Entschuldigung! Der Dateiname enthält ungültige zeichen " + fileName);
-            }
-
-
-            // Copy file to the target location (Replacing existing file with the same name)
-            Path targetLocation = this.fileStorageLocation.resolve(fileName);
-            //String folderPath = file.getResource().getFile().getParentFile().getName();
-            if (!Files.exists(targetLocation)) {
-                Files.createDirectories(targetLocation);
-            }
-            Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
-
-            return fileName;
-        } catch (IOException ex) {
-            throw new FileStorageException("Konnte die Datei \"" + fileName + "\" nicht speichern. Bitte versuchen sie es später wieder!", ex);
+            val target = folder.resolve(fileName)
+            Files.createDirectories(target.parent)
+            file.inputStream.use { Files.copy(it, target, StandardCopyOption.REPLACE_EXISTING) }
+            return fileName
+        } catch (e: IOException) {
+            throw FileStorageException("Konnte die Datei \"$fileName\" nicht speichern. Bitte versuchen sie es später wieder!", e)
         }
     }
 
-    @Override
-    public Resource loadFileAsResource(String fileName) {
-        try {
-            Path filePath = this.fileStorageLocation.resolve(fileName).normalize();
-            Resource resource = new UrlResource(filePath.toUri());
-            if (resource.exists()) {
-                return resource;
-            } else {
-                throw new MyFileNotFoundException("Datei nicht gefunden: " + fileName);
-            }
-        } catch (MalformedURLException ex) {
-            throw new MyFileNotFoundException("Datei nicht gefunden: " + fileName, ex);
+    override fun loadFileAsResource(fileName: String): Resource {
+        val resource = try {
+            UrlResource(folder.resolve(fileName).normalize().toUri())
+        } catch (e: MalformedURLException) {
+            throw MyFileNotFoundException("Datei nicht gefunden: $fileName", e)
         }
+        if (!resource.exists()) {
+            throw MyFileNotFoundException("Datei nicht gefunden: $fileName")
+        }
+        return resource
     }
 }

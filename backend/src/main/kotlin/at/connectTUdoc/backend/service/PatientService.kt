@@ -1,58 +1,22 @@
-package at.connectTUdoc.backend.service;
+package at.connectTUdoc.backend.service
 
-import at.connectTUdoc.backend.dto.PatientDTO;
-import com.google.firebase.FirebaseException;
+import at.connectTUdoc.backend.dto.PatientDTO
+import com.google.firebase.FirebaseException
 
-/**
- * Service to create, read, update and delete patients
- */
-public interface PatientService {
+interface PatientService {
 
-    /**
-     * Check if user with specified uid exists
-     *
-     * @param uid user id of the patient
-     * @return true if patient entry exists, false otherwise
-     */
-    Boolean existsByUid(String uid);
+    fun existsByUid(uid: String): Boolean
 
-    /**
-     * Find patient with specified uid
-     *
-     * @param uid user id of the patient
-     * @return patient or null if no patient is found
-     */
-    PatientDTO findPatientByUid(String uid);
+    fun findPatientByUid(uid: String): PatientDTO
 
-    /**
-     * Find patient with specified id
-     *
-     * @param id id of the patient
-     * @return patient or null if no patient is found
-     */
-    PatientDTO findPatientById(Long id);
+    fun findPatientById(id: Long): PatientDTO?
 
-    /**
-     * Create new patient or update existing one if id is present
-     *
-     * @param patient the patient to create or update
-     * @return patient or null if no patient is found
-     */
-    PatientDTO createOrUpdatePatient(PatientDTO patient);
+    /** Updates the patient if the ID exists, otherwise creates a new one. */
+    fun createOrUpdatePatient(patient: PatientDTO?): PatientDTO
 
-    /**
-     * Retrieve currently authenticated patient
-     *
-     * @param uid the uid of the currently authenticated user
-     * @return the patient dto of the currently authenticated user
-     */
-    PatientDTO retrieveCurrentPatient(String uid) throws FirebaseException;
+    /** Creates the patient from the data at Firebase on the first visit. */
+    @Throws(FirebaseException::class)
+    fun retrieveCurrentPatient(uid: String): PatientDTO
 
-    /**
-     * Delete patient by uid
-     *
-     * @param uid user id of the patient
-     */
-    void deletePatientByUid(String uid);
-
+    fun deletePatientByUid(uid: String)
 }

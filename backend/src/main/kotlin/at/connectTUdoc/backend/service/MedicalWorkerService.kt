@@ -1,48 +1,18 @@
-package at.connectTUdoc.backend.service;
+package at.connectTUdoc.backend.service
 
-import at.connectTUdoc.backend.dto.MedicalWorkerDTO;
-import at.connectTUdoc.backend.exception.ResourceNotFoundException;
+import at.connectTUdoc.backend.dto.MedicalWorkerDTO
 
-import java.util.List;
+interface MedicalWorkerService {
 
-/**
- * This class represents all methods for operating with an MedicalWorker.
- */
-public interface MedicalWorkerService {
+    fun findMedicalWorkerById(id: Long): MedicalWorkerDTO
 
-    /**
-     * @param id
-     * @return
-     * @throws ResourceNotFoundException - if no entry was found
-     */
-    MedicalWorkerDTO findMedicalWorkerById(long id) throws ResourceNotFoundException;
+    fun createMedicalWorker(medicalWorker: MedicalWorkerDTO): MedicalWorkerDTO
 
-    /**
-     * @param medicalWorker - the MedicalWorker instance to store at the database
-     * @return the MedicalWorker instance with the id of the table
-     */
-    MedicalWorkerDTO createMedicalWorker(MedicalWorkerDTO medicalWorker);
+    fun deleteMedicalWorker(id: Long)
 
-    /**
-     * Deletes the medical worker with the id from the database
-     *
-     * @param id - the id of the medical worker
-     */
-    void deleteMedicalWorker(Long id);
+    fun updateMedicalWorker(medicalWorker: MedicalWorkerDTO): MedicalWorkerDTO
 
-    /**
-     * @param user - the medical worker user to update
-     * @return the updated MedicalWorker instance
-     */
-    MedicalWorkerDTO updateMedicalWorker(MedicalWorkerDTO user);
+    fun findAllMedicalWorkers(): List<MedicalWorkerDTO>
 
-    /**
-     *
-     * @return
-     * @throws ResourceNotFoundException - if no entry was found
-     */
-    List<MedicalWorkerDTO> findAllMedicalWorkers() throws ResourceNotFoundException;
-
-
-    MedicalWorkerDTO findMedicalWorkerByUID(String uid);
+    fun findMedicalWorkerByUID(uid: String): MedicalWorkerDTO
 }

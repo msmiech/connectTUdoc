@@ -1,110 +1,49 @@
-package at.connectTUdoc.backend.service;
+package at.connectTUdoc.backend.service
 
-import at.connectTUdoc.backend.dto.MedicalWorkerDTO;
-import at.connectTUdoc.backend.dto.OfficeDTO;
-import at.connectTUdoc.backend.dto.PatientDTO;
-import at.connectTUdoc.backend.dto.RegistrationCodeDTO;
-import at.connectTUdoc.backend.exception.ResourceNotFoundException;
+import at.connectTUdoc.backend.dto.MedicalWorkerDTO
+import at.connectTUdoc.backend.dto.OfficeDTO
+import at.connectTUdoc.backend.dto.PatientDTO
+import at.connectTUdoc.backend.dto.RegistrationCodeDTO
 
-import java.util.List;
+interface OfficeService {
 
-/**
- * This class represents all methods for operating with an office.
- */
-public interface OfficeService {
+    fun findAllOffices(): List<OfficeDTO>
 
-    /**
-     * @return a list of offices
-     */
-    List<OfficeDTO> findAllOffices();
+    fun findOfficesByName(name: String): List<OfficeDTO>
 
-    /***
-     * @param name - the name of the office(s)
-     * @return a list of offices which have exactly the name to find
-     * @throws ResourceNotFoundException - if no entry was found
-     */
-    List<OfficeDTO> findOfficesByName(String name) throws ResourceNotFoundException;
+    fun findOfficeById(id: Long): OfficeDTO
 
-    /**
-     * @param id - the id of the office
-     * @return maybe a list of offices which have the id
-     * @throws ResourceNotFoundException - if no entry was found
-     */
-    OfficeDTO findOfficeById(long id) throws ResourceNotFoundException;
+    fun createOffice(office: OfficeDTO?): OfficeDTO
 
-    /**
-     *
-     * @param office - thhe new office object to store in the database
-     * @return the office object with the id of the table
-     */
-    OfficeDTO createOffice(OfficeDTO office);
+    fun deleteOfficeById(id: Long)
 
-    /**
-     * @param id - the id of the office to delete
-     */
-    void deleteOfficeById(long id);
+    /** Keeps the stored appointments; those in [office] are ignored. */
+    fun updateOffice(office: OfficeDTO): OfficeDTO
 
-    /**
-     * @param office - the office to update
-     * @return the updated office object
-     */
-    OfficeDTO updateOffice(OfficeDTO office);
+    fun deleteAllOffices()
 
-    /**
-     * clears the database from each office entry
-     */
-    void deleteAllOffices();
+    /** The office where this person works. */
+    fun findOfficeByMedicalWorker(medicalWorker: MedicalWorkerDTO): OfficeDTO
 
-    /**
-     * @param medicalWorker - the medical worker assigned to an office
-     * @return the office of the medical worker
-     * @throws ResourceNotFoundException - if no entry was found
-     */
-    OfficeDTO findOfficeByMedicalWorker(MedicalWorkerDTO medicalWorker) throws ResourceNotFoundException;
+    /** Offices where the patient is registered. */
+    fun getOfficesByPatient(patient: PatientDTO?): List<OfficeDTO>
 
-    /**
-     * Retrieve all offices where a patient is client
-     *
-     * @param patient - the patient assigned to an office
-     * @return the offices of the patient
-     */
-    List<OfficeDTO> getOfficesByPatient(PatientDTO patient);
+    fun getOfficeBySearchTextDoctorNameOnly(searchText: String): List<OfficeDTO>
 
-    List<OfficeDTO> getOfficeBySearchTextDoctorNameOnly(String searchText);
+    fun getOfficeBySearchTextOfficeNameOnly(searchText: String): List<OfficeDTO>
 
-    List<OfficeDTO> getOfficeBySearchTextOfficeNameOnly(String searchText);
+    fun getOfficeBySearchTextSpecialityNameOnly(searchText: String): List<OfficeDTO>
 
-    List<OfficeDTO> getOfficeBySearchTextSpecialityNameOnly(String searchText);
+    fun getPatientsByOfficeId(id: Long): List<PatientDTO>
 
-    List<PatientDTO> getPatientsByOfficeId(long id);
+    /** Patients who have an appointment at the office but are not registered there. */
+    fun getUnconfirmedPatients(id: Long): List<PatientDTO>
 
-    /**
-     * Retrieves all patients that have appointments for the given office but are not registered at the office.
-     * @param id office if for which unconfirmed patients are retrieved
-     * @return list of unconfirmed patients
-     */
-    List<PatientDTO> getUnconfirmedPatients(Long id);
+    /** Registers the patient, who proves their presence with the [code] from [getRegistrationCode]. */
+    fun addPatientToOffice(officeId: Long, patientId: Long, code: RegistrationCodeDTO)
 
-    /**
-     * Adds the patient to the office.
-     * @param officeId id of the office to which the patient is added
-     * @param patientId id of the patient which is added to the office
-     * @param code registration code to be verified
-     */
-    void addPatientToOffice(Long officeId, Long patientId, RegistrationCodeDTO code);
+    fun deleteAppointmentsByOfficeANDPatient(officeId: Long, patientId: Long)
 
-    /**
-     * Deletes all appointments by the given office and patient.
-     * @param officeId id of the office to identify appointments
-     * @param patientId if of the patient to identify appointments
-     */
-    void deleteAppointmentsByOfficeANDPatient(Long officeId, Long patientId);
-
-    /**
-     * The method creates a new registration code for the given patient.
-     * The new code is valid for 5 minutes.
-     * @param patientId id of the patient for which the code is generated
-     * @return returns the new registration code
-     */
-    RegistrationCodeDTO getRegistrationCode(Long patientId);
+    /** Creates a new code, which is valid for five minutes and replaces the last one. */
+    fun getRegistrationCode(patientId: Long): RegistrationCodeDTO
 }

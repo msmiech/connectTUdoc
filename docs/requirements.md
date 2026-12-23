@@ -5,9 +5,9 @@ IDs are stable: they are never reused or renumbered.
 **Source:** *README* means the README of 2019. *Code* means derived from what the 2019 code does. *2026* means added during the refresh.
 
 **Status:**
-- *2019*: code from 2019 exists, not checked since
+- *2019*: code from 2019 exists, not fully checked since
 - *open*: missing or known to be incomplete
-- *done*: implemented, with a test that carries the ID
+- *done*: implemented, with a test or CI check that names the ID
 - *retired*: belonged to the archived web or Android client
 
 ## Functions
@@ -44,7 +44,7 @@ IDs are stable: they are never reused or renumbered.
 | ID | Requirement | Source | Status |
 |---|---|---|---|
 | QR-01 | FR-03 also holds when two people book at the same moment. | 2026 | open |
-| QR-02 | A clean checkout builds and passes its tests without manual steps. | 2026 | open |
+| QR-02 | A clean checkout builds and passes its tests without manual steps. | 2026 | done |
 | QR-03 | Java and Spring Boot versions still receive free security updates. | 2026 | open |
 | QR-04 | Domain and use cases do not depend on Spring, JPA or Firebase. A test enforces this. | 2026 | open |
 | QR-05 | One command starts the backend with demo data. | 2026 | open |

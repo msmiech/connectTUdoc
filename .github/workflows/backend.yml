@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  verify:
+  verify: # QR-02
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:

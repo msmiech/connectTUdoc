@@ -1,0 +1,22 @@
+name: Traceability
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  traceability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare requirements and tests
+        run: python3 scripts/traceability.py | tee "$GITHUB_STEP_SUMMARY"
+        shell: bash # stops on a failure before the pipe

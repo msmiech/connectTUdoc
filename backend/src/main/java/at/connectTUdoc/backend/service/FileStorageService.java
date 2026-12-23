@@ -1,7 +1,6 @@
 package at.connectTUdoc.backend.service;
 
 import org.springframework.core.io.Resource;
-import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Based on https://www.callicoder.com/spring-boot-file-upload-download-rest-api-example/
@@ -9,12 +8,9 @@ import org.springframework.web.multipart.MultipartFile;
 public interface FileStorageService {
 
     /**
-     * Stores the multipart file to the system storage
-     *
-     * @param file - the multipartfile  to store
-     * @return the path to the file
+     * @param path - where to store the file inside the upload folder. Must not contain anything from the caller.
      */
-    String storeFile(MultipartFile file);
+    void storeFile(String path, byte[] content);
 
     /**
      * Loads a file from the storage

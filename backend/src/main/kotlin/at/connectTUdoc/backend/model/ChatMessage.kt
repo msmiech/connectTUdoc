@@ -31,7 +31,12 @@ class ChatMessage() {
     @Column(columnDefinition = "TEXT")
     var message: String? = null
     var chatAttachmentPresent: Boolean? = null
+    /** Path in the upload folder. */
     var chatAttachment: String? = null
+
+    /** Name that the sender gave the file. Never part of a path. */
+    @Column(columnDefinition = "TEXT")
+    var attachmentName: String? = null
 
     constructor(
         patientMessage: Boolean?,

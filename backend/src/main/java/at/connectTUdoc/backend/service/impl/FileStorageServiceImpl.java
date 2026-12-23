@@ -8,15 +8,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 
 
 /**
@@ -40,39 +38,28 @@ public class FileStorageServiceImpl implements FileStorageService {
     }
 
     @Override
-    public String storeFile(MultipartFile file) {
-        // Normalize file name
-        var path = file.getOriginalFilename();
-        if (path == null) {
-            return null;
-        }
-        String fileName = StringUtils.cleanPath(path);
-
+    public void storeFile(String path, byte[] content) {
+        Path target = resolve(path);
         try {
-            // Check if the file's name contains invalid characters
-            if (fileName.contains("..")) {
-                throw new FileStorageException("Entschuldigung! Der Dateiname enthält ungültige zeichen " + fileName);
-            }
-
-
-            // Copy file to the target location (Replacing existing file with the same name)
-            Path targetLocation = this.fileStorageLocation.resolve(fileName);
-            //String folderPath = file.getResource().getFile().getParentFile().getName();
-            if (!Files.exists(targetLocation)) {
-                Files.createDirectories(targetLocation);
-            }
-            Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
-
-            return fileName;
+            Files.createDirectories(target.getParent());
+            Files.write(target, content, StandardOpenOption.CREATE_NEW);
         } catch (IOException ex) {
-            throw new FileStorageException("Konnte die Datei \"" + fileName + "\" nicht speichern. Bitte versuchen sie es später wieder!", ex);
+            throw new FileStorageException("Konnte die Datei \"" + path + "\" nicht speichern. Bitte versuchen sie es später wieder!", ex);
         }
+    }
+
+    private Path resolve(String path) {
+        Path file = this.fileStorageLocation.resolve(path).normalize();
+        if (!file.startsWith(this.fileStorageLocation)) {
+            throw new FileStorageException("Entschuldigung! Der Dateiname enthält ungültige zeichen " + path);
+        }
+        return file;
     }
 
     @Override
     public Resource loadFileAsResource(String fileName) {
         try {
-            Path filePath = this.fileStorageLocation.resolve(fileName).normalize();
+            Path filePath = resolve(fileName);
             Resource resource = new UrlResource(filePath.toUri());
             if (resource.exists()) {
                 return resource;

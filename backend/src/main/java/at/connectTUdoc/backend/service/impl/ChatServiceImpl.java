@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import at.connectTUdoc.backend.exception.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
@@ -24,9 +23,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -66,10 +62,14 @@ public class ChatServiceImpl implements ChatService {
         if (chatAttachmentDTO != null) {
             chatAttachmentDTO.validate();
             chatAttachmentPresent = true;
-            chatAttachment = storeChatAttachment(chatAttachmentDTO.getFileContent(), generateAttachmentPath(chatAttachmentDTO.getFileName(), chatThread.get().getOffice().getId().toString(), threadId.toString()));
+            chatAttachment = generateAttachmentPath(chatThread.get());
+            fileStorageServiceImpl.storeFile(chatAttachment, chatAttachmentDTO.getFileContent());
         }
 
         ChatMessage chatMessage = new ChatMessage(patientMessage, senderUid, chatThread.get(), LocalDateTime.now(), message, chatAttachment, chatAttachmentPresent);
+        if (chatAttachmentPresent) {
+            chatMessage.setAttachmentName(chatAttachmentDTO.getFileName());
+        }
 
         ChatMessage savedOne = chatMessageRepository.save(chatMessage);
         return convertChatMessageToChatMessageDtoWithAttachment(savedOne, false);
@@ -117,8 +117,8 @@ public class ChatServiceImpl implements ChatService {
             if (withAttachment) {
                 chatAttachmentDTO.setFileContent(Files.readAllBytes(att.getFile().toPath()));
             }
-            chatAttachmentDTO.setFileName(att.getFilename());
-            var filename = att.getFilename();
+            chatAttachmentDTO.setFileName(chatMessage.getAttachmentName());
+            var filename = chatMessage.getAttachmentName();
             if (filename != null && filename.lastIndexOf('.') != -1) {
                 chatAttachmentDTO.setFileType(filename.substring(filename.indexOf('.') + 1));
             }
@@ -156,15 +156,9 @@ public class ChatServiceImpl implements ChatService {
         return fileStorageServiceImpl.loadFileAsResource(fullAttachmentPath);
     }
 
-    private String generateAttachmentPath(String fileName, String officeId, String patientId) {
-        DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd_HHmmss");
-        Date date = new Date();
-        return Paths.get(officeId, patientId, dateFormat.format(date) + "_" + fileName).toString();
-    }
-
-    private String storeChatAttachment(byte[] attachment, String fullAttachmentPath) {
-        return fileStorageServiceImpl.storeFile(new MockMultipartFile("file",
-                fullAttachmentPath, "text/plain", attachment));
+    /** Contains nothing that the caller can choose. */
+    private String generateAttachmentPath(ChatThread chatThread) {
+        return chatThread.getOffice().getId() + "/" + chatThread.getId() + "/" + UUID.randomUUID();
     }
 
     public void increaseUnreadMessagesByChatThreadID(Long threadId) {

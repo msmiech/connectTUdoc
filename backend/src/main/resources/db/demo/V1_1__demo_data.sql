@@ -1,17 +1,6 @@
 -- Demo data. All people, addresses and IDs are invented.
 -- Social security numbers start with 0 and have a wrong check digit, so they can never be valid.
 
-delete from address;
-delete from doctor_speciality;
-delete from office_worker;
-delete from medicalworker;
-delete from appointment;
-delete from office_hour;
-delete from office;
-delete from chat_thread;
-delete from chat_message;
-delete from office_patient;
-
 insert into address (city,country,door,floor,number,place,street,zip) values ('Wien','Oesterreich','1','1','1','Wien','Musterstraße',1070);
 insert into address (city,country,door,floor,number,place,street,zip) values ('Wien','Oesterreich','1','1','2','Wien','Musterstraße',1060);
 insert into address (city,country,door,floor,number,place,street,zip) values ('Wien','Oesterreich','1','1','3','Wien','Musterstraße',1100);

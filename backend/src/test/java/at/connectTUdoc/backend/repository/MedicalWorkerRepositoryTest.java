@@ -1,5 +1,7 @@
 package at.connectTUdoc.backend.repository;
 
+import at.connectTUdoc.backend.utils.FreshTables;
+import org.springframework.context.annotation.Import;
 import at.connectTUdoc.backend.dao.MedicalWorkerRepository;
 import at.connectTUdoc.backend.model.MedicalWorker;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
@@ -20,6 +22,7 @@ import static org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTest
  */
 @RunWith(SpringRunner.class)
 @AutoConfigureTestDatabase(replace = NONE)
+@Import(FreshTables.class)
 @DataJpaTest(showSql = false)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public class MedicalWorkerRepositoryTest {

@@ -11,6 +11,8 @@ services:
       - POSTGRES_PASSWORD=${DB_PASSWORD:?copy .env.example to .env and set it}
     ports:
       - 127.0.0.1:5432:5432
+    volumes:
+      - database:/var/lib/postgresql/data
     restart: always
   backend:
     build: ./backend
@@ -19,11 +21,17 @@ services:
     environment:
       - DB_PASSWORD=${DB_PASSWORD:?copy .env.example to .env and set it}
       - SSL_KEY_STORE_PASSWORD=${SSL_KEY_STORE_PASSWORD:?copy .env.example to .env and set it}
+      - SPRING_PROFILES_ACTIVE=demo # loads the invented offices and patients
     depends_on:
       - "db"
+    volumes:
+      - attachments:/attachments
     ports:
       - 9100:9100
       - 8443:8443
+volumes:
+  database:
+  attachments:
 networks:
   medconnect:
     driver: bridge

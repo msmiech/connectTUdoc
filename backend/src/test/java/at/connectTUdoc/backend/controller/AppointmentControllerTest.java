@@ -59,6 +59,11 @@ public class AppointmentControllerTest extends AbstractWebTest {
     }
 
     @Test
+    public void deleteAppointment_Returns404IfAppointmentDoesNotExist() throws Exception {
+        assertEquals(404, mvc.perform(MockMvcRequestBuilders.delete(URI_BASIC_APPOINTMENT + "/" + 999)).andReturn().getResponse().getStatus());
+    }
+
+    @Test
     public void deleteAppointment_DeletesAppointmentWithId1() throws Exception {
         MvcResult mvcResult = mvc.perform(MockMvcRequestBuilders.delete(URI_BASIC_APPOINTMENT + "/" + 1)
         ).andReturn();

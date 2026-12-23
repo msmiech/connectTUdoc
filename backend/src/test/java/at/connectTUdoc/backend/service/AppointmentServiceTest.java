@@ -86,6 +86,7 @@ public class AppointmentServiceTest {
 
     @Test
     public void deleteAppointmentById_shouldDeleteAppointmentWithId() {
+        Mockito.when(appointmentRepository.existsById(1L)).thenReturn(true);
         Mockito.doNothing().when(appointmentRepository).deleteById(1L);
 
         appointmentService.deleteAppointmentById(1L);

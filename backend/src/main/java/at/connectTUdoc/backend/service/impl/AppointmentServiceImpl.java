@@ -290,6 +290,9 @@ public class AppointmentServiceImpl implements AppointmentService {
 
     @Override
     public void deleteAppointmentById(Long id) {
+        if (!appointmentRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Es wurde kein Termin mit der id: " + id + " gefunden.");
+        }
         appointmentRepository.deleteById(id);
     }
 

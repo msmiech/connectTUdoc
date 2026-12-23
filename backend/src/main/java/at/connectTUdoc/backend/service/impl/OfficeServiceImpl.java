@@ -75,6 +75,9 @@ public class OfficeServiceImpl implements OfficeService {
 
     @Override
     public void deleteOfficeById(long id) {
+        if (!officeRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Es wurde keine Praxis mit der id: " + id + " gefunden.");
+        }
         officeRepository.deleteById(id);
     }
 

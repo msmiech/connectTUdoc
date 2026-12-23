@@ -4,7 +4,7 @@ import at.connectTUdoc.backend.dto.MedicalWorkerDTO;
 import at.connectTUdoc.backend.dto.OfficeDTO;
 import at.connectTUdoc.backend.dto.PatientDTO;
 import at.connectTUdoc.backend.dto.RegistrationCodeDTO;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import at.connectTUdoc.backend.exception.ResourceNotFoundException;
 
 import java.util.List;
 

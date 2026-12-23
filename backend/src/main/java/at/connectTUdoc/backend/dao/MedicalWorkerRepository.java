@@ -20,9 +20,9 @@ public interface MedicalWorkerRepository extends JpaRepository<MedicalWorker, Lo
 
     List<MedicalWorker> findMedicalWorkerByFirstNameIgnoreCaseContainingOrLastNameIgnoreCaseContaining(String firstName, String lastName);
 
-    List<MedicalWorker> findMedicalWorkerBySpecialities(List<Speciality> specialities);
+    List<MedicalWorker> findMedicalWorkerBySpecialitiesIn(List<Speciality> specialities);
 
-    List<MedicalWorker> findMedicalWorkersByEMail(String email);
+    List<MedicalWorker> findMedicalWorkersByeMail(String email);
 
     MedicalWorker findMedicalWorkerByUidEquals(String uid);
 }

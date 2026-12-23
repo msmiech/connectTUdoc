@@ -376,3 +376,11 @@ insert into chat_message(create_date_time, message, patient_message, chat_thread
 insert into chat_message(create_date_time, message, patient_message, chat_thread_id) values ('2017-02-11 18:11:00', 'Meine Leber macht mir wieder zu schaffen!', true, 30);
 insert into chat_message(create_date_time, message, patient_message, chat_thread_id) values ('2017-02-11 19:11:00', 'Aber die Narbe am Fuß heilt sehr schnell', true, 30);
 insert into chat_message(create_date_time, message, patient_message, chat_thread_id) values ('2017-02-11 20:11:00', 'Ok. Trinken Sie am Besten weniger Alkohol ;)', false, 30);
+-- The rows above bring their own IDs. H2 needs to know the next free one, like PostgreSQL would.
+alter table address alter column id restart with (select max(id) + 1 from address);
+alter table appointment alter column id restart with (select max(id) + 1 from appointment);
+alter table medicalworker alter column id restart with (select max(id) + 1 from medicalworker);
+alter table office alter column id restart with (select max(id) + 1 from office);
+alter table office_hour alter column id restart with (select max(id) + 1 from office_hour);
+alter table patient alter column id restart with (select max(id) + 1 from patient);
+alter table speciality alter column id restart with (select max(id) + 1 from speciality);

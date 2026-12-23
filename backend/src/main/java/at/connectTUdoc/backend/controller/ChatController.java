@@ -3,12 +3,12 @@ package at.connectTUdoc.backend.controller;
 import at.connectTUdoc.backend.dto.*;
 import at.connectTUdoc.backend.service.*;
 import com.google.firebase.FirebaseException;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import at.connectTUdoc.backend.exception.ResourceNotFoundException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +26,7 @@ import java.util.List;
 /**
  * This class handles the methods to communicate with the backend and the chats
  */
-@Api(value = "api", description = "The Chat REST service")
+@Tag(name = "The Chat REST service")
 @RestController
 @RequestMapping("/chat")
 public class ChatController {
@@ -45,7 +45,7 @@ public class ChatController {
     FirebaseService firebaseService;
 
     @GetMapping("/thread")
-    @ApiOperation(value = "Get a list of all chat threads between the office and patients", response = ChatThreadDTO.class, responseContainer = "List")
+    @Operation(summary = "Get a list of all chat threads between the office and patients")
     @CrossOrigin
     @ResponseBody
     public List<ChatThreadDTO> findAllChatThreads() {
@@ -61,7 +61,7 @@ public class ChatController {
     }
 
     @GetMapping("/thread/{threadID}")
-    @ApiOperation(value = "Get a chat thread by its id", response = ChatThreadDTO.class)
+    @Operation(summary = "Get a chat thread by its id")
     @CrossOrigin
     @ResponseBody
     public ChatThreadDTO getThreadByThreadID(@Valid @PathVariable("threadID") Long threadID) {
@@ -69,7 +69,7 @@ public class ChatController {
     }
 
     @GetMapping("/officeThread/{officeID}")
-    @ApiOperation(value = "Get the chat thread of the current user with a specific office", response = ChatThreadDTO.class)
+    @Operation(summary = "Get the chat thread of the current user with a specific office")
     @CrossOrigin
     @ResponseBody
     public ChatThreadDTO getPatientsThreadByOfficeID(@Valid @PathVariable("officeID") Long officeId) {
@@ -84,7 +84,7 @@ public class ChatController {
 
 
     @PostMapping("/thread")
-    @ApiOperation(value = "Create new thread", response = ChatThreadDTO.class)
+    @Operation(summary = "Create new thread")
     @CrossOrigin
     @ResponseBody
     public ChatThreadDTO createThread(@Valid @RequestBody Long id) {
@@ -105,7 +105,7 @@ public class ChatController {
     }
 
     @GetMapping("/message/{threadID}")
-    @ApiOperation(value = "Get a list of all chat messages of a specific chat thread", response = ChatMessageDTO.class, responseContainer = "List")
+    @Operation(summary = "Get a list of all chat messages of a specific chat thread")
     @CrossOrigin
     @ResponseBody
     public List<ChatMessageDTO> getAllChatMessagesByThreadID(@Valid @PathVariable("threadID") Long threadID) throws IOException {
@@ -119,7 +119,7 @@ public class ChatController {
 
 
     @PostMapping("/message/{threadID}")
-    @ApiOperation(value = "Post a simple message without attachment", response = ChatMessageDTO.class)
+    @Operation(summary = "Post a simple message without attachment")
     @CrossOrigin
     @ResponseBody
     public ChatMessageDTO createSimpleMessage(@Valid @RequestBody String message, @Valid @PathVariable("threadID") Long threadID) throws IOException {
@@ -138,7 +138,7 @@ public class ChatController {
      * @return The created chatmessage object
      */
     @PostMapping("/attachment/{threadID}")
-    @ApiOperation(value = "Post a a chat message with file attachment", response = ChatMessageDTO.class)
+    @Operation(summary = "Post a a chat message with file attachment")
     @CrossOrigin
     @ResponseBody
     public ChatMessageDTO createMessageWithAttachment(@Valid @PathVariable("threadID") Long threadID, @RequestParam("message") String message, @RequestParam("file") MultipartFile file) throws IOException {
@@ -219,7 +219,7 @@ public class ChatController {
     }
 
     @GetMapping("/attachment/{messageid}")
-    @ApiOperation(value = "Get the attachment of a specific message", response = byte[].class)
+    @Operation(summary = "Get the attachment of a specific message")
     @CrossOrigin
     @ResponseBody
     public ResponseEntity<byte[]> getAttachmentToMessage(@PathVariable long messageid) throws ResponseStatusException, IOException {

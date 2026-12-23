@@ -9,13 +9,13 @@ import at.connectTUdoc.backend.service.MedicalWorkerService;
 import at.connectTUdoc.backend.service.OfficeService;
 import at.connectTUdoc.backend.service.PatientService;
 import com.google.firebase.FirebaseException;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import at.connectTUdoc.backend.exception.ResourceNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
@@ -28,7 +28,7 @@ import java.util.List;
 /**
  * This class handles the methods to communicate with the backend and the office
  */
-@Api(value = "api", description = "The Office REST service")
+@Tag(name = "The Office REST service")
 @RestController
 @RequestMapping("/office")
 public class OfficeController {
@@ -49,7 +49,7 @@ public class OfficeController {
 
     // --------------- office --------------------
     @GetMapping()
-    @ApiOperation(value = "Get a list of all offices", response = OfficeDTO.class, responseContainer = "List")
+    @Operation(summary = "Get a list of all offices")
     @CrossOrigin
     @ResponseBody
     public List<OfficeDTO> findAllOffices() {
@@ -57,7 +57,7 @@ public class OfficeController {
     }
 
     @GetMapping("/{id}")
-    @ApiOperation(value = "Get an office by its id", response = OfficeDTO.class)
+    @Operation(summary = "Get an office by its id")
     @CrossOrigin
     @ResponseBody
     public OfficeDTO findOfficeById(@PathVariable("id") Long id) throws ResourceNotFoundException {
@@ -65,7 +65,7 @@ public class OfficeController {
     }
 
     @PostMapping()
-    @ApiOperation(value = "Register a new office", response = OfficeDTO.class)
+    @Operation(summary = "Register a new office")
     @CrossOrigin
     @ResponseBody
     public OfficeDTO createOffice(@Valid @RequestBody OfficeDTO officeDTO) {
@@ -73,14 +73,14 @@ public class OfficeController {
     }
 
     @DeleteMapping("/{id}")
-    @ApiOperation(value = "Delete an office by its id")
+    @Operation(summary = "Delete an office by its id")
     @CrossOrigin
     public void deleteOfficeById(@PathVariable("id") Long id) {
         officeService.deleteOfficeById(id);
     }
 
     @PutMapping()
-    @ApiOperation(value = "Update an office identified by its ID", response = OfficeDTO.class)
+    @Operation(summary = "Update an office identified by its ID")
     @CrossOrigin
     @ResponseBody
     public OfficeDTO updateOffice(@Valid @RequestBody OfficeDTO officeDTO) {
@@ -89,7 +89,7 @@ public class OfficeController {
     }
 
     @GetMapping("/searchText/{searchText}")
-    @ApiOperation(value = "Find an office by his name, doctors name or name of the speciality", response = OfficeDTO.class, responseContainer = "List")
+    @Operation(summary = "Find an office by his name, doctors name or name of the speciality")
     @CrossOrigin
     @ResponseBody
     public List<OfficeDTO> getOfficeBySearchText(@PathVariable("searchText") String searchText) {
@@ -101,7 +101,7 @@ public class OfficeController {
     }
 
     @GetMapping("/searchTextNameOnly/{searchText}")
-    @ApiOperation(value = "Find an office by his name only", response = OfficeDTO.class, responseContainer = "List")
+    @Operation(summary = "Find an office by his name only")
     @CrossOrigin
     @ResponseBody
     public List<OfficeDTO> getOfficeBySearchTextOfficeNameOnly(@PathVariable String searchText) {
@@ -109,7 +109,7 @@ public class OfficeController {
     }
 
     @GetMapping("/searchTextSpecialityNameOnly/{searchText}")
-    @ApiOperation(value = "Find an office by workers speciality only", response = OfficeDTO.class, responseContainer = "List")
+    @Operation(summary = "Find an office by workers speciality only")
     @CrossOrigin
     @ResponseBody
     public List<OfficeDTO> getOfficeBySearchTextSpecialityNameOnly(@PathVariable String searchText) {
@@ -117,7 +117,7 @@ public class OfficeController {
     }
 
     @GetMapping("/searchTextDoctorNameOnly/{searchText}")
-    @ApiOperation(value = "Find an office by doctors name only", response = OfficeDTO.class, responseContainer = "List")
+    @Operation(summary = "Find an office by doctors name only")
     @CrossOrigin
     @ResponseBody
     public List<OfficeDTO> getOfficeBySearchTextDoctorNameOnly(@PathVariable String searchText) {
@@ -125,7 +125,7 @@ public class OfficeController {
     }
 
     @GetMapping("/searchOfficeByMedicalWorker/{medicalWorkerID}")
-    @ApiOperation(value = "Get an office by assigned medical worker", response = OfficeDTO.class)
+    @Operation(summary = "Get an office by assigned medical worker")
     @CrossOrigin
     @ResponseBody
     public OfficeDTO getOfficeByMedicalWorker(@PathVariable int medicalWorkerID) {
@@ -134,7 +134,7 @@ public class OfficeController {
     }
 
     @GetMapping("/searchOfficeByLoggedInMedicalUser")
-    @ApiOperation(value = "Get an office by assigned medical worker who is currently logged in", response = OfficeDTO.class)
+    @Operation(summary = "Get an office by assigned medical worker who is currently logged in")
     @CrossOrigin
     @ResponseBody
     public OfficeDTO getOfficeByMedicalWorkerLoggedIn() {
@@ -144,7 +144,7 @@ public class OfficeController {
     }
 
     @GetMapping("/patientOffices")
-    @ApiOperation(value = "Get all offices by patient")
+    @Operation(summary = "Get all offices by patient")
     @CrossOrigin
     @ResponseBody
     public List<OfficeDTO> getOfficesByPatient() {
@@ -156,7 +156,7 @@ public class OfficeController {
     }
 
     @GetMapping("/officePatients")
-    @ApiOperation(value = "Get all patients by office")
+    @Operation(summary = "Get all patients by office")
     @CrossOrigin
     @ResponseBody
     public List<PatientDTO> getPatientsToLoggedInUser() {
@@ -171,7 +171,7 @@ public class OfficeController {
      * @throws Exception
      */
     @PostMapping("/subscribe")
-    @ApiOperation(value = "Subscribes to notifications", response = Boolean.class)
+    @Operation(summary = "Subscribes to notifications")
     @CrossOrigin
     @ResponseBody
     public Boolean subscribe(@Valid @RequestBody String registrationToken) throws FirebaseException {
@@ -181,7 +181,7 @@ public class OfficeController {
     }
 
     @GetMapping("/{id}/patients/unconfirmed")
-    @ApiOperation(value = "Get all unconfirmed patients by office")
+    @Operation(summary = "Get all unconfirmed patients by office")
     @CrossOrigin
     @ResponseBody
     public List<PatientDTO> getUnconfirmedPatients(@PathVariable Long id) {
@@ -189,13 +189,13 @@ public class OfficeController {
     }
 
     @DeleteMapping("/{officeid}/patient/{patientid}")
-    @ApiOperation(value = "Declines a patient for the office")
+    @Operation(summary = "Declines a patient for the office")
     @CrossOrigin
     public void deleteAppointmentsByOfficeANDPatient(@PathVariable("officeid") Long officeid, @PathVariable("patientid") Long patientid) {
         officeService.deleteAppointmentsByOfficeANDPatient(officeid,patientid);
     }
     @PutMapping("/{officeid}/patient/{patientid}")
-    @ApiOperation(value = "Adds a patient to an office", response = OfficeDTO.class)
+    @Operation(summary = "Adds a patient to an office")
     @CrossOrigin
     @ResponseBody
     public void addOffice(@PathVariable("officeid") Long officeid, @PathVariable("patientid") Long patientid, @Valid @RequestBody RegistrationCodeDTO code) {
@@ -203,7 +203,7 @@ public class OfficeController {
     }
 
     @GetMapping("/patient/registrationcode")
-    @ApiOperation(value = "Returns a new code to register for an office")
+    @Operation(summary = "Returns a new code to register for an office")
     @CrossOrigin
     @ResponseBody
     public RegistrationCodeDTO getRegistrationCode() {

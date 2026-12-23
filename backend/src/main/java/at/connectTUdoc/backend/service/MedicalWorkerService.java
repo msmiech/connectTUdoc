@@ -1,7 +1,7 @@
 package at.connectTUdoc.backend.service;
 
 import at.connectTUdoc.backend.dto.MedicalWorkerDTO;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import at.connectTUdoc.backend.exception.ResourceNotFoundException;
 
 import java.util.List;
 

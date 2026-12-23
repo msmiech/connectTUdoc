@@ -4,8 +4,8 @@ import at.connectTUdoc.backend.dto.PatientDTO;
 import at.connectTUdoc.backend.service.FirebaseService;
 import at.connectTUdoc.backend.service.PatientService;
 import com.google.firebase.FirebaseException;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +19,7 @@ import javax.validation.Valid;
 /**
  * This class handles the methods to communicate with the backend and the patient
  */
-@Api(value = "api", description = "The Patient REST service")
+@Tag(name = "The Patient REST service")
 @RestController
 @RequestMapping("/patient")
 public class PatientController {
@@ -41,7 +41,7 @@ public class PatientController {
      * @throws Exception
      */
     @GetMapping("/current")
-    @ApiOperation(value = "Retrieve currently authenticated patient, if available", response = PatientDTO.class)
+    @Operation(summary = "Retrieve currently authenticated patient, if available")
     @CrossOrigin 
     @ResponseBody
     public PatientDTO current() throws FirebaseException {
@@ -61,7 +61,7 @@ public class PatientController {
      * @throws Exception
      */
     @PostMapping("/subscribe")
-    @ApiOperation(value = "Subscribes to notifications", response = Boolean.class)
+    @Operation(summary = "Subscribes to notifications")
     @CrossOrigin 
     @ResponseBody
     public Boolean subscribe(@Valid @RequestBody String registrationToken) throws FirebaseException {

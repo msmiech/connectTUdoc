@@ -7,7 +7,7 @@ import at.connectTUdoc.backend.model.*;
 import at.connectTUdoc.backend.service.OfficeService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import at.connectTUdoc.backend.exception.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -92,7 +92,7 @@ public class OfficeServiceImpl implements OfficeService {
 
     @Override
     public OfficeDTO findOfficeByMedicalWorker(MedicalWorkerDTO medicalWorker) throws ResourceNotFoundException{
-        Optional<Office> res = officeRepository.findOfficeByOfficeWorkersIn(modelMapper.map(medicalWorker, MedicalWorker.class));
+        Optional<Office> res = officeRepository.findOfficeByOfficeWorkersContaining(modelMapper.map(medicalWorker, MedicalWorker.class));
         if(res.isPresent()){
             return modelMapper.map(res.get(),OfficeDTO.class);
         }
@@ -105,14 +105,14 @@ public class OfficeServiceImpl implements OfficeService {
             throw new IllegalArgumentException("Patient muss existieren!");
         }
 
-        List<Office> offices = officeRepository.findOfficesByOfficePatientsIn(modelMapper.map(patient, Patient.class));
+        List<Office> offices = officeRepository.findOfficesByOfficePatientsContaining(modelMapper.map(patient, Patient.class));
         return Arrays.asList(modelMapper.map(offices, OfficeDTO[].class));
     }
 
     @Override
     public List<OfficeDTO> getOfficeBySearchTextSpecialityNameOnly(String searchText) {
         List<Speciality> specialities = specialityRepository.findSpecialitiesBySpecialityNameIgnoreCaseContaining(searchText);
-        List<MedicalWorker> workers = medicalWorkerRepository.findMedicalWorkerBySpecialities(specialities);
+        List<MedicalWorker> workers = medicalWorkerRepository.findMedicalWorkerBySpecialitiesIn(specialities);
         return Arrays.asList(modelMapper.map(officeRepository.findOfficesByOfficeWorkersIn(workers),OfficeDTO[].class));
     }
 

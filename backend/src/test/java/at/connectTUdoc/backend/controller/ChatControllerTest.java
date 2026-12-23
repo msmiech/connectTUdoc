@@ -11,7 +11,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.core.io.Resource;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import at.connectTUdoc.backend.exception.ResourceNotFoundException;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.Authentication;
@@ -264,7 +264,7 @@ public class ChatControllerTest extends AbstractWebTest {
 
         assertEquals(409, mvcResult.getResponse().getStatus());
         assertEquals(ResponseStatusException.class, mvcResult.getResolvedException().getClass());
-        assertEquals("409 CONFLICT \"Der Benutzer ist kein Teilnehmer an diesem Chat!\"; nested exception is org.springframework.data.rest.webmvc.ResourceNotFoundException: Resource not found!",
+        assertEquals("409 CONFLICT \"Der Benutzer ist kein Teilnehmer an diesem Chat!\"; nested exception is at.connectTUdoc.backend.exception.ResourceNotFoundException: Resource not found!",
                 mvcResult.getResolvedException().getMessage());
 
     }

@@ -37,12 +37,12 @@ public interface OfficeRepository extends JpaRepository<Office, Long>
      * @param medicalWorker - the medical worker assigned to an office
      * @return the office of the medical worker assigned
      */
-    Optional<Office> findOfficeByOfficeWorkersIn(MedicalWorker medicalWorker);
+    Optional<Office> findOfficeByOfficeWorkersContaining(MedicalWorker medicalWorker);
 
     /**
      * @param patient - the patient object
      * @return a list of offices where the patient is registered
      */
-    List<Office> findOfficesByOfficePatientsIn(Patient patient);
+    List<Office> findOfficesByOfficePatientsContaining(Patient patient);
 
 }

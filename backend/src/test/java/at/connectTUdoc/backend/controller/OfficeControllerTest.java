@@ -7,8 +7,8 @@ import at.connectTUdoc.backend.dto.RegistrationCodeDTO;
 import at.connectTUdoc.backend.exception.UserNotAuthenticatedException;
 import at.connectTUdoc.backend.service.FirebaseService;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import at.connectTUdoc.backend.exception.ResourceNotFoundException;
@@ -23,7 +23,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * This class contains the office controller web testing cases
@@ -59,7 +59,7 @@ public class OfficeControllerTest extends AbstractWebTest {
     FirebaseService firebaseService;
 
     @Override
-    @Before
+    @BeforeEach
     public void setUp() {
         super.setUp();
     }

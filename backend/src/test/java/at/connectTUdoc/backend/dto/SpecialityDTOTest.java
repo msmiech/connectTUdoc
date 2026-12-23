@@ -3,9 +3,9 @@ package at.connectTUdoc.backend.dto;
 import at.connectTUdoc.backend.dto.abstracts.AbstractDTOTest;
 import at.connectTUdoc.backend.model.Speciality;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * This test class contains the test cases for the specific DTO

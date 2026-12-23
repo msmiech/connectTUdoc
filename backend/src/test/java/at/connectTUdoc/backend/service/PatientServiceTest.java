@@ -5,9 +5,8 @@ import at.connectTUdoc.backend.dto.PatientDTO;
 import at.connectTUdoc.backend.model.Patient;
 import at.connectTUdoc.backend.service.impl.PatientServiceImpl;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.BeforeClass;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,16 +14,17 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Bean;
 import at.connectTUdoc.backend.exception.ResourceNotFoundException;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Service Tests for CRUD operations are no benefit, cause there is no ongoing manipulation threw the service-layer.
  * For example some methods are shown to show how to mock these methods.
  */
 @SuppressWarnings("SpringJavaAutowiredMembersInspection")
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 public class PatientServiceTest {
 
     private static final String TEST_PATIENT_UID = "987654321";
@@ -60,7 +60,7 @@ public class PatientServiceTest {
     @MockitoBean
     private FirebaseService firebaseService;
 
-    @BeforeClass
+    @BeforeAll
     public static void setUP() {
         testPatient1 = TestUtilsMedConnect.getPatient1DTO();
         testPatient2 = TestUtilsMedConnect.getPatient2DTO();
@@ -79,11 +79,11 @@ public class PatientServiceTest {
         assertEquals(testPatient1.geteMail(), result.geteMail());
     }
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void findPatientByUid_shoulThrowResourceNotFoundExceptionIfNoPatientFound() {
         Mockito.when(patientRepository.findPatientByUid(OTHER_UID)).thenReturn(null);
 
-        patientService.findPatientByUid(OTHER_UID);
+        assertThrows(ResourceNotFoundException.class, () -> patientService.findPatientByUid(OTHER_UID));
     }
 
     @Test
@@ -113,9 +113,9 @@ public class PatientServiceTest {
         assertEquals(testPatient2.geteMail(), result.geteMail());
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void createOrUpdatePatient_shouldThrowIllegealArgumentExceptionIfPatientIsNull() {
-        patientService.createOrUpdatePatient(null);
+        assertThrows(IllegalArgumentException.class, () -> patientService.createOrUpdatePatient(null));
     }
 
     //Currently this function tests only if no exception is thrown

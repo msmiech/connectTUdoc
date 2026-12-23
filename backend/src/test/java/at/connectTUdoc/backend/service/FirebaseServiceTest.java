@@ -7,13 +7,14 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseToken;
 import com.google.firebase.auth.UserRecord;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.util.concurrent.ExecutionException;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Service Tests for CRUD operations are no benefit, cause there is no ongoing manipulation threw the service-layer.
@@ -30,7 +31,7 @@ public class FirebaseServiceTest {
     private FirebaseToken firebaseToken;
     private UserRecord userRecord;
 
-    @Before
+    @BeforeEach
     public void setUP() {
         firebaseToken = Mockito.mock(FirebaseToken.class);
         firebaseAuth = Mockito.mock(FirebaseAuth.class);
@@ -49,12 +50,12 @@ public class FirebaseServiceTest {
         assertEquals(USER_ID, firebaseService.getUserIdFromIdToken(ID_TOKEN));
     }
 
-    @Test(expected = UserNotAuthenticatedException.class)
+    @Test
     public void getUserIdFromIdToken_ThrowsUserNotAuthenticatedException() throws Exception {
         Mockito.when(apiFuture.get()).thenThrow(ExecutionException.class);
         Mockito.when(firebaseAuth.verifyIdTokenAsync(ID_TOKEN)).thenReturn(apiFuture);
 
-        firebaseService.getUserIdFromIdToken(ID_TOKEN);
+        assertThrows(UserNotAuthenticatedException.class, () -> firebaseService.getUserIdFromIdToken(ID_TOKEN));
     }
 
     @Test
@@ -65,11 +66,11 @@ public class FirebaseServiceTest {
         assertEquals(USER_ID, firebaseService.getUserByUid(USER_ID).getUid());
     }
 
-    @Test(expected = FirebaseAuthException.class)
+    @Test
     public void getUserByUid_ThrowsFirebaseAuthException() throws Exception {
         Mockito.when(firebaseAuth.getUser(USER_ID)).thenThrow(FirebaseAuthException.class);
 
-        firebaseService.getUserByUid(USER_ID);
+        assertThrows(FirebaseAuthException.class, () -> firebaseService.getUserByUid(USER_ID));
     }
 
 }

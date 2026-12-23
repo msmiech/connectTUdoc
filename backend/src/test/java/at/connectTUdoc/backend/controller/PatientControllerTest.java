@@ -3,8 +3,8 @@ package at.connectTUdoc.backend.controller;
 import at.connectTUdoc.backend.controller.abstracts.AbstractWebTest;
 import at.connectTUdoc.backend.service.FirebaseService;
 import com.google.firebase.auth.UserRecord;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.core.Authentication;
@@ -13,7 +13,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * This abstract class contains the patient controller web testing cases
@@ -41,7 +41,7 @@ public class PatientControllerTest extends AbstractWebTest {
     SecurityContext securityContext;
 
     @Override
-    @Before
+    @BeforeEach
     public void setUp() {
         super.setUp();
     }

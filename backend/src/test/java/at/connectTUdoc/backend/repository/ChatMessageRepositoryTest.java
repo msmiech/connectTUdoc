@@ -13,26 +13,23 @@ import at.connectTUdoc.backend.model.Office;
 import at.connectTUdoc.backend.model.Patient;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
 import at.connectTUdoc.backend.model.*;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.core.io.Resource;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace.NONE;
 
 /**
  * This class contains the test cases for the repository tests for the specific class and the database transactions
  */
-@RunWith(SpringRunner.class)
 @AutoConfigureTestDatabase(replace = NONE)
 @Import(FreshTables.class)
 @DataJpaTest(showSql = false)
@@ -64,7 +61,7 @@ public class ChatMessageRepositoryTest {
     @Value(value = "classpath:Test.png")
     private Resource testImage;
 
-    @Before
+    @BeforeEach
     public void setUP() {
 
         chatMessage1 = TestUtilsMedConnect.getMessageEarlier();

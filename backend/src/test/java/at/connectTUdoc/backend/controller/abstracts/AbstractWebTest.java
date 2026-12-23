@@ -7,11 +7,9 @@ import at.connectTUdoc.backend.service.MedicalWorkerService;
 import at.connectTUdoc.backend.service.OfficeService;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
-import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -24,7 +22,6 @@ import java.util.List;
 /**
  * This abstract class contains the common used variables and methods for controller web testing
  */
-@RunWith(SpringRunner.class)
 @SpringBootTest(classes = BackendApplication.class)
 @WebAppConfiguration
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)

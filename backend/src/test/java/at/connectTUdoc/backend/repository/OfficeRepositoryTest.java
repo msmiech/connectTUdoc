@@ -7,27 +7,24 @@ import at.connectTUdoc.backend.dao.OfficeRepository;
 import at.connectTUdoc.backend.dao.PatientRepository;
 import at.connectTUdoc.backend.model.*;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import at.connectTUdoc.backend.exception.ResourceNotFoundException;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace.NONE;
 
 /**
  * This class contains the test cases for the repository tests of office database transactions
  */
-@RunWith(SpringRunner.class)
 @AutoConfigureTestDatabase(replace = NONE)
 @Import(FreshTables.class)
 @DataJpaTest(showSql = false)
@@ -43,7 +40,7 @@ public class OfficeRepositoryTest {
 
     private Office office;
 
-    @Before
+    @BeforeEach
     public void setUP() {
         office = TestUtilsMedConnect.getSingleOffice();
     }
@@ -104,12 +101,12 @@ public class OfficeRepositoryTest {
     }
 
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void findOffice_ResourceNotFoundException() {
         Long id = 20L;
 
         // find them
-        officeRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Id not found"));
+        assertThrows(ResourceNotFoundException.class, () -> officeRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Id not found")));
     }
 
     @Test

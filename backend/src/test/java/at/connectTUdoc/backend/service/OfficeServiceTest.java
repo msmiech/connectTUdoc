@@ -12,10 +12,9 @@ import at.connectTUdoc.backend.model.Patient;
 import at.connectTUdoc.backend.service.impl.MedicalWorkerServiceImpl;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
 import at.connectTUdoc.backend.service.impl.OfficeServiceImpl;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +22,8 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Bean;
 import at.connectTUdoc.backend.exception.ResourceNotFoundException;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 
 /**
@@ -41,7 +41,7 @@ import static org.mockito.ArgumentMatchers.any;
  * For example some methods are shown to show how to mock these methods.
  */
 @SuppressWarnings("SpringJavaAutowiredMembersInspection")
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 public class OfficeServiceTest {
 
     private static final String TEST_OFFICE_NAME = "Hugo";
@@ -103,7 +103,7 @@ public class OfficeServiceTest {
     private PatientDTO patientDTO;
 
 
-    @Before
+    @BeforeEach
     public void setUP() {
 
         medicalWorkerDTO = TestUtilsMedConnect.getSingleMedicalWorkerDTO();
@@ -154,14 +154,12 @@ public class OfficeServiceTest {
     public void createOffice_InsertNewOffice() {
         OfficeDTO resOfficeDTO = officeService.createOffice(officeDTO);
 
-        Assert.assertEquals(resOfficeDTO, TestUtilsMedConnect.getSingleOfficeDTO());
+        Assertions.assertEquals(resOfficeDTO, TestUtilsMedConnect.getSingleOfficeDTO());
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void createOffice_shouldRaiseIllegalArgumentException() {
-        officeService.createOffice(null);
-
-        fail();
+        assertThrows(IllegalArgumentException.class, () -> officeService.createOffice(null));
     }
 
     @Test
@@ -179,25 +177,21 @@ public class OfficeServiceTest {
         assertEquals(officesByName, officeDTOS);
     }
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void findOfficeByName_shouldThrowResourceNotFoundException() {
-        officeService.findOfficesByName("");
-
-        fail();
+        assertThrows(ResourceNotFoundException.class, () -> officeService.findOfficesByName(""));
     }
 
     @Test
     public void findOfficeByMedicalWorker_FindOfficeWithTestMedicalWorker() {
         OfficeDTO res = officeService.findOfficeByMedicalWorker(TestUtilsMedConnect.getSingleMedicalWorkerDTO());
 
-        Assert.assertEquals(res, TestUtilsMedConnect.getSingleOfficeDTO());
+        Assertions.assertEquals(res, TestUtilsMedConnect.getSingleOfficeDTO());
     }
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void findOfficeByMedicalWorker_shouldThrowResourceNotFoundException() {
-        OfficeDTO res = officeService.findOfficeByMedicalWorker(new MedicalWorkerDTO());
-
-        fail();
+        assertThrows(ResourceNotFoundException.class, () -> officeService.findOfficeByMedicalWorker(new MedicalWorkerDTO()));
     }
 
     @Test
@@ -218,15 +212,15 @@ public class OfficeServiceTest {
         assertEquals(0, foundOffices.size());
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void getOfficesByPatient_shouldThrowIllegalArgumentExceptionIfPatientIsNull() {
-        officeService.getOfficesByPatient(null);
+        assertThrows(IllegalArgumentException.class, () -> officeService.getOfficesByPatient(null));
     }
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void getUnconfirmedPatients_shouldThrowResourceNotFoundException() {
         Mockito.when(officeRepository.findById(17L)).thenReturn(Optional.empty());
-        officeService.getUnconfirmedPatients(17L);
+        assertThrows(ResourceNotFoundException.class, () -> officeService.getUnconfirmedPatients(17L));
     }
 
 
@@ -237,7 +231,7 @@ public class OfficeServiceTest {
        List<PatientDTO> patients = officeService.getUnconfirmedPatients(5L);
 
        assertEquals(patients.size(),1);
-       Assert.assertEquals(patients.get(0),TestUtilsMedConnect.getPatient1DTO());
+       Assertions.assertEquals(patients.get(0),TestUtilsMedConnect.getPatient1DTO());
     }
 
     @Test
@@ -247,8 +241,8 @@ public class OfficeServiceTest {
         List<PatientDTO> patients = officeService.getUnconfirmedPatients(5L);
 
         assertEquals(patients.size(),2);
-        Assert.assertEquals(patients.get(0),TestUtilsMedConnect.getPatient1DTO());
-        Assert.assertEquals(patients.get(1),TestUtilsMedConnect.getPatient2DTO());
+        Assertions.assertEquals(patients.get(0),TestUtilsMedConnect.getPatient1DTO());
+        Assertions.assertEquals(patients.get(1),TestUtilsMedConnect.getPatient2DTO());
     }
 
     @Test
@@ -260,25 +254,25 @@ public class OfficeServiceTest {
         assertEquals(patients.size(),0);
     }
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void addPatientToOffice_shouldThrowResourceNotFoundExceptionForOffice() {
         RegistrationCodeDTO codeDTO = new RegistrationCodeDTO();
         Mockito.when(officeRepository.findById(17L)).thenReturn(Optional.empty());
         Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.of(TestUtilsMedConnect.getPatient1()));
         registration.put(17L,codeDTO);
-        officeService.addPatientToOffice(17L,17L,new RegistrationCodeDTO());
+        assertThrows(ResourceNotFoundException.class, () -> officeService.addPatientToOffice(17L,17L,new RegistrationCodeDTO()));
     }
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void addPatientToOffice_shouldThrowResourceNotFoundExceptionForPatient() {
         RegistrationCodeDTO codeDTO = new RegistrationCodeDTO();
         Mockito.when(officeRepository.findById(5L)).thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
         Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.empty());
         registration.put(17L,codeDTO);
-        officeService.addPatientToOffice(5L,17L, new RegistrationCodeDTO());
+        assertThrows(ResourceNotFoundException.class, () -> officeService.addPatientToOffice(5L,17L, new RegistrationCodeDTO()));
     }
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void addPatientToOffice_shouldThrowResourceNotFoundExceptionDueToMissingRegistrationCode() {
         RegistrationCodeDTO codeDTO = new RegistrationCodeDTO();
         Office office = TestUtilsMedConnect.getSingleOffice();
@@ -288,10 +282,10 @@ public class OfficeServiceTest {
         Mockito.when(chatThreadRepository.save(chatThread)).thenReturn(chatThread);
         office.addOfficePatient(TestUtilsMedConnect.getPatient1());
 
-        officeService.addPatientToOffice(5L,17L,codeDTO);
+        assertThrows(ResourceNotFoundException.class, () -> officeService.addPatientToOffice(5L,17L,codeDTO));
     }
 
-    @Test(expected = ResponseStatusException.class)
+    @Test
     public void addPatientToOffice_shouldThrowResponseStatusExceptionDueToExpiredCode() {
         RegistrationCodeDTO codeDTO = new RegistrationCodeDTO();
         RegistrationCodeDTO codeDTO2 = new RegistrationCodeDTO();
@@ -305,11 +299,11 @@ public class OfficeServiceTest {
         office.addOfficePatient(TestUtilsMedConnect.getPatient1());
         registration.put(17L,codeDTO);
 
-        officeService.addPatientToOffice(5L,17L,codeDTO2);
+        assertThrows(ResponseStatusException.class, () -> officeService.addPatientToOffice(5L,17L,codeDTO2));
         assertNull(registration.get(17L));
     }
 
-    @Test(expected = ResponseStatusException.class)
+    @Test
     public void addPatientToOffice_shouldThrowResponseStatusExceptionDueToWrongRegistrationCode() {
         RegistrationCodeDTO codeDTO = new RegistrationCodeDTO();
         RegistrationCodeDTO codeDTO2 = new RegistrationCodeDTO();
@@ -322,7 +316,7 @@ public class OfficeServiceTest {
         office.addOfficePatient(TestUtilsMedConnect.getPatient1());
         registration.put(17L,codeDTO);
 
-        officeService.addPatientToOffice(5L,17L,codeDTO2);
+        assertThrows(ResponseStatusException.class, () -> officeService.addPatientToOffice(5L,17L,codeDTO2));
     }
 
 
@@ -342,18 +336,18 @@ public class OfficeServiceTest {
         assertNull(registration.get(17L));
     }
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void deleteAppointmentsByOfficeANDPatient_shouldThrowResourceNotFoundExceptionForOffice() {
         Mockito.when(officeRepository.findById(17L)).thenReturn(Optional.empty());
         Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.empty());
-        officeService.deleteAppointmentsByOfficeANDPatient(17L,17L);
+        assertThrows(ResourceNotFoundException.class, () -> officeService.deleteAppointmentsByOfficeANDPatient(17L,17L));
     }
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void deleteAppointmentsByOfficeANDPatient_shouldThrowResourceNotFoundExceptionForPatient() {
         Mockito.when(officeRepository.findById(5L)).thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
         Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.empty());
-        officeService.deleteAppointmentsByOfficeANDPatient(5L,17L);
+        assertThrows(ResourceNotFoundException.class, () -> officeService.deleteAppointmentsByOfficeANDPatient(5L,17L));
     }
 
     @Test
@@ -363,10 +357,10 @@ public class OfficeServiceTest {
         Mockito.doNothing().when(appointmentRepository).deleteAppointmentByOfficeAndPatient(TestUtilsMedConnect.getSingleOffice(),TestUtilsMedConnect.getPatient1());
         officeService.deleteAppointmentsByOfficeANDPatient(5L,17L);
     }
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void getRegistrationCode_shouldThrowResourceNotFoundException() {
         Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.empty());
-        officeService.getRegistrationCode(17L);
+        assertThrows(ResourceNotFoundException.class, () -> officeService.getRegistrationCode(17L));
     }
 
     @Test

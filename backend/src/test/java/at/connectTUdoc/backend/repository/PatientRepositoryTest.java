@@ -7,25 +7,22 @@ import at.connectTUdoc.backend.dao.PatientRepository;
 import at.connectTUdoc.backend.model.Office;
 import at.connectTUdoc.backend.model.Patient;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace.NONE;
 
 /**
  * This class contains the test cases for the repository tests for the specific class and the database transactions
  */
-@RunWith(SpringRunner.class)
 @AutoConfigureTestDatabase(replace = NONE)
 @Import(FreshTables.class)
 @DataJpaTest(showSql = false)
@@ -45,7 +42,7 @@ public class PatientRepositoryTest {
     private OfficeRepository officeRepository;
 
 
-    @Before
+    @BeforeEach
     public void setUP() {
         testPatient1 = TestUtilsMedConnect.getPatient1();
         testPatient2 = TestUtilsMedConnect.getPatient2();
@@ -107,8 +104,8 @@ public class PatientRepositoryTest {
         List<Patient> patients = patientRepository.getUnconfirmedPatients(office);
 
         assertEquals(patients.size(),2);
-        Assert.assertEquals(patients.get(0),patientRepository.getOne(2L));
-        Assert.assertEquals(patients.get(1),patientRepository.getOne(3L));
+        Assertions.assertEquals(patients.get(0),patientRepository.getOne(2L));
+        Assertions.assertEquals(patients.get(1),patientRepository.getOne(3L));
     }
 
     @Test
@@ -118,7 +115,7 @@ public class PatientRepositoryTest {
         List<Patient> patients = patientRepository.getUnconfirmedPatients(office);
 
         assertEquals(patients.size(),1);
-        Assert.assertEquals(patients.get(0),patientRepository.getOne(3L));
+        Assertions.assertEquals(patients.get(0),patientRepository.getOne(3L));
     }
 
     @Test

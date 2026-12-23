@@ -12,16 +12,28 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Supplier;
 
 @Service
 public class FirebaseServiceImpl implements FirebaseService {
+
+    // Fetched on each call, because Firebase is only set up after the application has started
+    private final Supplier<FirebaseAuth> firebaseAuth;
+
+    public FirebaseServiceImpl() {
+        this(FirebaseAuth::getInstance);
+    }
+
+    public FirebaseServiceImpl(Supplier<FirebaseAuth> firebaseAuth) {
+        this.firebaseAuth = firebaseAuth;
+    }
 
     @Override
     public String getUserIdFromIdToken(String idToken) throws UserNotAuthenticatedException {
         String userId;
 
         try {
-            userId = FirebaseAuth.getInstance().verifyIdTokenAsync(idToken).get().getUid();
+            userId = firebaseAuth.get().verifyIdTokenAsync(idToken).get().getUid();
         } catch (InterruptedException | ExecutionException e) {
             throw new UserNotAuthenticatedException("User nicht angemeldet");
         }
@@ -31,7 +43,7 @@ public class FirebaseServiceImpl implements FirebaseService {
 
     @Override
     public UserRecord getUserByUid(String uid) throws FirebaseAuthException {
-        return FirebaseAuth.getInstance().getUser(uid);
+        return firebaseAuth.get().getUser(uid);
     }
 
     @Override

@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import at.connectTUdoc.backend.exception.ResourceNotFoundException;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.validation.Valid;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -225,7 +227,8 @@ public class ChatController {
     public ResponseEntity<byte[]> getAttachmentToMessage(@PathVariable long messageid) throws ResponseStatusException, IOException {
         ChatMessageDTO chatMessageDTO = chatService.findChatMessageById(messageid);
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + chatMessageDTO.getChatAttachment().getFileName() + "\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(chatMessageDTO.getChatAttachment().getFileName(), StandardCharsets.UTF_8).build().toString())
                 .body(chatMessageDTO.getChatAttachment().getFileContent());
     }
 }

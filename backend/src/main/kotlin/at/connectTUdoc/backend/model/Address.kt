@@ -1,126 +1,39 @@
-package at.connectTUdoc.backend.model;
+package at.connectTUdoc.backend.model
 
-import jakarta.persistence.*;
-import java.util.Objects;
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import java.util.Objects
 
-/**
- * This class represents the sub-model of the database
- */
 @Entity
-public class Address {
+class Address {
     @Id
-    @GeneratedValue(strategy= GenerationType.IDENTITY)
-    private Long id;
-    @Column
-    private String street;
-    @Column
-    private String number;
-    @Column
-    private String door;
-    @Column
-    private String floor;
-    @Column
-    private String place;
-    @Column
-    private int zip;
-    @Column
-    private String city;
-    @Column
-    private String country;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long? = null
+    var street: String? = null
+    var number: String? = null
+    var door: String? = null
+    var floor: String? = null
+    var place: String? = null
+    var zip: Int = 0
+    var city: String? = null
+    var country: String? = null
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Address address = (Address) o;
-        return zip == address.zip &&
-                Objects.equals(id, address.id) &&
-                Objects.equals(street, address.street) &&
-                Objects.equals(number, address.number) &&
-                Objects.equals(door, address.door) &&
-                Objects.equals(floor, address.floor) &&
-                Objects.equals(place, address.place) &&
-                Objects.equals(city, address.city) &&
-                Objects.equals(country, address.country);
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        other as Address
+        return id == other.id &&
+                street == other.street &&
+                number == other.number &&
+                door == other.door &&
+                floor == other.floor &&
+                place == other.place &&
+                zip == other.zip &&
+                city == other.city &&
+                country == other.country
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, street, number, door, floor, place, zip, city, country);
-    }
-
-    public Address() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getStreet() {
-        return street;
-    }
-
-    public void setStreet(String street) {
-        this.street = street;
-    }
-
-    public String getNumber() {
-        return number;
-    }
-
-    public void setNumber(String number) {
-        this.number = number;
-    }
-
-    public String getDoor() {
-        return door;
-    }
-
-    public void setDoor(String door) {
-        this.door = door;
-    }
-
-    public String getFloor() {
-        return floor;
-    }
-
-    public void setFloor(String floor) {
-        this.floor = floor;
-    }
-
-    public String getPlace() {
-        return place;
-    }
-
-    public void setPlace(String place) {
-        this.place = place;
-    }
-
-    public int getZip() {
-        return zip;
-    }
-
-    public void setZip(int zip) {
-        this.zip = zip;
-    }
-
-    public String getCity() {
-        return city;
-    }
-
-    public void setCity(String city) {
-        this.city = city;
-    }
-
-    public String getCountry() {
-        return country;
-    }
-
-    public void setCountry(String country) {
-        this.country = country;
-    }
+    override fun hashCode(): Int = Objects.hash(id, street, number, door, floor, place, zip, city, country)
 }

@@ -1,55 +1,26 @@
-package at.connectTUdoc.backend.model;
+package at.connectTUdoc.backend.model
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference
+import jakarta.persistence.CascadeType
+import jakarta.persistence.Entity
+import jakarta.persistence.OneToMany
+import java.util.Objects
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.OneToMany;
-import java.util.List;
-import java.util.Objects;
-
-/**
- * This class represents the sub-model of the database
- */
 @Entity(name = "patient")
-public class Patient extends Person {
-    private String svnr;
+class Patient : Person() {
+    var svnr: String? = null
 
-    public String getSvnr() {
-        return svnr;
-    }
-
-    public void setSvnr(String svnr) {
-        this.svnr = svnr;
-    }
-
-    @OneToMany(
-            mappedBy = "patient",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
+    @OneToMany(mappedBy = "patient", cascade = [CascadeType.ALL], orphanRemoval = true)
     @JsonManagedReference
-    private List<ChatThread> chatThreads;
+    var chatThreads: MutableList<ChatThread>? = null
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Patient patient = (Patient) o;
-        return Objects.equals(svnr, patient.svnr) &&
-                Objects.equals(chatThreads, patient.chatThreads);
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        other as Patient
+        return svnr == other.svnr &&
+                chatThreads == other.chatThreads
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(svnr, chatThreads);
-    }
-
-    public List<ChatThread> getChatThreads() {
-        return chatThreads;
-    }
-
-    public void setChatThreads(List<ChatThread> chatThreads) {
-        this.chatThreads = chatThreads;
-    }
+    override fun hashCode(): Int = Objects.hash(svnr, chatThreads)
 }

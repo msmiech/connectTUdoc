@@ -1,87 +1,41 @@
-package at.connectTUdoc.backend.model;
+package at.connectTUdoc.backend.model
 
-import at.connectTUdoc.backend.helper.MedConnectConstants;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import tools.jackson.databind.annotation.JsonDeserialize;
-import tools.jackson.databind.ext.javatime.deser.LocalTimeDeserializer;
+import at.connectTUdoc.backend.helper.MedConnectConstants
+import com.fasterxml.jackson.annotation.JsonFormat
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import tools.jackson.databind.annotation.JsonDeserialize
+import tools.jackson.databind.ext.javatime.deser.LocalTimeDeserializer
+import java.time.LocalTime
+import java.util.Objects
 
-import jakarta.persistence.*;
-import java.time.LocalTime;
-import java.util.Objects;
-
-/**
- * This class represents the sub-model of the database
- */
 @Entity
-public class OfficeHour {
+class OfficeHour {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @JsonDeserialize(using = LocalTimeDeserializer.class)
+    var id: Long? = null
+    @JsonDeserialize(using = LocalTimeDeserializer::class)
     @JsonFormat(pattern = MedConnectConstants.JSON_FORMAT_LOCALTIME)
-    private LocalTime beginTime;
-    @JsonDeserialize(using = LocalTimeDeserializer.class)
+    var beginTime: LocalTime? = null
+    @JsonDeserialize(using = LocalTimeDeserializer::class)
     @JsonFormat(pattern = MedConnectConstants.JSON_FORMAT_LOCALTIME)
-    private LocalTime endTime;
+    var endTime: LocalTime? = null
     @Enumerated(EnumType.STRING)
-    private DayType daytype;
+    var daytype: DayType? = null
 
-    public OfficeHour() {
-
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        other as OfficeHour
+        return id == other.id &&
+                beginTime == other.beginTime &&
+                endTime == other.endTime &&
+                daytype == other.daytype
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        OfficeHour that = (OfficeHour) o;
-        return Objects.equals(id, that.id) &&
-                Objects.equals(beginTime, that.beginTime) &&
-                Objects.equals(endTime, that.endTime) &&
-                daytype == that.daytype;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, beginTime, endTime, daytype);
-    }
-
-    public OfficeHour(Office office, LocalTime begin, LocalTime end, DayType daytype) {
-        this.beginTime = begin;
-        this.endTime = end;
-        this.daytype = daytype;
-    }
-
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public LocalTime getBeginTime() {
-        return beginTime;
-    }
-
-    public void setBeginTime(LocalTime begin) {
-        this.beginTime = begin;
-    }
-
-    public LocalTime getEndTime() {
-        return endTime;
-    }
-
-    public void setEndTime(LocalTime end) {
-        this.endTime = end;
-    }
-
-    public DayType getDaytype() {
-        return daytype;
-    }
-
-    public void setDaytype(DayType daytype) {
-        this.daytype = daytype;
-    }
+    override fun hashCode(): Int = Objects.hash(id, beginTime, endTime, daytype)
 }

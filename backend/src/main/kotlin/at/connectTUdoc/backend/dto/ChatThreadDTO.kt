@@ -1,61 +1,21 @@
-package at.connectTUdoc.backend.dto;
+package at.connectTUdoc.backend.dto
 
-import java.util.Objects;
+import java.util.Objects
 
-/**
- * This class represents the layer between the database and the service layer and transforms the model object to an DTO and vise versa.
- */
-public class ChatThreadDTO extends AbstractDTO{
+class ChatThreadDTO {
+    var id: Long? = null
+    var patient: PatientDTO? = null
+    var office: OfficeDTO? = null
+    var unreadMessages: Int = 0
 
-    private Long id;
-    private PatientDTO patient;
-    private OfficeDTO office;
-    private int unreadMessages;
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        ChatThreadDTO that = (ChatThreadDTO) o;
-        return Objects.equals(id, that.id) &&
-                Objects.equals(patient.getId(), that.patient.getId()) &&
-                Objects.equals(office.getId(), that.office.getId());
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        other as ChatThreadDTO
+        return id == other.id &&
+                patient?.id == other.patient?.id &&
+                office?.id == other.office?.id
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, patient.getId(), office.getId());
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public PatientDTO getPatient() {
-        return patient;
-    }
-
-    public void setPatient(PatientDTO patient) {
-        this.patient = patient;
-    }
-
-    public OfficeDTO getOffice() {
-        return office;
-    }
-
-    public void setOffice(OfficeDTO office) {
-        this.office = office;
-    }
-
-    public int getUnreadMessages() {
-        return unreadMessages;
-    }
-
-    public void setUnreadMessages(int unreadMessages) {
-        this.unreadMessages = unreadMessages;
-    }
+    override fun hashCode(): Int = Objects.hash(id, patient?.id, office?.id)
 }

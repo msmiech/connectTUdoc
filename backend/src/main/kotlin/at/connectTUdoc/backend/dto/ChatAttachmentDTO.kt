@@ -1,60 +1,26 @@
-package at.connectTUdoc.backend.dto;
+package at.connectTUdoc.backend.dto
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import org.springframework.util.StringUtils;
+import com.fasterxml.jackson.annotation.JsonIgnore
+import java.util.Objects
 
-import java.util.Objects;
-
-public class ChatAttachmentDTO extends AbstractDTO {
+class ChatAttachmentDTO {
     @JsonIgnore
-    private byte[] fileContent;
-    private String fileName;
-    private String fileType;
+    var fileContent: ByteArray? = null
+    var fileName: String? = null
+    var fileType: String? = null
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        ChatAttachmentDTO that = (ChatAttachmentDTO) o;
-        return fileName.equals(that.fileName) &&
-                fileType.equals(that.fileType);
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        other as ChatAttachmentDTO
+        return fileName == other.fileName &&
+                fileType == other.fileType
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash( fileName, fileType);
-    }
+    override fun hashCode(): Int = Objects.hash(fileName, fileType)
 
-    public byte[] getFileContent() {
-        return fileContent;
-    }
-
-    public void setFileContent(byte[] fileContent) {
-        this.fileContent = fileContent;
-    }
-
-    public String getFileName() {
-        return fileName;
-    }
-
-    public void setFileName(String fileName) {
-        this.fileName = fileName;
-    }
-
-    public String getFileType() {
-        return fileType;
-    }
-
-    public void setFileType(String fileType) {
-        this.fileType = fileType;
-    }
-
-    public void validate() {
-        if(fileContent == null || fileContent.length == 0) {
-            throw new IllegalStateException("Empty file attached");
-        }
-        if(StringUtils.isEmpty(fileName)) {
-            throw new IllegalStateException("File name was empty");
-        }
+    fun validate() {
+        check(fileContent?.isNotEmpty() == true) { "Empty file attached" }
+        check(!fileName.isNullOrEmpty()) { "File name was empty" }
     }
 }

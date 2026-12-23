@@ -1,8 +1,5 @@
-package at.connectTUdoc.backend.model;
+package at.connectTUdoc.backend.model
 
-/**
- * This class represents the file types to use
- */
-public enum FileType {
-    PDF,JPG,PNG
+enum class FileType {
+    PDF, JPG, PNG
 }

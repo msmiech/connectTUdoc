@@ -1,8 +1,5 @@
-package at.connectTUdoc.backend.model;
+package at.connectTUdoc.backend.model
 
-/**
- * This class represents the workers of an office
- */
-public enum MedWorkerType {
+enum class MedWorkerType {
     DOCTOR, ASSISTANT
 }

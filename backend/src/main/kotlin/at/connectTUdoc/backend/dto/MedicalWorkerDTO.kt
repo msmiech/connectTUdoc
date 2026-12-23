@@ -1,49 +1,20 @@
-package at.connectTUdoc.backend.dto;
+package at.connectTUdoc.backend.dto
 
-import at.connectTUdoc.backend.model.MedWorkerType;
-import at.connectTUdoc.backend.model.*;
+import at.connectTUdoc.backend.model.MedWorkerType
+import java.util.Objects
 
-import java.util.List;
-import java.util.Objects;
+class MedicalWorkerDTO : PersonDTO() {
+    var specialities: MutableList<SpecialityDTO>? = null
+    var type: MedWorkerType? = null
 
-/**
- * This class represents the layer between the database and the service layer and transforms the model object to an DTO and vise versa.
- */
-public class MedicalWorkerDTO extends PersonDTO{
-
-    private List<SpecialityDTO> specialities;
-    private MedWorkerType type;
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        if (!super.equals(o)) return false;
-        MedicalWorkerDTO that = (MedicalWorkerDTO) o;
-        return Objects.equals(specialities, that.specialities) &&
-                type == that.type;
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        if (!super.equals(other)) return false
+        other as MedicalWorkerDTO
+        return specialities == other.specialities &&
+                type == other.type
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode(), specialities, type);
-    }
-
-    public List<SpecialityDTO> getSpecialities() {
-        return specialities;
-    }
-
-    public void setSpecialities(List<SpecialityDTO> specialities) {
-        this.specialities = specialities;
-    }
-
-    public MedWorkerType getType() {
-        return type;
-    }
-
-    public void setType(MedWorkerType type) {
-        this.type = type;
-    }
-
-
+    override fun hashCode(): Int = Objects.hash(super.hashCode(), specialities, type)
 }

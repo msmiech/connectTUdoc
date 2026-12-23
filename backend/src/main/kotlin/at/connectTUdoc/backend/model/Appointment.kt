@@ -1,138 +1,52 @@
-package at.connectTUdoc.backend.model;
+package at.connectTUdoc.backend.model
 
-import at.connectTUdoc.backend.helper.MedConnectConstants;
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import tools.jackson.databind.annotation.JsonDeserialize;
-import tools.jackson.databind.ext.javatime.deser.LocalDateTimeDeserializer;
-import org.springframework.util.ObjectUtils;
+import at.connectTUdoc.backend.helper.MedConnectConstants
+import com.fasterxml.jackson.annotation.JsonBackReference
+import com.fasterxml.jackson.annotation.JsonFormat
+import jakarta.persistence.Entity
+import jakarta.persistence.FetchType
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.ManyToOne
+import tools.jackson.databind.annotation.JsonDeserialize
+import tools.jackson.databind.ext.javatime.deser.LocalDateTimeDeserializer
+import java.time.LocalDateTime
 
-import jakarta.persistence.*;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-
-/**
- * This class represents the sub-model of the database
- */
 @Entity
-public class Appointment {
+class Appointment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    var id: Long? = null
     @ManyToOne
     @JsonBackReference
-    private Office office;
+    var office: Office? = null
     @ManyToOne(fetch = FetchType.LAZY)
-    private Patient patient; // reference to patient
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    var patient: Patient? = null
+    @JsonDeserialize(using = LocalDateTimeDeserializer::class)
     @JsonFormat(pattern = MedConnectConstants.JSON_FORMAT_LOCALDATETIME)
-    private LocalDateTime appointmentBegin;
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    var appointmentBegin: LocalDateTime? = null
+    @JsonDeserialize(using = LocalDateTimeDeserializer::class)
     @JsonFormat(pattern = MedConnectConstants.JSON_FORMAT_LOCALDATETIME)
-    private LocalDateTime appointmentEnd;
-    private String patientName;
+    var appointmentEnd: LocalDateTime? = null
+    var patientName: String? = null
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        var that = (Appointment) o;
-
-        var officesEqual = false;
-        if (ObjectUtils.isEmpty(office) && ObjectUtils.isEmpty(that.office)) {
-            officesEqual = true;
-        } else {
-            officesEqual = Objects.equals(office.getId(), that.office.getId());
-        }
-
-        var patientsEqual = false;
-        if (ObjectUtils.isEmpty(patient) && ObjectUtils.isEmpty(that.patient)) {
-            patientsEqual = true;
-        } else {
-            patientsEqual = Objects.equals(patient.getId(), that.patient.getId());
-        }
-
-        return Objects.equals(id, that.id) &&
-                officesEqual &&
-                patientsEqual &&
-                Objects.equals(patientName,that.patientName) &&
-                Objects.equals(appointmentBegin, that.appointmentBegin) &&
-                Objects.equals(appointmentEnd, that.appointmentEnd);
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        other as Appointment
+        return id == other.id &&
+                patientName == other.patientName &&
+                appointmentBegin == other.appointmentBegin &&
+                appointmentEnd == other.appointmentEnd &&
+                (office == null) == (other.office == null) && office?.id == other.office?.id &&
+                (patient == null) == (other.patient == null) && patient?.id == other.patient?.id
     }
 
-    @Override
-    public int hashCode() {
-        List<Object> hashObjects = new ArrayList();
-        hashObjects.add(id);
-        hashObjects.add(patientName);
-        hashObjects.add(appointmentBegin);
-        hashObjects.add(appointmentEnd);
-        if (office != null) {
-            hashObjects.add(office.getId());
-        }
-        if (patient != null) {
-            hashObjects.add(patient.getId());
-        }
-        return Objects.hash(hashObjects.toArray());
-    }
-
-
-    public Appointment() {
-    }
-
-    public Appointment(Office office, Patient patient, LocalDateTime appointmentBegin, LocalDateTime appointmentEnd) {
-        this.office = office;
-        this.appointmentBegin = appointmentBegin;
-        this.appointmentEnd = appointmentEnd;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Office getOffice() {
-        return office;
-    }
-
-    public void setOffice(Office office) {
-        this.office = office;
-    }
-
-    public Patient getPatient() {
-        return patient;
-    }
-
-    public void setPatient(Patient patient) {
-        this.patient = patient;
-    }
-
-    public LocalDateTime getAppointmentBegin() {
-        return appointmentBegin;
-    }
-
-    public void setAppointmentBegin(LocalDateTime appointmentBegin) {
-        this.appointmentBegin = appointmentBegin;
-    }
-
-    public LocalDateTime getAppointmentEnd() {
-        return appointmentEnd;
-    }
-
-    public void setAppointmentEnd(LocalDateTime appointmentEnd) {
-        this.appointmentEnd = appointmentEnd;
-    }
-
-    public String getPatientName() {
-        return patientName;
-    }
-
-    public void setPatientName(String patientName) {
-        this.patientName = patientName;
+    override fun hashCode(): Int {
+        val values = mutableListOf<Any?>(id, patientName, appointmentBegin, appointmentEnd)
+        office?.let { values += it.id }
+        patient?.let { values += it.id }
+        return values.hashCode()
     }
 }

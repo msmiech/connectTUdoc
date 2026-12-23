@@ -1,51 +1,22 @@
-package at.connectTUdoc.backend.dto;
+package at.connectTUdoc.backend.dto
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnore
+import java.security.SecureRandom
+import java.time.LocalDateTime
+import java.util.Objects
 
-import java.security.SecureRandom;
-import java.time.LocalDateTime;
-import java.util.Objects;
-
-/**
- * This class represents the layer between the database and the service layer and transforms the model object to an DTO and vise versa.
- */
-public class RegistrationCodeDTO extends AbstractDTO {
+class RegistrationCodeDTO {
     @JsonIgnore
-    private LocalDateTime expire;
-    private Integer code;
+    var expire: LocalDateTime? = LocalDateTime.now().plusMinutes(5)
+    var code: Int? = SecureRandom().nextInt(1000, 10000)
 
-    public RegistrationCodeDTO() {
-        this.expire = LocalDateTime.now().plusMinutes(5);
-        this.code = new SecureRandom().nextInt(9999-1000+1)+1000;
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        other as RegistrationCodeDTO
+        return expire == other.expire &&
+                code == other.code
     }
 
-    public LocalDateTime getExpire() {
-        return expire;
-    }
-
-    public void setExpire(LocalDateTime expire) {
-        this.expire = expire;
-    }
-
-    public Integer getCode() {
-        return code;
-    }
-
-    public void setCode(Integer code) {
-        this.code = code;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        RegistrationCodeDTO that = (RegistrationCodeDTO) o;
-        return Objects.equals(getExpire(), that.getExpire()) &&
-                Objects.equals(getCode(), that.getCode());
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(getExpire(), getCode());
-    }
+    override fun hashCode(): Int = Objects.hash(expire, code)
 }

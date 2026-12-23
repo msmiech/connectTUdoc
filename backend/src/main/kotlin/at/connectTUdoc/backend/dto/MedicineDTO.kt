@@ -1,44 +1,18 @@
-package at.connectTUdoc.backend.dto;
+package at.connectTUdoc.backend.dto
 
-import java.util.Objects;
+import java.util.Objects
 
-/**
- * This class represents the layer between the database and the service layer and transforms the model object to an DTO and vise versa.
- */
-public class MedicineDTO extends AbstractDTO {
-    private String id;
-    private String name;
+class MedicineDTO {
+    var id: String? = null
+    var name: String? = null
 
-    public MedicineDTO() {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        other as MedicineDTO
+        return id == other.id &&
+                name == other.name
     }
 
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(getId(), getName());
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
-        MedicineDTO medicine = (MedicineDTO) obj;
-        return Objects.equals(getId(), medicine.getId()) &&
-                Objects.equals(getName(), medicine.getName());
-    }
+    override fun hashCode(): Int = Objects.hash(id, name)
 }

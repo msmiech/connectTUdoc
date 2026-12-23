@@ -1,62 +1,33 @@
-package at.connectTUdoc.backend.model;
+package at.connectTUdoc.backend.model
 
-import jakarta.persistence.*;
-import java.util.List;
-import java.util.Objects;
+import jakarta.persistence.CascadeType
+import jakarta.persistence.Entity
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.JoinTable
+import jakarta.persistence.ManyToMany
+import java.util.Objects
 
-/**
- * This class represents the sub-model of the database
- */
 @Entity(name = "medicalworker")
-public class MedicalWorker extends Person {
-    @ManyToMany(cascade = CascadeType.ALL)
+class MedicalWorker : Person() {
+    @ManyToMany(cascade = [CascadeType.ALL])
     @JoinTable(
-            name = "DoctorSpeciality",
-            joinColumns = @JoinColumn(name = "doctorID", referencedColumnName = "id"),
-            inverseJoinColumns = @JoinColumn(name = "specialityID", referencedColumnName = "id"))
-    private List<Speciality> specialities;
-    private MedWorkerType type;
-    @OneToMany(
-            mappedBy = "medicalWorker",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
+        name = "DoctorSpeciality",
+        joinColumns = [JoinColumn(name = "doctorID", referencedColumnName = "id")],
+        inverseJoinColumns = [JoinColumn(name = "specialityID", referencedColumnName = "id")]
     )
+    var specialities: MutableList<Speciality>? = null
+    var type: MedWorkerType? = null
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        MedicalWorker that = (MedicalWorker) o;
-        return super.equals(that) && Objects.equals(specialities, that.specialities) &&
-                type == that.type;
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        if (!super.equals(other)) return false
+        other as MedicalWorker
+        return specialities == other.specialities &&
+                type == other.type
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode(),specialities, type);
-    }
+    override fun hashCode(): Int = Objects.hash(super.hashCode(), specialities, type)
 
-    public List<Speciality> getSpecialities() {
-        return specialities;
-    }
-
-    public void setSpecialities(List<Speciality> specialities) {
-        this.specialities = specialities;
-    }
-
-    public MedWorkerType getType() {
-        return type;
-    }
-
-    public void setType(MedWorkerType type) {
-        this.type = type;
-    }
-
-    @Override
-    public String toString() {
-        return "MedicalWorker{" +
-                "specialities=" + specialities +
-                ", type=" + type +
-                '}';
-    }
+    override fun toString(): String = "MedicalWorker{specialities=$specialities, type=$type}"
 }

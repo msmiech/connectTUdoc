@@ -1,5 +1,7 @@
 package at.connectTUdoc.backend;
 
+import at.connectTUdoc.backend.dao.UnknownIdRepository;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import at.connectTUdoc.backend.dao.MedicalWorkerRepository;
 import at.connectTUdoc.backend.dao.OfficeRepository;
 import at.connectTUdoc.backend.helper.MedConnectConstants;
@@ -23,6 +25,7 @@ import java.time.format.DateTimeFormatter;
  * This class represents the entry point of the application.
  */
 @SpringBootApplication
+@EnableJpaRepositories(repositoryBaseClass = UnknownIdRepository.class)
 @EnableConfigurationProperties({
         FileStorageProperties.class
 })

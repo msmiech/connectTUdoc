@@ -52,7 +52,7 @@ public class LoginTest {
     }
 
     private static MockHttpServletRequestBuilder https(String path) {
-        return get(path).secure(true);
+        return get("https://localhost" + path);
     }
 
     @Test

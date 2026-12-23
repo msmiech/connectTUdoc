@@ -1,6 +1,6 @@
 package at.connectTUdoc.backend.model;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.List;
 import java.util.Objects;
 

@@ -57,6 +57,7 @@ public class ChatThreadRepositoryTest
         office = chatThread1.getOffice();
         otherOffice = TestUtilsMedConnect.getSingleOffice();
         otherOffice.setId(42L);
+        otherOffice.getAddress().setId(42L);
         patient1 = chatThread1.getPatient();
         patient2 = chatThread2.getPatient();
         otherPatient = TestUtilsMedConnect.getPatient1();

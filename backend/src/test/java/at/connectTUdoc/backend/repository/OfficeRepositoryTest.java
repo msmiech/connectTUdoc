@@ -11,8 +11,6 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.dao.InvalidDataAccessApiUsageException;
 import at.connectTUdoc.backend.exception.ResourceNotFoundException;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -95,10 +93,11 @@ public class OfficeRepositoryTest {
         assertNull(findOffice);
     }
 
-    @Test(expected = EmptyResultDataAccessException.class)
-    public void deleteOffice_shouldThrowEmptyResultDataAccessException() {
-        // delete not existing office
+    @Test
+    public void deleteOffice_shouldDeleteNothingIfOfficeDoesNotExist() {
         officeRepository.deleteById(20L);
+
+        assertEquals(4, officeRepository.count());
     }
 
 
@@ -152,6 +151,7 @@ public class OfficeRepositoryTest {
         office1.setId(1090L);
         Office office2 = TestUtilsMedConnect.getSingleOffice();
         office2.setId(1049L);
+        office2.getAddress().setId(1049L);
 
         List<MedicalWorker> medicalWorkers = new ArrayList<>();
         medicalWorkers.add(med1);
@@ -234,9 +234,9 @@ public class OfficeRepositoryTest {
         assertEquals(0, patientOffices.size());
     }
 
-    @Test(expected = InvalidDataAccessApiUsageException.class)
-    public void findOfficesByOfficePatientsIn_shouldThrowInvalidDataAccessApiUsageExceptionIfPatientIsNull() {
-        officeRepository.findOfficesByOfficePatientsContaining(null);
+    @Test
+    public void findOfficesByOfficePatients_shouldFindNothingIfPatientIsNull() {
+        assertTrue(officeRepository.findOfficesByOfficePatientsContaining(null).isEmpty());
     }
 
 }

@@ -78,8 +78,6 @@ public class AppointmentRepositoryTest {
         assertEquals(2018, appointmentResult1.getAppointmentBegin().getYear());
     }
 
-    // ------------ Vanessa Repo Test starts here --------------------
-
     @Test
     public void deleteAppointmentById_deletesAppointmentWithExistingId() {
         Appointment toDelete = appointmentRepository.findById(3L).orElse(null);

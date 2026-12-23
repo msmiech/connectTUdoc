@@ -12,7 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -75,6 +75,9 @@ public class OfficeServiceImpl implements OfficeService {
 
     @Override
     public void deleteOfficeById(long id) {
+        if (!officeRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Es wurde keine Praxis mit der id: " + id + " gefunden.");
+        }
         officeRepository.deleteById(id);
     }
 

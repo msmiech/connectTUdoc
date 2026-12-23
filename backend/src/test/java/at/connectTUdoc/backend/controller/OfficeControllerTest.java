@@ -118,6 +118,11 @@ public class OfficeControllerTest extends AbstractWebTest {
     }
 
     @Test
+    public void deleteOfficeById_Returns404IfOfficeDoesNotExist() throws Exception {
+        assertEquals(404, mvc.perform(MockMvcRequestBuilders.delete(URI_DELETE_OFFICE_BY_ID + 999)).andReturn().getResponse().getStatus());
+    }
+
+    @Test
     public void deleteOfficeById_DeletesOfficeWithId1() throws Exception {
         MvcResult mvcResult = mvc.perform(MockMvcRequestBuilders.delete(URI_DELETE_OFFICE_BY_ID + 1)
                 ).andReturn();

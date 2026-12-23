@@ -54,7 +54,7 @@ public class HiddenEndpointsTest {
     }
 
     private void assertNotFound(HttpMethod method, String path) throws Exception {
-        int status = mvc.perform(request(method, path).secure(true).header("X-Firebase-Auth", "accepted"))
+        int status = mvc.perform(request(method, "https://localhost" + path).header("X-Firebase-Auth", "accepted"))
                 .andReturn().getResponse().getStatus();
         assertEquals(method + " " + path, 404, status);
     }

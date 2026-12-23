@@ -264,7 +264,7 @@ public class ChatControllerTest extends AbstractWebTest {
 
         assertEquals(409, mvcResult.getResponse().getStatus());
         assertEquals(ResponseStatusException.class, mvcResult.getResolvedException().getClass());
-        assertEquals("409 CONFLICT \"Der Benutzer ist kein Teilnehmer an diesem Chat!\"; nested exception is at.connectTUdoc.backend.exception.ResourceNotFoundException: Resource not found!",
+        assertEquals("409 CONFLICT \"Der Benutzer ist kein Teilnehmer an diesem Chat!\"",
                 mvcResult.getResolvedException().getMessage());
 
     }

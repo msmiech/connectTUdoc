@@ -10,7 +10,7 @@ This is a prototype for learning and demonstration. Do not use it for real patie
 
 | Part | State |
 |---|---|
-| `backend/` | Spring Boot 2.7, Java 17, PostgreSQL. Being refreshed: current versions, Kotlin, permissions. |
+| `backend/` | Spring Boot 3.5, Java 17, PostgreSQL. Being refreshed: current versions, Kotlin, permissions. |
 | `legacy/` | Angular and Android clients from 2019. Archived, they do not run. [Why](legacy/README.md) |
 | `docs/` | [Requirements](docs/requirements.md) and [decisions](docs/adr) |
 

@@ -39,6 +39,9 @@ public class MedicalWorkerServiceImpl implements MedicalWorkerService {
 
     @Override
     public void deleteMedicalWorker(Long id) {
+        if (!medicalWorkerRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Kein medical worker gefunden mit der id: " + id);
+        }
         medicalWorkerRepository.deleteById(id);
     }
 

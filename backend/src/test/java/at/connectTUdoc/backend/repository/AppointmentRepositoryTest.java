@@ -16,7 +16,6 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import java.time.LocalDateTime;
@@ -88,9 +87,11 @@ public class AppointmentRepositoryTest {
 
     }
 
-    @Test(expected = EmptyResultDataAccessException.class)
-    public void deleteAppointmentById_shouldThrowExceptionForNotExistingAppointment() {
+    @Test
+    public void deleteAppointmentById_shouldDeleteNothingIfAppointmentDoesNotExist() {
         appointmentRepository.deleteById(0L);
+
+        assertEquals(8, appointmentRepository.count());
     }
 
     @Test

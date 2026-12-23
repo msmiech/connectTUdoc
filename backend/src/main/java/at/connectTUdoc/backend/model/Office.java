@@ -3,7 +3,7 @@ package at.connectTUdoc.backend.model;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import org.springframework.util.ObjectUtils;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

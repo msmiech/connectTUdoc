@@ -1,0 +1,23 @@
+title = "connectTUdoc"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "google-api-key"
+description = "Google API key. The default rule misses keys that are followed by an XML tag."
+regex = '''AIza[0-9A-Za-z_-]{35}'''
+keywords = ["aiza"]
+
+[[rules]]
+id = "password-in-config"
+description = "Password written into a configuration file. Use an environment variable."
+regex = '''(?im)password[a-z._-]*[ \t]*[=:][ \t]*([^\s$#"'][^\s]*)'''
+path = '''(?i)\.(properties|ya?ml|env)$'''
+secretGroup = 1
+keywords = ["password"]
+
+[[rules.allowlists]]
+description = "Placeholders that are filled from the environment"
+regexTarget = "line"
+regexes = ['''\$\{[A-Z_]*PASSWORD''']

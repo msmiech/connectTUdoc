@@ -2,8 +2,8 @@ package at.connectTUdoc.backend.controller;
 
 import at.connectTUdoc.backend.dto.MedicalWorkerDTO;
 import at.connectTUdoc.backend.service.MedicalWorkerService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 /**
  * This class handles the methods to communicate with the backend and the medical worker
  */
-@Api(value = "api", description = "The MedicalWorker REST service")
+@Tag(name = "The MedicalWorker REST service")
 @RestController
 @RequestMapping("/medicalworker")
 public class MedicalWorkerController {
@@ -28,7 +28,7 @@ public class MedicalWorkerController {
     ModelMapper modelMapper;
 
     @GetMapping("/fire")
-    @ApiOperation(value = "Get medical worker id with the uid")
+    @Operation(summary = "Get medical worker id with the uid")
     @CrossOrigin
     @ResponseBody
     public MedicalWorkerDTO getMedicalWorkerID() {

@@ -136,10 +136,10 @@ public class OfficeServiceTest {
                 .thenThrow(new ResourceNotFoundException());
 
 
-        Mockito.when(officeRepository.findOfficeByOfficeWorkersIn(modelMapper.map(medicalWorkerDTO, MedicalWorker.class)))
+        Mockito.when(officeRepository.findOfficeByOfficeWorkersContaining(modelMapper.map(medicalWorkerDTO, MedicalWorker.class)))
                 .thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
 
-        Mockito.when(officeRepository.findOfficeByOfficeWorkersIn(modelMapper.map(medNotFoundDTO, MedicalWorker.class)))
+        Mockito.when(officeRepository.findOfficeByOfficeWorkersContaining(modelMapper.map(medNotFoundDTO, MedicalWorker.class)))
                 .thenReturn(Optional.empty());
     }
 
@@ -202,7 +202,7 @@ public class OfficeServiceTest {
 
     @Test
     public void getOfficesByPatient_shouldReturnAllOfficesOfPatient() {
-        Mockito.when(officeRepository.findOfficesByOfficePatientsIn(TestUtilsMedConnect.getPatient1())).thenReturn(offices);
+        Mockito.when(officeRepository.findOfficesByOfficePatientsContaining(TestUtilsMedConnect.getPatient1())).thenReturn(offices);
 
         List<OfficeDTO> foundOffices = officeService.getOfficesByPatient(patientDTO);
 
@@ -211,7 +211,7 @@ public class OfficeServiceTest {
 
     @Test
     public void getOfficesByPatient_shouldReturnEmptyListIfPatientHasNoOffices() {
-        Mockito.when(officeRepository.findOfficesByOfficePatientsIn(any())).thenReturn(new ArrayList<>());
+        Mockito.when(officeRepository.findOfficesByOfficePatientsContaining(any())).thenReturn(new ArrayList<>());
 
         List<OfficeDTO> foundOffices = officeService.getOfficesByPatient(patientDTO);
 

@@ -171,7 +171,7 @@ public class OfficeRepositoryTest {
         // set ID of worker
         med1 = savedFirst.getOfficeWorkers().get(0);
 
-        Optional<Office> opt = officeRepository.findOfficeByOfficeWorkersIn(med1);
+        Optional<Office> opt = officeRepository.findOfficeByOfficeWorkersContaining(med1);
 
         Office medicalWorkerOffice = new Office();
 
@@ -209,7 +209,7 @@ public class OfficeRepositoryTest {
         // Medical worker has to exist in the database!!!!
         MedicalWorker med5 = medicalWorkerRepository.save(work);
 
-        Optional<Office> opt = officeRepository.findOfficeByOfficeWorkersIn(med5);
+        Optional<Office> opt = officeRepository.findOfficeByOfficeWorkersContaining(med5);
 
         assertFalse(opt.isPresent());
     }
@@ -218,7 +218,7 @@ public class OfficeRepositoryTest {
     public void findOfficesByOfficePatientsIn_shouldFindAllOfficesOfPatient() {
         Patient patient = patientRepository.getOne(2L);
 
-        List<Office> patientOffices = officeRepository.findOfficesByOfficePatientsIn(patient);
+        List<Office> patientOffices = officeRepository.findOfficesByOfficePatientsContaining(patient);
 
         assertNotNull(patientOffices);
         assertEquals(3, patientOffices.size());
@@ -228,7 +228,7 @@ public class OfficeRepositoryTest {
     public void findOfficesByOfficePatientsIn_shouldReturnEmptyListIfPatientHasNoOffices() {
         Patient patient = patientRepository.getOne(10L);
 
-        List<Office> patientOffices = officeRepository.findOfficesByOfficePatientsIn(patient);
+        List<Office> patientOffices = officeRepository.findOfficesByOfficePatientsContaining(patient);
 
         assertNotNull(patientOffices);
         assertEquals(0, patientOffices.size());
@@ -236,7 +236,7 @@ public class OfficeRepositoryTest {
 
     @Test(expected = InvalidDataAccessApiUsageException.class)
     public void findOfficesByOfficePatientsIn_shouldThrowInvalidDataAccessApiUsageExceptionIfPatientIsNull() {
-        officeRepository.findOfficesByOfficePatientsIn(null);
+        officeRepository.findOfficesByOfficePatientsContaining(null);
     }
 
 }

@@ -13,20 +13,16 @@ import at.connectTUdoc.backend.model.ChatThread
 import at.connectTUdoc.backend.service.ChatService
 import at.connectTUdoc.backend.service.FileStorageService
 import java.io.IOException
-import java.nio.file.Paths
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
+import java.util.UUID
 import org.modelmapper.ModelMapper
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
-import org.springframework.mock.web.MockMultipartFile
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
 
 @Service
 class ChatServiceImpl : ChatService {
-
-    private val attachmentTimeFormat = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
 
     @Autowired
     private lateinit var chatMessageRepository: ChatMessageRepository
@@ -49,6 +45,7 @@ class ChatServiceImpl : ChatService {
         chatAttachment?.validate()
         val attachmentPath = if (chatAttachment == null) "" else store(chatAttachment, chatThread)
         val chatMessage = ChatMessage(patientMessage, senderUid, chatThread, LocalDateTime.now(), message, attachmentPath, chatAttachment != null)
+        chatMessage.attachmentName = chatAttachment?.fileName
         return toDto(chatMessageRepository.save(chatMessage), withContent = false)
     }
 
@@ -64,8 +61,8 @@ class ChatServiceImpl : ChatService {
         if (!path.isNullOrEmpty()) {
             val file = fileStorageService.loadFileAsResource(path)
             dto.chatAttachment = ChatAttachmentDTO().apply {
-                fileName = file.filename
-                fileType = file.filename?.takeIf { '.' in it }?.substringAfter('.')
+                fileName = chatMessage.attachmentName
+                fileType = fileName?.takeIf { '.' in it }?.substringAfter('.')
                 if (withContent) {
                     fileContent = file.contentAsByteArray
                 }
@@ -87,10 +84,11 @@ class ChatServiceImpl : ChatService {
     override fun findChatMessageById(messageId: Long): ChatMessageDTO =
         toDto(chatMessageRepository.findById(messageId).orElseThrow { chatConflict(messageId) }, withContent = true)
 
-    private fun store(attachment: ChatAttachmentDTO, chatThread: ChatThread): String? {
-        val name = "${LocalDateTime.now().format(attachmentTimeFormat)}_${attachment.fileName}"
-        val path = Paths.get(chatThread.office!!.id.toString(), chatThread.id.toString(), name).toString()
-        return fileStorageService.storeFile(MockMultipartFile("file", path, "text/plain", attachment.fileContent))
+    /** The path contains nothing that the caller can choose. */
+    private fun store(attachment: ChatAttachmentDTO, chatThread: ChatThread): String {
+        val path = "${chatThread.office!!.id}/${chatThread.id}/${UUID.randomUUID()}"
+        fileStorageService.storeFile(path, attachment.fileContent!!)
+        return path
     }
 
     override fun increaseUnreadMessagesByChatThreadID(threadId: Long) {

@@ -9,12 +9,10 @@ import java.net.MalformedURLException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
-import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption
 import org.springframework.core.io.Resource
 import org.springframework.core.io.UrlResource
 import org.springframework.stereotype.Service
-import org.springframework.util.StringUtils
-import org.springframework.web.multipart.MultipartFile
 
 /**
  * Based on https://www.callicoder.com/spring-boot-file-upload-download-rest-api-example/
@@ -32,24 +30,27 @@ class FileStorageServiceImpl(properties: FileStorageProperties) : FileStorageSer
         }
     }
 
-    override fun storeFile(file: MultipartFile): String? {
-        val fileName = StringUtils.cleanPath(file.originalFilename ?: return null)
-        if (".." in fileName) {
-            throw FileStorageException("Entschuldigung! Der Dateiname enthält ungültige zeichen $fileName")
-        }
+    override fun storeFile(path: String, content: ByteArray) {
+        val target = resolve(path)
         try {
-            val target = folder.resolve(fileName)
             Files.createDirectories(target.parent)
-            file.inputStream.use { Files.copy(it, target, StandardCopyOption.REPLACE_EXISTING) }
-            return fileName
+            Files.write(target, content, StandardOpenOption.CREATE_NEW)
         } catch (e: IOException) {
-            throw FileStorageException("Konnte die Datei \"$fileName\" nicht speichern. Bitte versuchen sie es später wieder!", e)
+            throw FileStorageException("Konnte die Datei \"$path\" nicht speichern. Bitte versuchen sie es später wieder!", e)
         }
+    }
+
+    private fun resolve(path: String): Path {
+        val file = folder.resolve(path).normalize()
+        if (!file.startsWith(folder)) {
+            throw FileStorageException("Entschuldigung! Der Dateiname enthält ungültige zeichen $path")
+        }
+        return file
     }
 
     override fun loadFileAsResource(fileName: String): Resource {
         val resource = try {
-            UrlResource(folder.resolve(fileName).normalize().toUri())
+            UrlResource(resolve(fileName).toUri())
         } catch (e: MalformedURLException) {
             throw MyFileNotFoundException("Datei nicht gefunden: $fileName", e)
         }

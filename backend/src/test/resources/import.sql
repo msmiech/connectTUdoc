@@ -12,10 +12,10 @@ insert into address (id,city,country,door,floor,number,place,street,zip) values 
 insert into address (id,city,country,door,floor,number,place,street,zip) values (3,'Vienna','Austria','6','6','10','Vienna','Herzgasse',1100);
 insert into address (id,city,country,door,floor,number,place,street,zip) values (4,'Vienna','Austria','1','1','3','Vienna','Karlsplatz',1010);
 
-insert into office (id,name,phone,fax,address_id,email) values (1,'Praxis Dr. Mayer','125478','02658 741258',1,'office@hugo.at');
-insert into office (id,name,phone,fax,address_id,email) values (2,'Praxis Dr. Hubert','125478','02658 741258',2,'dagobert@duck.eh');
-insert into office (id,name,phone,fax,address_id,email) values (3,'Praxis Dr. Hubert','125478','02658 741258',3,'psycho@farma.fa');
-insert into office (id,name,phone,fax,address_id,email) values (4,'Praxis Dr. Mueller','125478','02658 741258',4,'iron@man.dc');
+insert into office (id,name,phone,fax,address_id,email) values (1,'Praxis Dr. Mayer','125478','02658 741258',1,'office@hugo.example');
+insert into office (id,name,phone,fax,address_id,email) values (2,'Praxis Dr. Hubert','125478','02658 741258',2,'dagobert@duck.example');
+insert into office (id,name,phone,fax,address_id,email) values (3,'Praxis Dr. Hubert','125478','02658 741258',3,'psycho@farma.example');
+insert into office (id,name,phone,fax,address_id,email) values (4,'Praxis Dr. Mueller','125478','02658 741258',4,'iron@man.example');
 
 insert into office_hour(id,office_id,begin_time,end_time,daytype) values (1,1,'07:00:00','12:00:00','MONTAG');
 insert into office_hour(id,office_id,begin_time,end_time,daytype) values (2,1,'13:00:00','16:00:00','MONTAG');
@@ -46,12 +46,12 @@ insert into speciality (id,speciality_name) values (4,'Common Allergic');
 insert into speciality (id,speciality_name) values (5,'Technician');
 insert into speciality (id,speciality_name) values (6,'Psychology');
 
-insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (1,'bS9nqS956xUFYYy26bWmFvT8noo1','graf@dracu.la','Marcus','Mayer','Vamp','ire',0);
-insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (2,'7EWSTzVnlqgb7bC0dPbjAdmZUV12','max.muster@dracu.la','Max','Muster','Ass','tent',1);
-insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (3,'PmgPFW3CsZXht2IuOFiAqldozVV2','berta.hadel@dracu.la','Berta','Hadel','Dr','MSc',0);
-insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (4,'igi3pmYNRRWeQurhojiX8fDJmGj2','mist.eria@dracu.la','Mist','Eria','Dipl.Ing','',1);
-insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (5,'Ea3D4hYZjAU8UNMM3JYpwACMI303','manuel.meister@dracu.la','Manuel','Meister','Dr.','',0);
-insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (6,'V3ZYOd3fn5b8q7INqUG06Akh5uI3','eva.jung@dracu.la','Eva','Jung','Dr.','',0);
+insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (1,'test-staff-01','graf@dracu.example','Marcus','Mayer','Vamp','ire',0);
+insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (2,'test-staff-02','max.muster@dracu.example','Max','Muster','Ass','tent',1);
+insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (3,'test-staff-03','berta.hadel@dracu.example','Berta','Hadel','Dr','MSc',0);
+insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (4,'test-staff-04','mist.eria@dracu.example','Mist','Eria','Dipl.Ing','',1);
+insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (5,'test-staff-05','manuel.meister@dracu.example','Manuel','Meister','Dr.','',0);
+insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (6,'test-staff-06','eva.jung@dracu.example','Eva','Jung','Dr.','',0);
 
 insert into doctor_speciality (doctorid,specialityid) values (1,1);
 insert into doctor_speciality (doctorid,specialityid) values (2,2);
@@ -67,9 +67,9 @@ insert into office_worker (officeid,medical_workerid) values (2,4);
 insert into office_worker (officeid,medical_workerid) values (3,5);
 insert into office_worker (officeid,medical_workerid) values (4,6);
 
-insert into patient (id,uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values (1,'1qxo6HiFksd7UYXXY9gtcaGKYCu2','hans@patient.com','Hans','Mueller','','Dr.','1111111111');
-insert into patient (id,uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values (2,'wCjBKGC7EMZo49VTMCDb92toPXf2','franz@patient.com','Franz','Walder','Bsc.','','2222111111');
-insert into patient (id,uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values (3,'9VB82zVsNLaOiKDOuRfS6VmLzwx2','maria@patient.com','Maria','Zotter','','','3333111111');
+insert into patient (id,uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values (1,'test-patient-01','hans@patient.example','Hans','Mueller','','Dr.','1111111111');
+insert into patient (id,uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values (2,'test-patient-02','franz@patient.example','Franz','Walder','Bsc.','','2222111111');
+insert into patient (id,uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values (3,'test-patient-03','maria@patient.example','Maria','Zotter','','','3333111111');
 
 insert into office_patient (officeid,patientid) values (1,1);
 insert into office_patient (officeid,patientid) values (1,2);

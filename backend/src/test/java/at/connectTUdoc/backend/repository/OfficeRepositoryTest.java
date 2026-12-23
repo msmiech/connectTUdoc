@@ -65,7 +65,7 @@ public class OfficeRepositoryTest {
         savedOffice.setPhone("77777");
         savedOffice.setFax("897452");
         savedOffice.getOfficehours().add(TestUtilsMedConnect.getSingleOfficeHour("08:00", "10:00", DayType.FREITAG));
-        savedOffice.setEmail("offices@transient.doc");
+        savedOffice.setEmail("offices@transient.example");
 
         // Save
         officeRepository.save(savedOffice);

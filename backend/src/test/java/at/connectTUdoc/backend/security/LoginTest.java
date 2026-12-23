@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class LoginTest {
 
     private static final String TOKEN_HEADER = "X-Firebase-Auth";
-    private static final String STAFF_UID = "bS9nqS956xUFYYy26bWmFvT8noo1"; // office worker in the test data
+    private static final String STAFF_UID = "test-staff-01"; // office worker in the test data
     private static final String PROTECTED = "/medicalworker/fire";
     private static final String PUBLIC = "/office/1";
 

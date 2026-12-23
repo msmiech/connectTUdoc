@@ -25,10 +25,10 @@ public class PatientControllerTest extends AbstractWebTest {
     private static final String ID_TOKEN_HEADER_NAME = "X-Firebase-Auth";
     private static final String ID_TOKEN = "idtokentitis";
     private static final String NEW_FIREBASE_USER_UID = "newuid12345";
-    private static final String NEW_FIREBASE_USER_MAIL = "hans@huber.com";
+    private static final String NEW_FIREBASE_USER_MAIL = "hans@huber.example";
     private static final String NEW_FIREBASE_USER_NAME = "Herbert Huber";
-    private static final String KNOWN_FIREBASE_USER_UID = "wCjBKGC7EMZo49VTMCDb92toPXf2";
-    private static final String KNOWN_FIREBASE_USER_MAIL = "franz@patient.com";
+    private static final String KNOWN_FIREBASE_USER_UID = "test-patient-02";
+    private static final String KNOWN_FIREBASE_USER_MAIL = "franz@patient.example";
     private static final String KNOWN_FIREBASE_USER_NAME = "Franz Walder";
 
     @MockBean
@@ -62,7 +62,7 @@ public class PatientControllerTest extends AbstractWebTest {
         assertEquals(200, status);
 
         String content = mvcResult.getResponse().getContentAsString();
-        assertEquals("{\"id\":4,\"uid\":\"newuid12345\",\"preTitle\":\"\",\"firstName\":\"Herbert\",\"lastName\":\"Huber\",\"posTitle\":\"\",\"eMail\":\"hans@huber.com\",\"svnr\":\"\"}", content);
+        assertEquals("{\"id\":4,\"uid\":\"newuid12345\",\"preTitle\":\"\",\"firstName\":\"Herbert\",\"lastName\":\"Huber\",\"posTitle\":\"\",\"eMail\":\"hans@huber.example\",\"svnr\":\"\"}", content);
     }
 
     @Test
@@ -80,7 +80,7 @@ public class PatientControllerTest extends AbstractWebTest {
         assertEquals(200, status);
 
         String content = mvcResult.getResponse().getContentAsString();
-        assertEquals("{\"id\":2,\"uid\":\"wCjBKGC7EMZo49VTMCDb92toPXf2\",\"preTitle\":\"\",\"firstName\":\"Franz\",\"lastName\":\"Walder\",\"posTitle\":\"Bsc.\",\"eMail\":\"franz@patient.com\",\"svnr\":\"2222111111\"}", content);
+        assertEquals("{\"id\":2,\"uid\":\"test-patient-02\",\"preTitle\":\"\",\"firstName\":\"Franz\",\"lastName\":\"Walder\",\"posTitle\":\"Bsc.\",\"eMail\":\"franz@patient.example\",\"svnr\":\"2222111111\"}", content);
     }
 
 }

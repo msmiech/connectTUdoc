@@ -84,7 +84,7 @@ public final class TestUtilsMedConnect {
         MedicalWorkerDTO med1 = new MedicalWorkerDTO();
 
         med1.setId(7L);
-        med1.seteMail("test@test.at");
+        med1.seteMail("test@test.example");
         med1.setType(MedWorkerType.DOCTOR);
         med1.setFirstName("Marcus");
         med1.setLastName("Dracula");
@@ -101,7 +101,7 @@ public final class TestUtilsMedConnect {
         MedicalWorkerDTO med1 = new MedicalWorkerDTO();
 
         med1.setId(1000L);
-        med1.seteMail("test@test.at");
+        med1.seteMail("test@test.example");
         med1.setType(MedWorkerType.DOCTOR);
         med1.setFirstName("Marcus");
         med1.setLastName("Dracula");
@@ -142,7 +142,7 @@ public final class TestUtilsMedConnect {
 
         officedto.setId(5L);
         officedto.setAddress(getSingleAddressDTO());
-        officedto.setEmail("office@hugo.at");
+        officedto.setEmail("office@hugo.example");
         officedto.setFax("02658 741258");
         officedto.setName("Arztpraxis");
         officedto.setPhone("125478");
@@ -197,7 +197,7 @@ public final class TestUtilsMedConnect {
         dto.setAddress(getSingleAddressDTO());
         dto.setAppointments(List.of(getSingleAppointmentDTO()));
         dto.getAppointments().forEach(appointment -> appointment.setOffice(dto));
-        dto.setEmail("office@hugo.at");
+        dto.setEmail("office@hugo.example");
         dto.setFax("02658 741258");
         dto.setName("Arztpraxis");
         dto.setPhone("125478");
@@ -213,7 +213,7 @@ public final class TestUtilsMedConnect {
 
         dto.setId(5L);
         dto.setAddress(getSingleAddressDTO());
-        dto.setEmail("office@hugo.at");
+        dto.setEmail("office@hugo.example");
         dto.setFax("02658 741258");
         dto.setName("Arztpraxis");
         dto.setPhone("125478");
@@ -231,7 +231,7 @@ public final class TestUtilsMedConnect {
         MedicalWorker med1 = new MedicalWorker();
 
         med1.setId(7L);
-        med1.seteMail("test@test.at");
+        med1.seteMail("test@test.example");
         med1.setType(MedWorkerType.DOCTOR);
         med1.setSpecialities(getSpecialities());
         med1.setFirstName("Marcus");
@@ -318,7 +318,7 @@ public final class TestUtilsMedConnect {
             MedicalWorker med1 = new MedicalWorker();
             med1.setId(id);
             med1.setUid("uid" + id);
-            med1.seteMail("test@test.at");
+            med1.seteMail("test@test.example");
             med1.setType(MedWorkerType.DOCTOR);
             med1.setSpecialities(getSpecialities(i));
             med1.setFirstName("Marcus");
@@ -343,7 +343,7 @@ public final class TestUtilsMedConnect {
             MedicalWorkerDTO med1 = new MedicalWorkerDTO();
             med1.setId(id);
             med1.setUid("uid" + id);
-            med1.seteMail("test@test.at");
+            med1.seteMail("test@test.example");
             med1.setType(MedWorkerType.DOCTOR);
             med1.setSpecialities(getSpecialitieDTOs(i));
             med1.setFirstName("Marcus");
@@ -368,7 +368,7 @@ public final class TestUtilsMedConnect {
         office.setAddress(getSingleAddress());
         office.setAppointments(getAppointments());
         office.getAppointments().forEach(appointment -> appointment.setOffice(office));
-        office.setEmail("office@hugo.at");
+        office.setEmail("office@hugo.example");
         office.setFax("02658 741258");
         office.setName("Arztpraxis");
         office.setPhone("125478");
@@ -433,7 +433,7 @@ public final class TestUtilsMedConnect {
 
         office.setId(5L);
         office.setAddress(getSingleAddress());
-        office.setEmail("office@hugo.at");
+        office.setEmail("office@hugo.example");
         office.setFax("02658 741258");
         office.setName("Arztpraxis");
         office.setPhone("125478");
@@ -489,7 +489,7 @@ public final class TestUtilsMedConnect {
             office.setAddress(getSingleAddress());
             office.setAppointments(getAppointments());
             office.getAppointments().forEach(appointment -> appointment.setOffice(office));
-            office.setEmail("office@hugo.at");
+            office.setEmail("office@hugo.example");
             office.setFax("02658 741258");
             office.setName("Arztpraxis");
             office.setPhone("125478");
@@ -554,7 +554,7 @@ public final class TestUtilsMedConnect {
     public static Patient getPatient1() {
         Patient patient = new Patient();
         patient.setUid("987654321");
-        patient.seteMail("andreas@huber.at");
+        patient.seteMail("andreas@huber.example");
         patient.setFirstName("Andread");
         patient.setLastName("Huber");
         patient.setPosTitle("");
@@ -567,7 +567,7 @@ public final class TestUtilsMedConnect {
     public static PatientDTO getPatient1DTO() {
         PatientDTO patient = new PatientDTO();
         patient.setUid("987654321");
-        patient.seteMail("andreas@huber.at");
+        patient.seteMail("andreas@huber.example");
         patient.setFirstName("Andread");
         patient.setLastName("Huber");
         patient.setPosTitle("");
@@ -580,7 +580,7 @@ public final class TestUtilsMedConnect {
     public static Patient getPatient2() {
         Patient patient = new Patient();
         patient.setUid("123456789");
-        patient.seteMail("manni@mueller.at");
+        patient.seteMail("manni@mueller.example");
         patient.setFirstName("Manni");
         patient.setLastName("Mueller");
         patient.setPosTitle("Bsc.");
@@ -593,7 +593,7 @@ public final class TestUtilsMedConnect {
     public static PatientDTO getPatient2DTO() {
         PatientDTO patient = new PatientDTO();
         patient.setUid("123456789");
-        patient.seteMail("manni@mueller.at");
+        patient.seteMail("manni@mueller.example");
         patient.setFirstName("Manni");
         patient.setLastName("Mueller");
         patient.setPosTitle("Bsc.");

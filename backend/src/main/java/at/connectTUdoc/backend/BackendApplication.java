@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.data.rest.RepositoryRestMvcAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.io.ClassPathResource;
@@ -22,7 +23,8 @@ import java.time.format.DateTimeFormatter;
 /**
  * This class represents the entry point of the application.
  */
-@SpringBootApplication
+// Spring Data REST would offer every table as an endpoint, past the checks in our controllers
+@SpringBootApplication(exclude = RepositoryRestMvcAutoConfiguration.class)
 @EnableConfigurationProperties({
         FileStorageProperties.class
 })

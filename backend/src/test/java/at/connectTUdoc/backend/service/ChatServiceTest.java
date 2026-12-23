@@ -10,7 +10,7 @@ import org.junit.Before;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Bean;
 
 import static junit.framework.TestCase.assertEquals;
@@ -42,9 +42,9 @@ public class ChatServiceTest {
     ModelMapper modelMapper;
 
 
-    @MockBean
+    @MockitoBean
     ChatMessageRepository chatMessageRepository;
-    @MockBean
+    @MockitoBean
     ChatThreadRepository chatThreadRepository;
 
 

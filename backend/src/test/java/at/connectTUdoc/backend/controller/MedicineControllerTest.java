@@ -4,7 +4,7 @@ import at.connectTUdoc.backend.controller.abstracts.AbstractWebTest;
 import at.connectTUdoc.backend.service.FirebaseService;
 import org.junit.Before;
 import org.junit.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.test.web.servlet.MvcResult;
@@ -18,11 +18,11 @@ import static org.junit.Assert.assertEquals;
 public class MedicineControllerTest extends AbstractWebTest {
     private static final String URI_MEDICINE = "/medicine";
 
-    @MockBean
+    @MockitoBean
     Authentication authentication;
-    @MockBean
+    @MockitoBean
     SecurityContext securityContext;
-    @MockBean
+    @MockitoBean
     FirebaseService firebaseService;
 
     @Override

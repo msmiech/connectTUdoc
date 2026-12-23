@@ -10,7 +10,7 @@ import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import at.connectTUdoc.backend.exception.ResourceNotFoundException;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
@@ -51,11 +51,11 @@ public class OfficeControllerTest extends AbstractWebTest {
 
 
 
-    @MockBean
+    @MockitoBean
     Authentication authentication;
-    @MockBean
+    @MockitoBean
     SecurityContext securityContext;
-    @MockBean
+    @MockitoBean
     FirebaseService firebaseService;
 
     @Override

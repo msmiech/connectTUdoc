@@ -2,8 +2,8 @@ package at.connectTUdoc.backend.model;
 
 import at.connectTUdoc.backend.helper.MedConnectConstants;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.ext.javatime.deser.LocalTimeDeserializer;
 
 import jakarta.persistence.*;
 import java.time.LocalTime;

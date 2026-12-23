@@ -6,7 +6,7 @@ import com.google.firebase.auth.UserRecord;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -31,13 +31,13 @@ public class PatientControllerTest extends AbstractWebTest {
     private static final String KNOWN_FIREBASE_USER_MAIL = "franz@patient.example";
     private static final String KNOWN_FIREBASE_USER_NAME = "Franz Walder";
 
-    @MockBean
+    @MockitoBean
     private FirebaseService firebaseService;
-    @MockBean
+    @MockitoBean
     private UserRecord userRecord;
-    @MockBean
+    @MockitoBean
     Authentication authentication;
-    @MockBean
+    @MockitoBean
     SecurityContext securityContext;
 
     @Override

@@ -167,6 +167,7 @@
                 </executions>
                 <configuration>
                     <compilerPlugins>
+                        <plugin>spring</plugin>
                         <plugin>all-open</plugin>
                     </compilerPlugins>
                     <pluginOptions>

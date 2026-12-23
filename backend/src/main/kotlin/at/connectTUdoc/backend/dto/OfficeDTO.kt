@@ -1,6 +1,5 @@
 package at.connectTUdoc.backend.dto
 
-import at.connectTUdoc.backend.util.DataGeneration
 import com.fasterxml.jackson.annotation.JsonIgnore
 import java.util.Objects
 
@@ -27,7 +26,7 @@ class OfficeDTO {
 
     /** Sorted by weekday. */
     fun getOfficehours(): MutableList<OfficeHourDTO>? {
-        DataGeneration.sortByWeekDays(officehours)
+        officehours?.sortBy { it.daytype }
         return officehours
     }
 

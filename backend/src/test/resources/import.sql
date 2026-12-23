@@ -46,12 +46,12 @@ insert into speciality (id,speciality_name) values (4,'Common Allergic');
 insert into speciality (id,speciality_name) values (5,'Technician');
 insert into speciality (id,speciality_name) values (6,'Psychology');
 
-insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values (1,'bS9nqS956xUFYYy26bWmFvT8noo1','graf@dracu.la','Marcus','Mayer','Vamp','ire','','',0);
-insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values (2,'7EWSTzVnlqgb7bC0dPbjAdmZUV12','max.muster@dracu.la','Max','Muster','Ass','tent','','',1);
-insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values (3,'PmgPFW3CsZXht2IuOFiAqldozVV2','berta.hadel@dracu.la','Berta','Hadel','Dr','MSc','','',0);
-insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values (4,'igi3pmYNRRWeQurhojiX8fDJmGj2','mist.eria@dracu.la','Mist','Eria','Dipl.Ing','','','',1);
-insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values (5,'Ea3D4hYZjAU8UNMM3JYpwACMI303','manuel.meister@dracu.la','Manuel','Meister','Dr.','','','',0);
-insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,type) values (6,'V3ZYOd3fn5b8q7INqUG06Akh5uI3','eva.jung@dracu.la','Eva','Jung','Dr.','','','',0);
+insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (1,'bS9nqS956xUFYYy26bWmFvT8noo1','graf@dracu.la','Marcus','Mayer','Vamp','ire',0);
+insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (2,'7EWSTzVnlqgb7bC0dPbjAdmZUV12','max.muster@dracu.la','Max','Muster','Ass','tent',1);
+insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (3,'PmgPFW3CsZXht2IuOFiAqldozVV2','berta.hadel@dracu.la','Berta','Hadel','Dr','MSc',0);
+insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (4,'igi3pmYNRRWeQurhojiX8fDJmGj2','mist.eria@dracu.la','Mist','Eria','Dipl.Ing','',1);
+insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (5,'Ea3D4hYZjAU8UNMM3JYpwACMI303','manuel.meister@dracu.la','Manuel','Meister','Dr.','',0);
+insert into medicalworker (id,uid,e_mail,first_name,last_name,pos_title,pre_title,type) values (6,'V3ZYOd3fn5b8q7INqUG06Akh5uI3','eva.jung@dracu.la','Eva','Jung','Dr.','',0);
 
 insert into doctor_speciality (doctorid,specialityid) values (1,1);
 insert into doctor_speciality (doctorid,specialityid) values (2,2);
@@ -67,9 +67,9 @@ insert into office_worker (officeid,medical_workerid) values (2,4);
 insert into office_worker (officeid,medical_workerid) values (3,5);
 insert into office_worker (officeid,medical_workerid) values (4,6);
 
-insert into patient (id,uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values (1,'1qxo6HiFksd7UYXXY9gtcaGKYCu2','hans@patient.com','Hans','Mueller','','Dr.','','','1111111111');
-insert into patient (id,uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values (2,'wCjBKGC7EMZo49VTMCDb92toPXf2','franz@patient.com','Franz','Walder','Bsc.','','','','2222111111');
-insert into patient (id,uid,e_mail,first_name,last_name,pos_title,pre_title,private_key,public_key,svnr) values (3,'9VB82zVsNLaOiKDOuRfS6VmLzwx2','maria@patient.com','Maria','Zotter','','','','','3333111111');
+insert into patient (id,uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values (1,'1qxo6HiFksd7UYXXY9gtcaGKYCu2','hans@patient.com','Hans','Mueller','','Dr.','1111111111');
+insert into patient (id,uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values (2,'wCjBKGC7EMZo49VTMCDb92toPXf2','franz@patient.com','Franz','Walder','Bsc.','','2222111111');
+insert into patient (id,uid,e_mail,first_name,last_name,pos_title,pre_title,svnr) values (3,'9VB82zVsNLaOiKDOuRfS6VmLzwx2','maria@patient.com','Maria','Zotter','','','3333111111');
 
 insert into office_patient (officeid,patientid) values (1,1);
 insert into office_patient (officeid,patientid) values (1,2);

@@ -31,7 +31,7 @@ IDs are stable: they are never reused or renumbered.
 | ID | Requirement | Source | Status |
 |---|---|---|---|
 | SEC-01 | Every request is authenticated by an external authority. Exceptions are FR-01 and FR-02, which the 2019 code leaves public. | README, code | 2019 |
-| SEC-02 | The backend stores no encryption keys. | README | open |
+| SEC-02 | The backend stores no encryption keys. | README | done |
 | SEC-03 | Chat messages are encrypted between patient and office. The clients did this; the backend only stores text. | README | retired |
 | SEC-04 | Users can only read and change data of offices, chats and appointments they belong to. | 2026 | open |
 | SEC-05 | Only staff of an office can change that office. | 2026 | open |

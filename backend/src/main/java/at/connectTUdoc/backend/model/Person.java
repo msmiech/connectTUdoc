@@ -18,8 +18,6 @@ public abstract class Person {
     private String lastName;
     private String posTitle;
     private String eMail;
-    private String privateKey;
-    private String publicKey;
 
     public Long getId() {
         return id;
@@ -77,22 +75,6 @@ public abstract class Person {
         this.eMail = eMail;
     }
 
-    public String getPrivateKey() {
-        return privateKey;
-    }
-
-    public void setPrivateKey(String privateKey) {
-        this.privateKey = privateKey;
-    }
-
-    public String getPublicKey() {
-        return publicKey;
-    }
-
-    public void setPublicKey(String publicKey) {
-        this.publicKey = publicKey;
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -104,13 +86,11 @@ public abstract class Person {
                 Objects.equals(getFirstName(), person.getFirstName()) &&
                 Objects.equals(getLastName(), person.getLastName()) &&
                 Objects.equals(getPosTitle(), person.getPosTitle()) &&
-                Objects.equals(geteMail(), person.geteMail()) &&
-                Objects.equals(getPrivateKey(), person.getPrivateKey()) &&
-                Objects.equals(getPublicKey(), person.getPublicKey());
+                Objects.equals(geteMail(), person.geteMail());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getUid(), getPreTitle(), getFirstName(), getLastName(), getPosTitle(), geteMail(), getPrivateKey(), getPublicKey());
+        return Objects.hash(getId(), getUid(), getPreTitle(), getFirstName(), getLastName(), getPosTitle(), geteMail());
     }
 }

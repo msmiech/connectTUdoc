@@ -62,7 +62,7 @@ public class PatientControllerTest extends AbstractWebTest {
         assertEquals(200, status);
 
         String content = mvcResult.getResponse().getContentAsString();
-        assertEquals("{\"id\":4,\"uid\":\"newuid12345\",\"preTitle\":\"\",\"firstName\":\"Herbert\",\"lastName\":\"Huber\",\"posTitle\":\"\",\"eMail\":\"hans@huber.com\",\"privateKey\":null,\"publicKey\":null,\"svnr\":\"\"}", content);
+        assertEquals("{\"id\":4,\"uid\":\"newuid12345\",\"preTitle\":\"\",\"firstName\":\"Herbert\",\"lastName\":\"Huber\",\"posTitle\":\"\",\"eMail\":\"hans@huber.com\",\"svnr\":\"\"}", content);
     }
 
     @Test
@@ -80,7 +80,7 @@ public class PatientControllerTest extends AbstractWebTest {
         assertEquals(200, status);
 
         String content = mvcResult.getResponse().getContentAsString();
-        assertEquals("{\"id\":2,\"uid\":\"wCjBKGC7EMZo49VTMCDb92toPXf2\",\"preTitle\":\"\",\"firstName\":\"Franz\",\"lastName\":\"Walder\",\"posTitle\":\"Bsc.\",\"eMail\":\"franz@patient.com\",\"privateKey\":\"\",\"publicKey\":\"\",\"svnr\":\"2222111111\"}", content);
+        assertEquals("{\"id\":2,\"uid\":\"wCjBKGC7EMZo49VTMCDb92toPXf2\",\"preTitle\":\"\",\"firstName\":\"Franz\",\"lastName\":\"Walder\",\"posTitle\":\"Bsc.\",\"eMail\":\"franz@patient.com\",\"svnr\":\"2222111111\"}", content);
     }
 
 }

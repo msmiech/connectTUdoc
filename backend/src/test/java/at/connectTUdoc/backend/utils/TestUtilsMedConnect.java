@@ -90,8 +90,6 @@ public final class TestUtilsMedConnect {
         med1.setLastName("Dracula");
         med1.setPosTitle("ire");
         med1.setPreTitle("Vamp");
-        med1.setPrivateKey("1234");
-        med1.setPublicKey("5678");
         med1.setSpecialities(List.of(getSingleSpecialityDTO()));
         return med1;
     }
@@ -109,8 +107,6 @@ public final class TestUtilsMedConnect {
         med1.setLastName("Dracula");
         med1.setPosTitle("ire");
         med1.setPreTitle("Vamp");
-        med1.setPrivateKey("1234");
-        med1.setPublicKey("5678");
         med1.setSpecialities(List.of(getSingleSpecialityDTO()));
         return med1;
     }
@@ -242,8 +238,6 @@ public final class TestUtilsMedConnect {
         med1.setLastName("Dracula");
         med1.setPosTitle("ire");
         med1.setPreTitle("Vamp");
-        med1.setPrivateKey("1234");
-        med1.setPublicKey("5678");
 
         return med1;
     }
@@ -331,8 +325,6 @@ public final class TestUtilsMedConnect {
             med1.setLastName("Dracula");
             med1.setPosTitle("ire");
             med1.setPreTitle("Vamp");
-            med1.setPrivateKey("1234");
-            med1.setPublicKey("5678");
 
             workerList.add(med1);
         }
@@ -358,8 +350,6 @@ public final class TestUtilsMedConnect {
             med1.setLastName("Dracula");
             med1.setPosTitle("ire");
             med1.setPreTitle("Vamp");
-            med1.setPrivateKey("1234");
-            med1.setPublicKey("5678");
 
             workerList.add(med1);
         }
@@ -569,8 +559,6 @@ public final class TestUtilsMedConnect {
         patient.setLastName("Huber");
         patient.setPosTitle("");
         patient.setPreTitle("Dr.");
-        patient.setPrivateKey("1234");
-        patient.setPublicKey("5678");
         patient.setSvnr("1234567890");
 
         return patient;
@@ -584,8 +572,6 @@ public final class TestUtilsMedConnect {
         patient.setLastName("Huber");
         patient.setPosTitle("");
         patient.setPreTitle("Dr.");
-        patient.setPrivateKey("1234");
-        patient.setPublicKey("5678");
         patient.setSvnr("1234567890");
 
         return patient;
@@ -599,8 +585,6 @@ public final class TestUtilsMedConnect {
         patient.setLastName("Mueller");
         patient.setPosTitle("Bsc.");
         patient.setPreTitle("");
-        patient.setPrivateKey("1234");
-        patient.setPublicKey("5678");
         patient.setSvnr("0987654321");
 
         return patient;
@@ -614,8 +598,6 @@ public final class TestUtilsMedConnect {
         patient.setLastName("Mueller");
         patient.setPosTitle("Bsc.");
         patient.setPreTitle("");
-        patient.setPrivateKey("1234");
-        patient.setPublicKey("5678");
         patient.setSvnr("0987654321");
 
         return patient;

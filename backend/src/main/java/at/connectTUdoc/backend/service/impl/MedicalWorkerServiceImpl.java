@@ -45,8 +45,6 @@ public class MedicalWorkerServiceImpl implements MedicalWorkerService {
     @Override
     public MedicalWorkerDTO updateMedicalWorker(MedicalWorkerDTO medicalWorker) {
         MedicalWorkerDTO medUpdate = new MedicalWorkerDTO();
-        medUpdate.setPublicKey(medicalWorker.getPublicKey());
-        medUpdate.setPrivateKey(medicalWorker.getPrivateKey());
         medUpdate.setPreTitle(medicalWorker.getPreTitle());
         medUpdate.setPosTitle(medicalWorker.getPosTitle());
         medUpdate.setLastName(medicalWorker.getLastName());

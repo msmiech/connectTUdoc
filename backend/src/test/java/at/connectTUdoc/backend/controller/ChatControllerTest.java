@@ -9,7 +9,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.core.io.Resource;
 import at.connectTUdoc.backend.exception.ResourceNotFoundException;
 import org.springframework.http.MediaType;
@@ -42,11 +42,11 @@ public class ChatControllerTest extends AbstractWebTest {
     private static final String UID_FOR_PATIENT_WITH_ID_3 = "test-patient-03";
     private static final String UID_FOR_MEDICALWORKER_WITH_ID_1 = "test-staff-01";
 
-    @MockBean
+    @MockitoBean
     Authentication authentication;
-    @MockBean
+    @MockitoBean
     SecurityContext securityContext;
-    @MockBean
+    @MockitoBean
     FirebaseService firebaseService;
 
     // get File from resource

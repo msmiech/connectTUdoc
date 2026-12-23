@@ -7,11 +7,11 @@ import at.connectTUdoc.backend.dto.OfficeHourDTO;
 import at.connectTUdoc.backend.model.DayType;
 import at.connectTUdoc.backend.service.FirebaseService;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 import com.google.firebase.auth.UserRecord;
 import org.junit.Before;
 import org.junit.Test;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
@@ -42,14 +42,14 @@ public class AppointmentControllerTest extends AbstractWebTest {
 
     protected static final String URI_USER_AUTH = "/patient/current";
 
-    @MockBean
+    @MockitoBean
     Authentication authentication;
-    @MockBean
+    @MockitoBean
     SecurityContext securityContext;
-    @MockBean
+    @MockitoBean
     FirebaseService firebaseService;
 
-    @MockBean
+    @MockitoBean
     private UserRecord userRecord;
 
     @Override

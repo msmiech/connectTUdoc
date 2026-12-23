@@ -11,7 +11,7 @@ import org.mockito.Mockito;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Bean;
 import at.connectTUdoc.backend.exception.ResourceNotFoundException;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -45,7 +45,7 @@ public class MedicineServiceTest {
     @Autowired
     ModelMapper modelMapper;
 
-    @MockBean
+    @MockitoBean
     private MedicineRepository medicineRepository;
 
     @Test

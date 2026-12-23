@@ -5,8 +5,8 @@ import at.connectTUdoc.backend.dto.MedicalWorkerDTO;
 import at.connectTUdoc.backend.dto.OfficeDTO;
 import at.connectTUdoc.backend.service.MedicalWorkerService;
 import at.connectTUdoc.backend.service.OfficeService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -50,7 +50,7 @@ public abstract class AbstractWebTest {
         mvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
     }
 
-    protected String mapToJson(Object obj) throws JsonProcessingException {
+    protected String mapToJson(Object obj) throws JacksonException {
         return objectMapper.writeValueAsString(obj);
     }
 

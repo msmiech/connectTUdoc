@@ -2,8 +2,8 @@ package at.connectTUdoc.backend.util;
 
 import at.connectTUdoc.backend.model.*;
 import at.connectTUdoc.backend.dto.OfficeHourDTO;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.IOException;
@@ -23,7 +23,7 @@ public class DataGeneration {
     @Autowired
     private static ObjectMapper objectMapper;
 
-    public static String mapToJson(Object obj) throws JsonProcessingException {
+    public static String mapToJson(Object obj) throws JacksonException {
         return objectMapper.writeValueAsString(obj);
     }
 

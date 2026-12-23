@@ -12,6 +12,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.core.io.Resource;
 import at.connectTUdoc.backend.exception.ResourceNotFoundException;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.Authentication;
@@ -22,6 +24,8 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.FileInputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.Assert.*;
 
@@ -52,6 +56,9 @@ public class ChatControllerTest extends AbstractWebTest {
     // get File from resource
     @Value(value = "classpath:Test.png")
     private Resource testImage;
+
+    @Value("${file.upload-dir}")
+    private String uploadDir;
 
     @Override
     @Before
@@ -426,6 +433,43 @@ public class ChatControllerTest extends AbstractWebTest {
         assertArrayEquals(compareContent
                 , contentByte);
 
+    }
+
+    /** Part of SEC-04: the file of another chat stays as it is, whatever name the caller sends. */
+    @Test
+    public void createChatMessageWithAttachment_nameWithPathDoesNotReplaceFileOfOtherChat() throws Exception {
+        Path otherChat = Files.createDirectories(Path.of(uploadDir, "9", "9"));
+        Path otherFile = Files.writeString(otherChat.resolve("report.txt"), "report of another patient");
+        String fileName = "x/../../../9/9/report.txt";
+
+        ChatMessageDTO message = sendAttachment(fileName, "attack");
+
+        assertEquals("report of another patient", Files.readString(otherFile));
+        assertEquals(fileName, message.getChatAttachment().getFileName());
+        assertEquals("attack", mvc.perform(MockMvcRequestBuilders.get(URI_GET_MESSAGE_WITH_ATTACHMENT + message.getId()))
+                .andReturn().getResponse().getContentAsString());
+    }
+
+    @Test
+    public void getChatMessageWithAttachment_keepsQuotesInName() throws Exception {
+        ChatMessageDTO message = sendAttachment("the \"new\" report.txt", "content");
+
+        String header = mvc.perform(MockMvcRequestBuilders.get(URI_GET_MESSAGE_WITH_ATTACHMENT + message.getId()))
+                .andReturn().getResponse().getHeader(HttpHeaders.CONTENT_DISPOSITION);
+
+        assertEquals("the \"new\" report.txt", ContentDisposition.parse(header).getFilename());
+    }
+
+    private ChatMessageDTO sendAttachment(String fileName, String content) throws Exception {
+        Mockito.when(authentication.getName()).thenReturn(UID_FOR_PATIENT_WITH_ID_2);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        SecurityContextHolder.setContext(securityContext);
+
+        MvcResult result = mvc.perform(MockMvcRequestBuilders.multipart(URI_CREATE_MESSAGE_WITH_ATTACHMENT + 2)
+                .file(new MockMultipartFile("file", fileName, "text/plain", content.getBytes()))
+                .param(PATH_ATTACHMENT_MESSAGE_PARAM_NAME, "with file")).andReturn();
+        assertEquals(200, result.getResponse().getStatus());
+        return mapFromJson(result.getResponse().getContentAsString(), ChatMessageDTO.class);
     }
 
     @Test

@@ -154,6 +154,17 @@
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-maven-plugin</artifactId>
                 <extensions>true</extensions>
+                <executions>
+                    <!-- Already covered by the extension. Without this, Kotlin compiles twice. -->
+                    <execution>
+                        <id>compile</id>
+                        <phase>none</phase>
+                    </execution>
+                    <execution>
+                        <id>test-compile</id>
+                        <phase>none</phase>
+                    </execution>
+                </executions>
                 <configuration>
                     <compilerPlugins>
                         <plugin>all-open</plugin>

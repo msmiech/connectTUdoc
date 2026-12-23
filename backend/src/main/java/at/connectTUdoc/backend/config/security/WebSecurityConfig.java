@@ -1,14 +1,14 @@
 package at.connectTUdoc.backend.config.security;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 
 /**
@@ -17,24 +17,16 @@ import org.springframework.security.web.authentication.www.BasicAuthenticationFi
 @Configuration
 @EnableWebSecurity
 @EnableGlobalMethodSecurity(prePostEnabled = true)
-public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+public class WebSecurityConfig {
 
-    @Autowired
-    private FirebaseAuthenticationProvider authenticationProvider;
-
-    private FirebaseAuthenticationTokenFilter authenticationTokenFilterBean() {
-        return new FirebaseAuthenticationTokenFilter();
+    @Bean
+    public WebSecurityCustomizer publicApiPage() {
+        return web -> web.ignoring().antMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**");
     }
 
-    @Override
-    public void configure(WebSecurity web) {
-        web.ignoring().antMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**");
-    }
-
-
-    @Override
-    protected void configure(HttpSecurity httpSecurity) throws Exception {
-        httpSecurity
+    @Bean
+    public SecurityFilterChain apiSecurity(HttpSecurity httpSecurity, FirebaseAuthenticationProvider authenticationProvider) throws Exception {
+        return httpSecurity
             .cors().and()
             .csrf().disable()
             .authorizeRequests()
@@ -45,16 +37,10 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
             .antMatchers(HttpMethod.GET, "/office/searchTextSpecialityNameOnly/{searchText}").permitAll()
             .antMatchers(HttpMethod.GET, "/office/searchTextDoctorNameOnly/{searchText}").permitAll()
             .antMatchers(HttpMethod.GET, "/appointment/available/{officeId}/{date}").permitAll()
-            //Temporary for testing
-            //.antMatchers("/office/**").permitAll()
-            //.antMatchers("/chat/**").permitAll()
-            //.antMatchers("/medicalworker/**").permitAll()
-            //.antMatchers("/appointment/**").permitAll()
             .anyRequest().authenticated()
-            .and().requiresChannel().anyRequest().requiresSecure() //enforce HTTPS security.require-ssl=true
-            .and().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
-
-        // Custom firebase based security filter
-        httpSecurity.addFilterBefore(authenticationTokenFilterBean(), BasicAuthenticationFilter.class);
+            .and().requiresChannel().anyRequest().requiresSecure()
+            .and().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            .and().addFilterBefore(new FirebaseAuthenticationTokenFilter(authenticationProvider), BasicAuthenticationFilter.class)
+            .build();
     }
 }

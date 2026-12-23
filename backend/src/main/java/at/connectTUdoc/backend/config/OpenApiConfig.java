@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Configuration;
 public class OpenApiConfig {
 
     @Bean
-    public OpenAPI api(@Value("${spring.application.version}") String version) {
+    public OpenAPI apiDescription(@Value("${spring.application.version}") String version) {
         return new OpenAPI().info(new Info()
                 .title("MedicalConnect")
                 .description("MedicalConnect API reference for developers")

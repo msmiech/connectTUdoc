@@ -93,24 +93,44 @@ class AppointmentServiceImpl(
                 takenBegin.isEqual(begin) || takenEnd.isEqual(end)
     }
 
-    override fun createAppointment(appointment: AppointmentDTO): AppointmentDTO {
-        appointment.id = null // with an ID, it would replace the appointment that has this ID
-        if (appointment.patient == null && appointment.patientName.isNullOrEmpty()) {
-            log.info("No patient set for appointment, setting currently authenticated patient...")
-            try {
-                appointment.patient = patientService.retrieveCurrentPatient(currentUid())
-            } catch (e: FirebaseException) {
-                log.error("User not authenticated, {}", e.message)
-            }
+    /** Only takes IDs, the time and a name from the caller. Everything else comes from the login and the database. */
+    override fun createAppointment(appointment: AppointmentDTO, uid: String): AppointmentDTO {
+        val officeId = appointment.office?.id
+        val bookedOffice = officeId?.let { officeRepository.findByIdOrNull(it) }
+            ?: throw ResourceNotFoundException("Es wurde keine Praxis mit der id: $officeId gefunden.")
+        val bookedPatient = findPatientToBook(appointment, bookedOffice, uid)
+        val newAppointment = Appointment().apply {
+            office = bookedOffice
+            patient = bookedPatient
+            patientName = appointment.patientName.takeUnless { it.isNullOrEmpty() } ?: bookedPatient?.let { "${it.firstName} ${it.lastName}" }
+            appointmentBegin = appointment.appointmentBegin
+            appointmentEnd = appointment.appointmentEnd
         }
-        appointment.patient?.let { appointment.patientName = "${it.firstName} ${it.lastName}" }
-
-        val newAppointment = modelMapper.mapTo<Appointment>(appointment)
         validate(newAppointment) { office, begin, end ->
             appointmentRepository.getOverlappingAppointmentsByOffice(office, begin, end)
         }
         return modelMapper.mapTo(appointmentRepository.save(newAppointment))
     }
+
+    /** SEC-04: staff book for patients of their office, or by name only. Everyone else books for themselves. */
+    private fun findPatientToBook(appointment: AppointmentDTO, office: Office, uid: String): Patient? {
+        val patientId = appointment.patient?.id
+        if (office.hasStaff(uid)) {
+            if (patientId != null) {
+                return office.officePatients.orEmpty().find { it.id == patientId } ?: throw patientNotFound(patientId)
+            }
+            if (!appointment.patientName.isNullOrEmpty()) {
+                return null
+            }
+        }
+        val self = patientService.retrieveCurrentPatient(uid)
+        if (patientId != null && patientId != self.id) {
+            throw patientNotFound(patientId)
+        }
+        return modelMapper.mapTo(self)
+    }
+
+    private fun patientNotFound(id: Long) = ResourceNotFoundException("Kein Patient mit der ID: $id gespeichert.")
 
     /** The appointment must be in the future, within the office hours and apart from all others that [findOverlapping] knows. */
     private fun validate(appointment: Appointment, findOverlapping: (Office, LocalDateTime, LocalDateTime) -> List<Appointment>) {

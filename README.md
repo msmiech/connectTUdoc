@@ -36,7 +36,6 @@ For everyone else, a chat or an appointment does not exist. [One test](backend/s
 
 - Chat encryption, video calls and the medication scan were part of the clients and are archived with them. The backend stores the message text it receives.
 - Two people can book the same time at the same moment ([#10](https://github.com/msmiech/connectTUdoc/issues/10)).
-- Registration codes are too short ([#9](https://github.com/msmiech/connectTUdoc/issues/9)).
 
 ## Who built what
 

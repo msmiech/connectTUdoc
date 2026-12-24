@@ -77,7 +77,7 @@ class AppointmentAccessTest : AbstractAccessTest() {
 
         assertEquals(200, call(OTHER_PATIENT, book(APPOINTMENT)).status)
 
-        assertEquals("test-patient-01", appointments.findById(APPOINTMENT).get().patient!!.uid)
+        assertEquals(1, appointments.findById(APPOINTMENT).get().patient!!.id)
         assertEquals(before + 1, appointments.count())
     }
 

@@ -14,9 +14,11 @@ import java.time.LocalTime
 import java.time.temporal.TemporalAdjusters
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.mockito.BDDMockito.given
 import org.springframework.http.MediaType
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContext
+import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 import tools.jackson.core.type.TypeReference
@@ -42,13 +44,21 @@ class AppointmentControllerTest : AbstractWebTest() {
     @MockitoBean
     private lateinit var userRecord: UserRecord
 
+    private fun logInAs(uid: String) {
+        given(authentication.name).willReturn(uid)
+        given(securityContext.authentication).willReturn(authentication)
+        SecurityContextHolder.setContext(securityContext)
+    }
+
     @Test
     fun deleteAppointment_Returns404IfAppointmentDoesNotExist() {
+        logInAs("test-patient-01")
         assertEquals(404, mvc.perform(MockMvcRequestBuilders.delete(URI_BASIC_APPOINTMENT + "/" + 999)).andReturn().response.status)
     }
 
     @Test
     fun deleteAppointment_DeletesAppointmentWithId1() {
+        logInAs("test-patient-01")
         val mvcResult = mvc.perform(MockMvcRequestBuilders.delete(URI_BASIC_APPOINTMENT + "/" + 1)).andReturn()
         val status = mvcResult.response.status
         assertEquals(200, status)
@@ -56,6 +66,7 @@ class AppointmentControllerTest : AbstractWebTest() {
 
     @Test
     fun getAppointmentsByOffice_ReturnsAppointmentWithId1() {
+        logInAs("test-staff-01")
         val mvcResult = mvc.perform(MockMvcRequestBuilders.get(URI_APPOINTMENT_BY_OFFICE + "/" + 1 + "?start=01-12-2018&end=28-02-2019")).andReturn()
         val status = mvcResult.response.status
         assertEquals(200, status)
@@ -65,6 +76,7 @@ class AppointmentControllerTest : AbstractWebTest() {
 
     @Test
     fun getAppointmentsByOffice_throwsResourceNotFoundException() {
+        logInAs("test-staff-01")
         val mvcResult = mvc.perform(MockMvcRequestBuilders.get(URI_APPOINTMENT_BY_OFFICE + "/" + 6 + "?start=01-12-2018&end=28-02-2019")).andReturn()
         val status = mvcResult.response.status
         assertEquals(404, status)
@@ -72,6 +84,7 @@ class AppointmentControllerTest : AbstractWebTest() {
 
     @Test
     fun getAppointmentsByOffice_ReturnsEmptyArray() {
+        logInAs("test-staff-01")
         val mvcResult = mvc.perform(MockMvcRequestBuilders.get(URI_APPOINTMENT_BY_OFFICE + "/" + 1 + "?start=01-12-2013&end=28-02-2013")).andReturn()
         val status = mvcResult.response.status
         assertEquals(200, status)
@@ -81,6 +94,7 @@ class AppointmentControllerTest : AbstractWebTest() {
 
     @Test
     fun updateAppointment_ErrorDueToAppointmentInThePast() {
+        logInAs("test-patient-01")
         val appointmentDTO = AppointmentDTO()
         appointmentDTO.id = 1L
         appointmentDTO.appointmentBegin = LocalDateTime.of(2019, 1, 9, 14, 0)
@@ -96,6 +110,7 @@ class AppointmentControllerTest : AbstractWebTest() {
 
     @Test
     fun updateAppointment_UpdatesAppointment() {
+        logInAs("test-patient-01")
         val appointmentDTO = AppointmentDTO()
         appointmentDTO.id = 4L
         appointmentDTO.appointmentBegin = LocalDateTime.now().with(TemporalAdjusters.next(DayOfWeek.WEDNESDAY)).withHour(14).withMinute(0).withSecond(0).withNano(0)

@@ -1,6 +1,7 @@
 package at.connectTUdoc.backend.controller
 
 import at.connectTUdoc.backend.dto.AppointmentDTO
+import at.connectTUdoc.backend.helper.currentUid
 import at.connectTUdoc.backend.service.AppointmentService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -39,14 +40,14 @@ class AppointmentController(private val appointmentService: AppointmentService) 
 
     @PutMapping
     @Operation(summary = "Update an appointment identified by its ID")
-    fun updateAppointment(@RequestBody appointment: AppointmentDTO): AppointmentDTO = appointmentService.updateAppointment(appointment)
+    fun updateAppointment(@RequestBody appointment: AppointmentDTO): AppointmentDTO = appointmentService.updateAppointment(appointment, currentUid())
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete an appointment by its id")
-    fun deleteAppointment(@PathVariable id: Long) = appointmentService.deleteAppointmentById(id)
+    fun deleteAppointment(@PathVariable id: Long) = appointmentService.deleteAppointmentById(id, currentUid())
 
     @GetMapping("/office/{id}")
     @Operation(summary = "Get a list of appointments by office")
     fun getAppointmentsByOffice(@PathVariable("id") officeId: Long, @RequestParam start: String, @RequestParam end: String): List<AppointmentDTO> =
-        appointmentService.getAppointmentBetweenDatesByOffice(officeId, start, end)
+        appointmentService.getAppointmentBetweenDatesByOffice(officeId, start, end, currentUid())
 }

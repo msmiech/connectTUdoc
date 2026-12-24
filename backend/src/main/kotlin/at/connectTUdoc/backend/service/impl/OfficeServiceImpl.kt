@@ -21,40 +21,21 @@ import jakarta.transaction.Transactional
 import java.time.LocalDateTime
 import java.util.concurrent.ConcurrentHashMap
 import org.modelmapper.ModelMapper
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
 
 @Service
-class OfficeServiceImpl() : OfficeService {
-
-    @Autowired
-    private lateinit var medicalWorkerRepository: MedicalWorkerRepository
-
-    @Autowired
-    private lateinit var officeRepository: OfficeRepository
-
-    @Autowired
-    private lateinit var specialityRepository: SpecialityRepository
-
-    @Autowired
-    private lateinit var modelMapper: ModelMapper
-
-    @Autowired
-    private lateinit var appointmentRepository: AppointmentRepository
-
-    @Autowired
-    private lateinit var patientRepository: PatientRepository
-
-    @Autowired
-    private lateinit var chatThreadRepository: ChatThreadRepository
-
-    private var registrationCodes = ConcurrentHashMap<Long, RegistrationCodeDTO>()
-
-    constructor(registrationCodes: ConcurrentHashMap<Long, RegistrationCodeDTO>) : this() {
-        this.registrationCodes = registrationCodes
-    }
+class OfficeServiceImpl(
+    private val medicalWorkerRepository: MedicalWorkerRepository,
+    private val officeRepository: OfficeRepository,
+    private val specialityRepository: SpecialityRepository,
+    private val modelMapper: ModelMapper,
+    private val appointmentRepository: AppointmentRepository,
+    private val patientRepository: PatientRepository,
+    private val chatThreadRepository: ChatThreadRepository,
+    private val registrationCodes: ConcurrentHashMap<Long, RegistrationCodeDTO> = ConcurrentHashMap()
+) : OfficeService {
 
     override fun findAllOffices(): List<OfficeDTO> = modelMapper.mapAll(officeRepository.findAll())
 

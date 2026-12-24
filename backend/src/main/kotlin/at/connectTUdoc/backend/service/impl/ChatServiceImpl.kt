@@ -16,25 +16,17 @@ import java.io.IOException
 import java.time.LocalDateTime
 import java.util.UUID
 import org.modelmapper.ModelMapper
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
 
 @Service
-class ChatServiceImpl : ChatService {
-
-    @Autowired
-    private lateinit var chatMessageRepository: ChatMessageRepository
-
-    @Autowired
-    private lateinit var chatThreadRepository: ChatThreadRepository
-
-    @Autowired
-    private lateinit var modelMapper: ModelMapper
-
-    @Autowired
-    private lateinit var fileStorageService: FileStorageService
+class ChatServiceImpl(
+    private val chatMessageRepository: ChatMessageRepository,
+    private val chatThreadRepository: ChatThreadRepository,
+    private val modelMapper: ModelMapper,
+    private val fileStorageService: FileStorageService
+) : ChatService {
 
     override fun createThread(patient: PatientDTO, office: OfficeDTO): ChatThreadDTO =
         modelMapper.mapTo(chatThreadRepository.save(ChatThread(modelMapper.mapTo(patient), modelMapper.mapTo(office))))

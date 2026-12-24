@@ -21,31 +21,21 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
 
 @Service
-class AppointmentServiceImpl : AppointmentService {
+class AppointmentServiceImpl(
+    private val patientService: PatientService,
+    private val appointmentRepository: AppointmentRepository,
+    private val officeRepository: OfficeRepository,
+    private val officeService: OfficeService,
+    private val modelMapper: ModelMapper
+) : AppointmentService {
 
     private val log = LoggerFactory.getLogger(javaClass)
     private val dayFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy")
-
-    @Autowired
-    private lateinit var patientService: PatientService
-
-    @Autowired
-    private lateinit var appointmentRepository: AppointmentRepository
-
-    @Autowired
-    private lateinit var officeRepository: OfficeRepository
-
-    @Autowired
-    private lateinit var officeService: OfficeService
-
-    @Autowired
-    private lateinit var modelMapper: ModelMapper
 
     override fun findAppointmentsByOffice(office: Office): List<AppointmentDTO> =
         modelMapper.mapAll(appointmentRepository.findAppointmentsByOffice(office))

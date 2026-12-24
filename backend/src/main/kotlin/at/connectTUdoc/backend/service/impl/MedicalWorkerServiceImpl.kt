@@ -7,17 +7,13 @@ import at.connectTUdoc.backend.exception.UserNotAuthenticatedException
 import at.connectTUdoc.backend.model.MedicalWorker
 import at.connectTUdoc.backend.service.MedicalWorkerService
 import org.modelmapper.ModelMapper
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 
 @Service
-class MedicalWorkerServiceImpl : MedicalWorkerService {
-
-    @Autowired
-    private lateinit var medicalWorkerRepository: MedicalWorkerRepository
-
-    @Autowired
-    private lateinit var modelMapper: ModelMapper
+class MedicalWorkerServiceImpl(
+    private val medicalWorkerRepository: MedicalWorkerRepository,
+    private val modelMapper: ModelMapper
+) : MedicalWorkerService {
 
     override fun findMedicalWorkerById(id: Long): MedicalWorkerDTO =
         modelMapper.mapTo(medicalWorkerRepository.findById(id).orElseThrow { notFound(id) })

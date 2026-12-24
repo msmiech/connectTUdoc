@@ -9,8 +9,6 @@ interface PatientService {
 
     fun findPatientByUid(uid: String): PatientDTO
 
-    fun findPatientById(id: Long): PatientDTO?
-
     /** Updates the patient if the ID exists, otherwise creates a new one. */
     fun createOrUpdatePatient(patient: PatientDTO?): PatientDTO
 

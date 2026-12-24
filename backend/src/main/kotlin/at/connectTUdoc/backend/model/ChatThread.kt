@@ -32,6 +32,13 @@ class ChatThread() {
         this.office = office
     }
 
+    /** SEC-04: the side this user is on, or null if the chat is none of their business. */
+    fun roleOf(uid: String): ChatRole? = when {
+        patient?.uid == uid -> ChatRole.PATIENT
+        office?.officeWorkers.orEmpty().any { it.uid == uid } -> ChatRole.OFFICE
+        else -> null
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false

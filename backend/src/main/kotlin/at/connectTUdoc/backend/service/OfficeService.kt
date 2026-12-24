@@ -13,14 +13,17 @@ interface OfficeService {
 
     fun findOfficeById(id: Long): OfficeDTO
 
-    fun createOffice(office: OfficeDTO?): OfficeDTO
+    /** The user becomes a doctor of the new office. */
+    fun createOffice(office: OfficeDTO, uid: String): OfficeDTO
 
-    fun deleteOfficeById(id: Long)
+    /** For doctors of the office. */
+    fun deleteOfficeById(id: Long, uid: String)
 
-    /** Keeps the stored appointments; those in [office] are ignored. */
-    fun updateOffice(office: OfficeDTO): OfficeDTO
-
-    fun deleteAllOffices()
+    /**
+     * For doctors of the office. Address, office hours and staff stay as they are if [office] leaves them out.
+     * The ID of the login identifies staff. People who work at another office cannot be added.
+     */
+    fun updateOffice(office: OfficeDTO, uid: String): OfficeDTO
 
     /** The office where this person works. */
     fun findOfficeByMedicalWorker(medicalWorker: MedicalWorkerDTO): OfficeDTO
@@ -36,13 +39,14 @@ interface OfficeService {
 
     fun getPatientsByOfficeId(id: Long): List<PatientDTO>
 
-    /** Patients who have an appointment at the office but are not registered there. */
-    fun getUnconfirmedPatients(id: Long): List<PatientDTO>
+    /** For staff. Patients who have an appointment at the office but are not registered there. */
+    fun getUnconfirmedPatients(id: Long, uid: String): List<PatientDTO>
 
-    /** Registers the patient, who proves their presence with the [code] from [getRegistrationCode]. */
-    fun addPatientToOffice(officeId: Long, patientId: Long, code: RegistrationCodeDTO)
+    /** For staff. Registers the patient, who proves their presence with the [code] from [getRegistrationCode]. */
+    fun addPatientToOffice(officeId: Long, patientId: Long, code: RegistrationCodeDTO, uid: String)
 
-    fun deleteAppointmentsByOfficeANDPatient(officeId: Long, patientId: Long)
+    /** For staff. */
+    fun deleteAppointmentsByOfficeANDPatient(officeId: Long, patientId: Long, uid: String)
 
     /** Creates a new code, which is valid for five minutes and replaces the last one. */
     fun getRegistrationCode(patientId: Long): RegistrationCodeDTO

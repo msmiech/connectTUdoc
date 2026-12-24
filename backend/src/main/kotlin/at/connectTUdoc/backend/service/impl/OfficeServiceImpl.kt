@@ -6,21 +6,28 @@ import at.connectTUdoc.backend.dao.MedicalWorkerRepository
 import at.connectTUdoc.backend.dao.OfficeRepository
 import at.connectTUdoc.backend.dao.PatientRepository
 import at.connectTUdoc.backend.dao.SpecialityRepository
-import at.connectTUdoc.backend.dto.AppointmentDTO
+import at.connectTUdoc.backend.dto.AddressDTO
 import at.connectTUdoc.backend.dto.MedicalWorkerDTO
 import at.connectTUdoc.backend.dto.OfficeDTO
+import at.connectTUdoc.backend.dto.OfficeHourDTO
 import at.connectTUdoc.backend.dto.PatientDTO
 import at.connectTUdoc.backend.dto.RegistrationCodeDTO
 import at.connectTUdoc.backend.exception.InvalidRegistrationCodeException
 import at.connectTUdoc.backend.exception.ResourceNotFoundException
+import at.connectTUdoc.backend.model.Address
 import at.connectTUdoc.backend.model.ChatThread
+import at.connectTUdoc.backend.model.MedWorkerType
+import at.connectTUdoc.backend.model.MedicalWorker
 import at.connectTUdoc.backend.model.Office
+import at.connectTUdoc.backend.model.OfficeHour
 import at.connectTUdoc.backend.model.Patient
+import at.connectTUdoc.backend.model.Speciality
 import at.connectTUdoc.backend.service.OfficeService
 import jakarta.transaction.Transactional
 import java.time.LocalDateTime
 import java.util.concurrent.ConcurrentHashMap
 import org.modelmapper.ModelMapper
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
@@ -44,24 +51,94 @@ class OfficeServiceImpl(
     override fun findOfficeById(id: Long): OfficeDTO =
         modelMapper.mapTo(officeRepository.findById(id).orElseThrow { ResourceNotFoundException("Es wurde keine Praxis mit der id: $id gefunden.") })
 
-    override fun createOffice(office: OfficeDTO?): OfficeDTO = save(requireNotNull(office))
+    @Transactional
+    override fun createOffice(office: OfficeDTO, uid: String): OfficeDTO {
+        val staff = office.officeWorkers.orEmpty()
+        val creator = staff.find { it.uid == uid } ?: MedicalWorkerDTO().apply { this.uid = uid }
+        creator.type = MedWorkerType.DOCTOR
+        office.officeWorkers = (listOf(creator) + (staff - creator)).toMutableList()
+        return save(Office(), office)
+    }
 
-    override fun deleteOfficeById(id: Long) {
-        if (!officeRepository.existsById(id)) {
-            throw ResourceNotFoundException("Es wurde keine Praxis mit der id: $id gefunden.")
+    @Transactional
+    override fun updateOffice(office: OfficeDTO, uid: String): OfficeDTO = save(findOfficeAsDoctor(office.id!!, uid), office)
+
+    @Transactional
+    override fun deleteOfficeById(id: Long, uid: String) = officeRepository.delete(findOfficeAsDoctor(id, uid))
+
+    /**
+     * Copies what a doctor may change, field by field.
+     * IDs in [changes] never lead to other records, because the caller chooses them.
+     */
+    private fun save(office: Office, changes: OfficeDTO): OfficeDTO {
+        office.name = changes.name
+        office.phone = changes.phone
+        office.fax = changes.fax
+        office.email = changes.email
+        changes.address?.let { address -> office.address = (office.address ?: Address()).apply { copyFrom(address) } }
+        changes.getOfficehours()?.let { office.replaceHours(it) }
+        changes.officeWorkers?.let { office.replaceStaff(it) }
+        return modelMapper.mapTo(officeRepository.save(office))
+    }
+
+    private fun Address.copyFrom(address: AddressDTO) {
+        street = address.street
+        number = address.number
+        door = address.door
+        floor = address.floor
+        place = address.place
+        zip = address.zip
+        city = address.city
+        country = address.country
+    }
+
+    private fun Office.replaceHours(hours: List<OfficeHourDTO>) {
+        val stored = getOfficehours() ?: ArrayList<OfficeHour>().also { setOfficeHours(it) }
+        val known = stored.associateBy { it.id }.toMutableMap()
+        val replaced = hours.map { hour ->
+            (known.remove(hour.id) ?: OfficeHour()).apply {
+                daytype = hour.daytype
+                beginTime = hour.beginTime
+                endTime = hour.endTime
+            }
         }
-        officeRepository.deleteById(id)
+        stored.clear()
+        stored += replaced
     }
 
-    override fun updateOffice(office: OfficeDTO): OfficeDTO {
-        val stored = appointmentRepository.findAppointmentsByOffice(modelMapper.mapTo(office))
-        office.appointments = modelMapper.mapAll<AppointmentDTO>(stored).toMutableList()
-        return save(office)
+    private fun Office.replaceStaff(staff: List<MedicalWorkerDTO>) {
+        val stored = officeWorkers ?: ArrayList<MedicalWorker>().also { officeWorkers = it }
+        val known = stored.associateBy { it.uid }
+        val replaced = staff.distinctBy { it.uid }.map { person -> (known[person.uid] ?: newColleague(person.uid)).apply { copyFrom(person) } }
+        if (replaced.none { it.type == MedWorkerType.DOCTOR }) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Eine Praxis braucht mindestens einen Arzt.")
+        }
+        stored.clear()
+        stored += replaced
     }
 
-    private fun save(office: OfficeDTO): OfficeDTO = modelMapper.mapTo(officeRepository.save(modelMapper.mapTo<Office>(office)))
+    private fun newColleague(uid: String?): MedicalWorker {
+        if (uid.isNullOrBlank()) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Die uid fehlt.")
+        }
+        if (officeRepository.existsByOfficeWorkersUid(uid)) {
+            throw ResponseStatusException(HttpStatus.CONFLICT, "Diese Person arbeitet bereits in einer Praxis.")
+        }
+        return medicalWorkerRepository.findMedicalWorkerByUidEquals(uid) ?: MedicalWorker().apply { this.uid = uid }
+    }
 
-    override fun deleteAllOffices() = officeRepository.deleteAll()
+    private fun MedicalWorker.copyFrom(person: MedicalWorkerDTO) {
+        preTitle = person.preTitle
+        firstName = person.firstName
+        lastName = person.lastName
+        posTitle = person.posTitle
+        seteMail(person.eMail)
+        type = person.type ?: MedWorkerType.ASSISTANT
+        val known = specialities.orEmpty().associateBy { it.specialityName }
+        specialities = person.specialities.orEmpty().mapNotNull { it.specialityName }.distinct()
+            .map { name -> known[name] ?: specialityRepository.findFirstBySpecialityName(name) ?: Speciality().apply { specialityName = name } }
+            .toMutableList()
+    }
 
     override fun findOfficeByMedicalWorker(medicalWorker: MedicalWorkerDTO): OfficeDTO {
         val office = officeRepository.findOfficeByOfficeWorkersContaining(modelMapper.mapTo(medicalWorker))
@@ -91,11 +168,11 @@ class OfficeServiceImpl(
     override fun getPatientsByOfficeId(id: Long): List<PatientDTO> =
         officeRepository.getReferenceById(id).officePatients?.let { modelMapper.mapAll(it) } ?: emptyList()
 
-    override fun getUnconfirmedPatients(id: Long): List<PatientDTO> =
-        modelMapper.mapAll(patientRepository.getUnconfirmedPatients(findOffice(id)))
+    override fun getUnconfirmedPatients(id: Long, uid: String): List<PatientDTO> =
+        modelMapper.mapAll(patientRepository.getUnconfirmedPatients(findOfficeAsStaff(id, uid)))
 
-    override fun addPatientToOffice(officeId: Long, patientId: Long, code: RegistrationCodeDTO) {
-        val office = findOffice(officeId)
+    override fun addPatientToOffice(officeId: Long, patientId: Long, code: RegistrationCodeDTO, uid: String) {
+        val office = findOfficeAsStaff(officeId, uid)
         val patient = findPatient(patientId)
         try {
             validateRegistrationCode(patientId, code)
@@ -121,16 +198,23 @@ class OfficeServiceImpl(
     }
 
     @Transactional
-    override fun deleteAppointmentsByOfficeANDPatient(officeId: Long, patientId: Long) =
-        appointmentRepository.deleteAppointmentByOfficeAndPatient(findOffice(officeId), findPatient(patientId))
+    override fun deleteAppointmentsByOfficeANDPatient(officeId: Long, patientId: Long, uid: String) =
+        appointmentRepository.deleteAppointmentByOfficeAndPatient(findOfficeAsStaff(officeId, uid), findPatient(patientId))
 
     override fun getRegistrationCode(patientId: Long): RegistrationCodeDTO {
         findPatient(patientId)
         return RegistrationCodeDTO().also { registrationCodes[patientId] = it }
     }
 
-    private fun findOffice(id: Long): Office = officeRepository.findById(id)
-        .orElseThrow { ResourceNotFoundException("Keine Praxis mit der ID: $id gespeichert.") }
+    /** An office that is closed to this user gives the same answer as one that does not exist. */
+    private fun findOfficeAsStaff(id: Long, uid: String): Office = officeRepository.findByIdOrNull(id)?.takeIf { it.hasStaff(uid) }
+        ?: throw ResourceNotFoundException("Keine Praxis mit der ID: $id gespeichert.")
+
+    private fun findOfficeAsDoctor(id: Long, uid: String): Office = findOfficeAsStaff(id, uid).also {
+        if (!it.hasDoctor(uid)) {
+            throw ResponseStatusException(HttpStatus.FORBIDDEN, "Nur Ärzte dürfen die Praxis ändern.")
+        }
+    }
 
     private fun findPatient(id: Long): Patient = patientRepository.findById(id)
         .orElseThrow { ResourceNotFoundException("Kein Patient mit der ID: $id gespeichert.") }

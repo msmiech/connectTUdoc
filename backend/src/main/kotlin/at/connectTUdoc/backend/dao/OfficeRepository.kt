@@ -17,6 +17,8 @@ interface OfficeRepository : JpaRepository<Office, Long> {
 
     fun findOfficeByOfficeWorkersContaining(medicalWorker: MedicalWorker): Optional<Office>
 
+    fun existsByOfficeWorkersUid(uid: String): Boolean
+
     /** Offices where the patient is registered. */
     fun findOfficesByOfficePatientsContaining(patient: Patient?): List<Office>
 }

@@ -5,6 +5,7 @@ import at.connectTUdoc.backend.dao.ChatThreadRepository
 import at.connectTUdoc.backend.dao.MedicalWorkerRepository
 import at.connectTUdoc.backend.dao.OfficeRepository
 import at.connectTUdoc.backend.dao.PatientRepository
+import at.connectTUdoc.backend.dao.RegistrationCodeRepository
 import at.connectTUdoc.backend.dao.SpecialityRepository
 import at.connectTUdoc.backend.dto.AddressDTO
 import at.connectTUdoc.backend.dto.MedicalWorkerDTO
@@ -21,11 +22,11 @@ import at.connectTUdoc.backend.model.MedicalWorker
 import at.connectTUdoc.backend.model.Office
 import at.connectTUdoc.backend.model.OfficeHour
 import at.connectTUdoc.backend.model.Patient
+import at.connectTUdoc.backend.model.RegistrationCode
 import at.connectTUdoc.backend.model.Speciality
 import at.connectTUdoc.backend.service.OfficeService
 import jakarta.transaction.Transactional
-import java.time.LocalDateTime
-import java.util.concurrent.ConcurrentHashMap
+import java.time.Instant
 import org.modelmapper.ModelMapper
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
@@ -41,7 +42,7 @@ class OfficeServiceImpl(
     private val appointmentRepository: AppointmentRepository,
     private val patientRepository: PatientRepository,
     private val chatThreadRepository: ChatThreadRepository,
-    private val registrationCodes: ConcurrentHashMap<Long, RegistrationCodeDTO> = ConcurrentHashMap()
+    private val registrationCodeRepository: RegistrationCodeRepository
 ) : OfficeService {
 
     override fun findAllOffices(): List<OfficeDTO> = modelMapper.mapAll(officeRepository.findAll())
@@ -171,30 +172,22 @@ class OfficeServiceImpl(
     override fun getUnconfirmedPatients(id: Long, uid: String): List<PatientDTO> =
         modelMapper.mapAll(patientRepository.getUnconfirmedPatients(findOfficeAsStaff(id, uid)))
 
+    // No rollback for a wrong code, because the attempt has to be counted
+    @Transactional(dontRollbackOn = [ResponseStatusException::class])
     override fun addPatientToOffice(officeId: Long, patientId: Long, code: RegistrationCodeDTO, uid: String) {
         val office = findOfficeAsStaff(officeId, uid)
         val patient = findPatient(patientId)
+        val expected = registrationCodeRepository.findByPatientId(patientId)
+            ?: throw ResourceNotFoundException("Registrierungscode konnte nicht gefunden werden. Bitte erzeugen Sie einen neuen Code.")
         try {
-            validateRegistrationCode(patientId, code)
+            expected.check(code.code, Instant.now())
         } catch (e: InvalidRegistrationCodeException) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, e.message, e)
         }
+        registrationCodeRepository.delete(expected)
         office.addOfficePatient(patient)
         officeRepository.save(office)
         chatThreadRepository.save(ChatThread(patient, office))
-        registrationCodes.remove(patientId)
-    }
-
-    private fun validateRegistrationCode(patientId: Long, code: RegistrationCodeDTO) {
-        val expected = registrationCodes[patientId]
-            ?: throw ResourceNotFoundException("Registrierungscode konnte nicht gefunden werden. Bitte erzeugen Sie einen neuen Code.")
-        if (LocalDateTime.now().isAfter(expected.expire)) {
-            registrationCodes.remove(patientId)
-            throw InvalidRegistrationCodeException("Der Code ist bereits abgelaufen. Bitte erzeugen Sie einen neuen Code.")
-        }
-        if (expected.code != code.code) {
-            throw InvalidRegistrationCodeException("Der Code ist invalid. Bitte versuchen Sie es erneut.")
-        }
     }
 
     @Transactional
@@ -203,7 +196,8 @@ class OfficeServiceImpl(
 
     override fun getRegistrationCode(patientId: Long): RegistrationCodeDTO {
         findPatient(patientId)
-        return RegistrationCodeDTO().also { registrationCodes[patientId] = it }
+        val code = registrationCodeRepository.save(RegistrationCode(patientId, Instant.now()))
+        return RegistrationCodeDTO(code.code)
     }
 
     /** An office that is closed to this user gives the same answer as one that does not exist. */

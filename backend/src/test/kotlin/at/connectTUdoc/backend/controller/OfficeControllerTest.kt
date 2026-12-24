@@ -513,7 +513,7 @@ class OfficeControllerTest : AbstractWebTest() {
         val content = mvcResult.response.contentAsString
 
         val codeDTO = mapFromJson(content, RegistrationCodeDTO::class.java)
-        assertTrue(codeDTO.code!! >= 1000 && codeDTO.code!! < 10000)
+        assertTrue(codeDTO.code!! in 10_000_000..99_999_999)
     }
 
     @Test

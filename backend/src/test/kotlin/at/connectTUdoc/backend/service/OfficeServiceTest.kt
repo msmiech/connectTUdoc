@@ -6,28 +6,25 @@ import at.connectTUdoc.backend.dto.OfficeDTO
 import at.connectTUdoc.backend.dto.PatientDTO
 import at.connectTUdoc.backend.dto.RegistrationCodeDTO
 import at.connectTUdoc.backend.exception.ResourceNotFoundException
-import at.connectTUdoc.backend.model.ChatThread
 import at.connectTUdoc.backend.model.MedicalWorker
 import at.connectTUdoc.backend.model.Office
+import at.connectTUdoc.backend.model.RegistrationCode
 import at.connectTUdoc.backend.service.impl.OfficeServiceImpl
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect
-import java.time.LocalDateTime
+import java.time.Instant
 import java.util.Optional
-import java.util.concurrent.ConcurrentHashMap
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.mockito.ArgumentMatchers.any
 import org.mockito.BDDMockito.given
 import org.mockito.BDDMockito.willDoNothing
+import org.mockito.Mockito.verify
 import org.modelmapper.ModelMapper
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.context.TestConfiguration
-import org.springframework.context.annotation.Bean
-import org.springframework.context.annotation.Import
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
 import org.springframework.web.server.ResponseStatusException
@@ -39,21 +36,11 @@ private const val STAFF_UID = "uid7" // works at the office of the test objects
  * Service Tests for CRUD operations are no benefit, cause there is no ongoing manipulation threw the service-layer.
  * For example some methods are shown to show how to mock these methods.
  */
-@SpringJUnitConfig
+@SpringJUnitConfig(OfficeServiceImpl::class, ModelMapper::class)
 class OfficeServiceTest {
-
-    @TestConfiguration
-    @Import(OfficeServiceImpl::class, ModelMapper::class)
-    class Configuration {
-        @Bean
-        fun registration() = ConcurrentHashMap<Long, RegistrationCodeDTO>()
-    }
 
     @Autowired
     private lateinit var officeService: OfficeService
-
-    @Autowired
-    private lateinit var registration: ConcurrentHashMap<Long, RegistrationCodeDTO>
 
     @Autowired
     private lateinit var modelMapper: ModelMapper
@@ -72,6 +59,9 @@ class OfficeServiceTest {
 
     @MockitoBean
     private lateinit var patientRepository: PatientRepository
+
+    @MockitoBean
+    private lateinit var registrationCodeRepository: RegistrationCodeRepository
 
     @MockitoBean
     private lateinit var chatThreadRepository: ChatThreadRepository
@@ -202,83 +192,60 @@ class OfficeServiceTest {
 
     @Test
     fun addPatientToOffice_shouldThrowResourceNotFoundExceptionForOffice() {
-        val codeDTO = RegistrationCodeDTO()
         given(officeRepository.findById(17L)).willReturn(Optional.empty())
-        given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
-        registration.put(17L, codeDTO)
         assertThrows<ResourceNotFoundException> { officeService.addPatientToOffice(17L, 17L, RegistrationCodeDTO(), STAFF_UID) }
     }
 
     @Test
     fun addPatientToOffice_shouldThrowResourceNotFoundExceptionForPatient() {
-        val codeDTO = RegistrationCodeDTO()
         given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
         given(patientRepository.findById(17L)).willReturn(Optional.empty())
-        registration.put(17L, codeDTO)
         assertThrows<ResourceNotFoundException> { officeService.addPatientToOffice(5L, 17L, RegistrationCodeDTO(), STAFF_UID) }
     }
 
     @Test
     fun addPatientToOffice_shouldThrowResourceNotFoundExceptionDueToMissingRegistrationCode() {
-        val codeDTO = RegistrationCodeDTO()
-        val office = TestUtilsMedConnect.getSingleOffice()
         given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
         given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
-        val chatThread = ChatThread(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getSingleOffice())
-        given(chatThreadRepository.save(chatThread)).willReturn(chatThread)
-        office.addOfficePatient(TestUtilsMedConnect.getPatient1())
+        given(registrationCodeRepository.findByPatientId(17L)).willReturn(null)
 
-        assertThrows<ResourceNotFoundException> { officeService.addPatientToOffice(5L, 17L, codeDTO, STAFF_UID) }
+        assertThrows<ResourceNotFoundException> { officeService.addPatientToOffice(5L, 17L, RegistrationCodeDTO(12345678), STAFF_UID) }
     }
 
     @Test
     fun addPatientToOffice_shouldThrowResponseStatusExceptionDueToExpiredCode() {
-        val codeDTO = RegistrationCodeDTO()
-        val codeDTO2 = RegistrationCodeDTO()
-        codeDTO.expire = LocalDateTime.now().minusMinutes(5)
-        codeDTO2.code = codeDTO.code
-        val office = TestUtilsMedConnect.getSingleOffice()
         given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
         given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
-        val chatThread = ChatThread(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getSingleOffice())
-        given(chatThreadRepository.save(chatThread)).willReturn(chatThread)
-        office.addOfficePatient(TestUtilsMedConnect.getPatient1())
-        registration.put(17L, codeDTO)
+        val code = RegistrationCode(17L, Instant.now().minusSeconds(301))
+        given(registrationCodeRepository.findByPatientId(17L)).willReturn(code)
 
-        assertThrows<ResponseStatusException> { officeService.addPatientToOffice(5L, 17L, codeDTO2, STAFF_UID) }
-        assertNull(registration.get(17L))
+        assertThrows<ResponseStatusException> { officeService.addPatientToOffice(5L, 17L, RegistrationCodeDTO(code.code), STAFF_UID) }
     }
 
     @Test
     fun addPatientToOffice_shouldThrowResponseStatusExceptionDueToWrongRegistrationCode() {
-        val codeDTO = RegistrationCodeDTO()
-        val codeDTO2 = RegistrationCodeDTO()
-        codeDTO2.code = codeDTO.code!! - 1
-        val office = TestUtilsMedConnect.getSingleOffice()
         given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
         given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
-        val chatThread = ChatThread(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getSingleOffice())
-        given(chatThreadRepository.save(chatThread)).willReturn(chatThread)
-        office.addOfficePatient(TestUtilsMedConnect.getPatient1())
-        registration.put(17L, codeDTO)
+        val code = RegistrationCode(17L, Instant.now())
+        given(registrationCodeRepository.findByPatientId(17L)).willReturn(code)
 
-        assertThrows<ResponseStatusException> { officeService.addPatientToOffice(5L, 17L, codeDTO2, STAFF_UID) }
+        assertThrows<ResponseStatusException> { officeService.addPatientToOffice(5L, 17L, RegistrationCodeDTO(code.code - 1), STAFF_UID) }
+        assertEquals(1, code.attempts)
     }
 
     @Test
     fun addPatientToOffice_shouldAddNewPatient() {
-        val codeDTO = RegistrationCodeDTO()
         val office = TestUtilsMedConnect.getSingleOffice()
-        given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
-        given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
-        val chatThread = ChatThread(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getSingleOffice())
-        given(chatThreadRepository.save(chatThread)).willReturn(chatThread)
-        registration.put(17L, codeDTO)
-        office.addOfficePatient(TestUtilsMedConnect.getPatient1())
+        val patient = TestUtilsMedConnect.getPatient1()
+        val code = RegistrationCode(17L, Instant.now())
+        given(officeRepository.findById(5L)).willReturn(Optional.of(office))
+        given(patientRepository.findById(17L)).willReturn(Optional.of(patient))
+        given(registrationCodeRepository.findByPatientId(17L)).willReturn(code)
 
-        given(officeRepository.save(office)).willReturn(office)
-        officeService.addPatientToOffice(5L, 17L, codeDTO, STAFF_UID)
-        assertNull(registration.get(17L))
+        officeService.addPatientToOffice(5L, 17L, RegistrationCodeDTO(code.code), STAFF_UID)
+
+        assertTrue(patient in office.officePatients!!)
+        verify(registrationCodeRepository).delete(code)
     }
 
     @Test
@@ -311,8 +278,8 @@ class OfficeServiceTest {
     @Test
     fun getRegistrationCode_shouldCreateNewRegistrationCode() {
         given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
-        val codeDTO = officeService.getRegistrationCode(17L)
+        given(registrationCodeRepository.save(any<RegistrationCode>())).willAnswer { it.getArgument(0) }
 
-        assertEquals(registration.get(17L), codeDTO)
+        assertEquals(8, officeService.getRegistrationCode(17L).code.toString().length)
     }
 }

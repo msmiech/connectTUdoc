@@ -43,14 +43,17 @@ private const val TEST_OFFICE_NAME = "Hugo"
 class OfficeServiceTest {
 
     @TestConfiguration
-    @Import(MedicalWorkerServiceImpl::class, ModelMapper::class)
+    @Import(OfficeServiceImpl::class, MedicalWorkerServiceImpl::class, ModelMapper::class)
     class Configuration {
         @Bean
-        fun officeService() = OfficeServiceImpl(registration)
+        fun registration() = ConcurrentHashMap<Long, RegistrationCodeDTO>()
     }
 
     @Autowired
     private lateinit var officeService: OfficeService
+
+    @Autowired
+    private lateinit var registration: ConcurrentHashMap<Long, RegistrationCodeDTO>
 
     @Autowired
     private lateinit var medicalWorkerService: MedicalWorkerService
@@ -342,9 +345,5 @@ class OfficeServiceTest {
         val codeDTO = officeService.getRegistrationCode(17L)
 
         assertEquals(registration.get(17L), codeDTO)
-    }
-
-    companion object {
-        private val registration = ConcurrentHashMap<Long, RegistrationCodeDTO>()
     }
 }

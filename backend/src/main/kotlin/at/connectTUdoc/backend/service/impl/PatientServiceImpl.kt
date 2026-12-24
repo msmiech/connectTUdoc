@@ -9,22 +9,16 @@ import at.connectTUdoc.backend.service.PatientService
 import com.google.firebase.FirebaseException
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 
 @Service
-class PatientServiceImpl : PatientService {
+class PatientServiceImpl(
+    private val firebaseService: FirebaseService,
+    private val patientRepository: PatientRepository,
+    private val modelMapper: ModelMapper
+) : PatientService {
 
     private val log = LoggerFactory.getLogger(javaClass)
-
-    @Autowired
-    private lateinit var firebaseService: FirebaseService
-
-    @Autowired
-    private lateinit var patientRepository: PatientRepository
-
-    @Autowired
-    private lateinit var modelMapper: ModelMapper
 
     override fun existsByUid(uid: String): Boolean = patientRepository.existsByUid(uid)
 

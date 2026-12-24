@@ -3,14 +3,14 @@ package at.connectTUdoc.backend.controller;
 import at.connectTUdoc.backend.controller.abstracts.AbstractWebTest;
 import at.connectTUdoc.backend.dto.MedicalWorkerDTO;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * This abstract class contains the medical worker controller web testing cases
@@ -21,13 +21,13 @@ public class MedicalWorkerControllerTest extends AbstractWebTest {
     protected static final String URI_FIND_ALL_MEDICAL_WORKERS = "/medicalworker";
 
     @Override
-    @Before
+    @BeforeEach
     public void setUp() {
         super.setUp();
     }
 
     @Test
-    @Ignore("Endpoint does not exist, see issue #16")
+    @Disabled("Endpoint does not exist, see issue #16")
     public void createMedicalWorker_NewMedicalWorkerInDatabase() throws Exception {
         MedicalWorkerDTO medicalWorker = TestUtilsMedConnect.getSingleMedicalWorkerDTO();
         
@@ -48,7 +48,7 @@ public class MedicalWorkerControllerTest extends AbstractWebTest {
     }
 
     @Test
-    @Ignore("Endpoint does not exist, see issue #16")
+    @Disabled("Endpoint does not exist, see issue #16")
     public void findAllMedicalWorker_Find6MedicalWorkers() throws Exception {
         MvcResult mvcResult = mvc.perform(MockMvcRequestBuilders.get(URI_FIND_ALL_MEDICAL_WORKERS)
                 ).andReturn();

@@ -9,30 +9,27 @@ import at.connectTUdoc.backend.model.Appointment;
 import at.connectTUdoc.backend.model.Office;
 import at.connectTUdoc.backend.model.Patient;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.test.context.junit4.SpringRunner;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import static junit.framework.TestCase.assertTrue;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace.NONE;
 
 /**
  * This class contains the test cases for the repository tests for the specific class and the database transactions
  */
-@RunWith(SpringRunner.class)
 @AutoConfigureTestDatabase(replace = NONE)
 @Import(FreshTables.class)
 @DataJpaTest(showSql = false)
@@ -56,7 +53,7 @@ public class AppointmentRepositoryTest {
         }
     }
 
-    @Before
+    @BeforeEach
     public void setUP() {
     }
 
@@ -86,7 +83,7 @@ public class AppointmentRepositoryTest {
         assertNotNull(toDelete);
         appointmentRepository.deleteById(3L);
         Appointment isDeleted = appointmentRepository.findById(3L).orElse(null);
-        Assert.assertNull(isDeleted);
+        Assertions.assertNull(isDeleted);
 
     }
 

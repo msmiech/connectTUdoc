@@ -5,8 +5,8 @@ import at.connectTUdoc.backend.dto.ChatAttachmentDTO;
 import at.connectTUdoc.backend.exception.UserNotAuthenticatedException;
 import at.connectTUdoc.backend.service.FirebaseService;
 import at.connectTUdoc.backend.dto.ChatMessageDTO;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -27,7 +27,7 @@ import java.io.FileInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * This class contains the office controller web testing cases
@@ -61,7 +61,7 @@ public class ChatControllerTest extends AbstractWebTest {
     private String uploadDir;
 
     @Override
-    @Before
+    @BeforeEach
     public void setUp() {
         super.setUp();
     }

@@ -2,15 +2,15 @@ package at.connectTUdoc.backend.controller;
 
 import at.connectTUdoc.backend.controller.abstracts.AbstractWebTest;
 import at.connectTUdoc.backend.service.FirebaseService;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * This class hold the controller tests
@@ -26,7 +26,7 @@ public class MedicineControllerTest extends AbstractWebTest {
     FirebaseService firebaseService;
 
     @Override
-    @Before
+    @BeforeEach
     public void setUp() {
         super.setUp();
     }

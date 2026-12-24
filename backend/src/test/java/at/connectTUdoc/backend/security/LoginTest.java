@@ -3,13 +3,11 @@ package at.connectTUdoc.backend.security;
 import at.connectTUdoc.backend.BackendApplication;
 import at.connectTUdoc.backend.exception.UserNotAuthenticatedException;
 import at.connectTUdoc.backend.service.FirebaseService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -29,7 +27,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * SEC-01, SEC-08: requests go through the real security filter chain. Only Firebase itself is replaced.
  * The tests describe the login as it was in 2019, so that an upgrade cannot change it unnoticed.
  */
-@RunWith(SpringRunner.class)
 @SpringBootTest(classes = BackendApplication.class)
 public class LoginTest {
 
@@ -44,7 +41,7 @@ public class LoginTest {
     private FirebaseService firebase;
     private MockMvc mvc;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         given(firebase.getUserIdFromIdToken("accepted")).willReturn(STAFF_UID);

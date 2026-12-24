@@ -9,8 +9,8 @@ import at.connectTUdoc.backend.service.FirebaseService;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
 import tools.jackson.core.type.TypeReference;
 import com.google.firebase.auth.UserRecord;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
@@ -25,7 +25,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * This class hold the controller tests
@@ -53,7 +53,7 @@ public class AppointmentControllerTest extends AbstractWebTest {
     private UserRecord userRecord;
 
     @Override
-    @Before
+    @BeforeEach
     public void setUp() {
         super.setUp();
     }

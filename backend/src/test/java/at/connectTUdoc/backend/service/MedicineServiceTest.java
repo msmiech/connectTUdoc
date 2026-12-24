@@ -4,9 +4,8 @@ import at.connectTUdoc.backend.dao.MedicineRepository;
 import at.connectTUdoc.backend.dto.MedicineDTO;
 import at.connectTUdoc.backend.service.impl.MedicineServiceImpl;
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +13,8 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Bean;
 import at.connectTUdoc.backend.exception.ResourceNotFoundException;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.Optional;
 
@@ -22,7 +22,7 @@ import java.util.Optional;
  * Service Tests for CRUD operations are no benefit, cause there is no ongoing manipulation threw the service-layer.
  * For example some methods are shown to show how to mock these methods.
  */
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 public class MedicineServiceTest {
     @TestConfiguration
     static class MedicineServiceTestContextConfiguration {
@@ -54,15 +54,15 @@ public class MedicineServiceTest {
 
         MedicineDTO medicineDTO = medicineService.getMedicineById(TestUtilsMedConnect.getSingleMedicine().getId());
 
-        Assert.assertEquals(TestUtilsMedConnect.getSingleMedicineDTO().getId(), medicineDTO.getId());
-        Assert.assertEquals(TestUtilsMedConnect.getSingleMedicineDTO().getName(), medicineDTO.getName());
+        Assertions.assertEquals(TestUtilsMedConnect.getSingleMedicineDTO().getId(), medicineDTO.getId());
+        Assertions.assertEquals(TestUtilsMedConnect.getSingleMedicineDTO().getName(), medicineDTO.getName());
     }
 
-    @Test(expected = ResourceNotFoundException.class)
+    @Test
     public void findPatientByUid_shoulThrowResourceNotFoundExceptionIfNoPatientFound() {
         Mockito.when(medicineRepository.findById(TestUtilsMedConnect.getSingleMedicine().getId() + "4")).thenReturn(Optional.empty());
 
-        medicineService.getMedicineById(TestUtilsMedConnect.getSingleMedicine().getId() + "4");
+        Assertions.assertThrows(ResourceNotFoundException.class, () -> medicineService.getMedicineById(TestUtilsMedConnect.getSingleMedicine().getId() + "4"));
     }
 
 }

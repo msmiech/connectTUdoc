@@ -1,40 +1,39 @@
-package at.connectTUdoc.backend.config;
+package at.connectTUdoc.backend.config
 
-import at.connectTUdoc.backend.BackendApplication;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.web.servlet.MockMvc;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import at.connectTUdoc.backend.BackendApplication
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
 /**
  * The API page is public and describes our controllers.
  */
-@SpringBootTest(classes = BackendApplication.class)
+@SpringBootTest(classes = [BackendApplication::class])
 @AutoConfigureMockMvc
-public class ApiPageTest {
+class ApiPageTest {
 
     @Autowired
-    private MockMvc mvc;
+    private lateinit var mvc: MockMvc
 
     @Test
-    public void description_listsOurEndpoints() throws Exception {
+    fun description_listsOurEndpoints() {
         mvc.perform(get("/v3/api-docs").secure(true))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.info.title").value("MedicalConnect"))
-                .andExpect(jsonPath("$.paths['/office/{id}'].get.summary").isNotEmpty());
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.info.title").value("MedicalConnect"))
+            .andExpect(jsonPath("$.paths['/office/{id}'].get.summary").isNotEmpty())
     }
 
     @Test
-    public void page_opensWithoutToken() throws Exception {
+    fun page_opensWithoutToken() {
         mvc.perform(get("/swagger-ui.html").secure(true))
-                .andExpect(status().isFound())
-                .andExpect(redirectedUrl("/swagger-ui/index.html"));
-        mvc.perform(get("/swagger-ui/index.html").secure(true)).andExpect(status().isOk());
+            .andExpect(status().isFound())
+            .andExpect(redirectedUrl("/swagger-ui/index.html"))
+        mvc.perform(get("/swagger-ui/index.html").secure(true)).andExpect(status().isOk())
     }
 }

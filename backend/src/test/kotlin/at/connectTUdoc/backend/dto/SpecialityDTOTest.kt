@@ -1,25 +1,24 @@
-package at.connectTUdoc.backend.dto;
+package at.connectTUdoc.backend.dto
 
-import at.connectTUdoc.backend.dto.abstracts.AbstractDTOTest;
-import at.connectTUdoc.backend.model.Speciality;
-import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
+import at.connectTUdoc.backend.dto.abstracts.AbstractDTOTest
+import at.connectTUdoc.backend.model.Speciality
+import at.connectTUdoc.backend.utils.TestUtilsMedConnect
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 /**
  * This test class contains the test cases for the specific DTO
  */
-public class SpecialityDTOTest extends AbstractDTOTest {
+class SpecialityDTOTest : AbstractDTOTest() {
 
     @Test
-    public void convertToDto_Correct(){
-        SpecialityDTO specialityDTO = modelMapper.map(TestUtilsMedConnect.getSingleSpeciality(), SpecialityDTO.class);
-        assertEquals(specialityDTO, TestUtilsMedConnect.getSingleSpecialityDTO());
+    fun convertToDto_Correct() {
+        val specialityDTO = modelMapper.map(TestUtilsMedConnect.getSingleSpeciality(), SpecialityDTO::class.java)
+        assertEquals(specialityDTO, TestUtilsMedConnect.getSingleSpecialityDTO())
     }
 
     @Test
-    public void convertToEntity_Correct() {
-         assertEquals(modelMapper.map(TestUtilsMedConnect.getSingleSpecialityDTO(), Speciality.class), TestUtilsMedConnect.getSingleSpeciality());
+    fun convertToEntity_Correct() {
+         assertEquals(modelMapper.map(TestUtilsMedConnect.getSingleSpecialityDTO(), Speciality::class.java), TestUtilsMedConnect.getSingleSpeciality())
     }
 }

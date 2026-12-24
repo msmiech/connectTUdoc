@@ -1,86 +1,75 @@
-package at.connectTUdoc.backend.controller;
+package at.connectTUdoc.backend.controller
 
-import at.connectTUdoc.backend.controller.abstracts.AbstractWebTest;
-import at.connectTUdoc.backend.service.FirebaseService;
-import com.google.firebase.auth.UserRecord;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import at.connectTUdoc.backend.controller.abstracts.AbstractWebTest
+import at.connectTUdoc.backend.service.FirebaseService
+import com.google.firebase.auth.UserRecord
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.mockito.BDDMockito.given
+import org.springframework.security.core.Authentication
+import org.springframework.security.core.context.SecurityContext
+import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.test.context.bean.override.mockito.MockitoBean
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+private const val URI_USER_AUTH = "/patient/current"
+private const val NEW_FIREBASE_USER_UID = "newuid12345"
+private const val NEW_FIREBASE_USER_MAIL = "hans@huber.example"
+private const val NEW_FIREBASE_USER_NAME = "Herbert Huber"
+private const val KNOWN_FIREBASE_USER_UID = "test-patient-02"
+private const val KNOWN_FIREBASE_USER_MAIL = "franz@patient.example"
+private const val KNOWN_FIREBASE_USER_NAME = "Franz Walder"
 
 /**
  * This abstract class contains the patient controller web testing cases
  */
-public class PatientControllerTest extends AbstractWebTest {
-
-    protected static final String URI_USER_AUTH = "/patient/current";
-
-    private static final String ID_TOKEN_HEADER_NAME = "X-Firebase-Auth";
-    private static final String ID_TOKEN = "idtokentitis";
-    private static final String NEW_FIREBASE_USER_UID = "newuid12345";
-    private static final String NEW_FIREBASE_USER_MAIL = "hans@huber.example";
-    private static final String NEW_FIREBASE_USER_NAME = "Herbert Huber";
-    private static final String KNOWN_FIREBASE_USER_UID = "test-patient-02";
-    private static final String KNOWN_FIREBASE_USER_MAIL = "franz@patient.example";
-    private static final String KNOWN_FIREBASE_USER_NAME = "Franz Walder";
+class PatientControllerTest : AbstractWebTest() {
 
     @MockitoBean
-    private FirebaseService firebaseService;
-    @MockitoBean
-    private UserRecord userRecord;
-    @MockitoBean
-    Authentication authentication;
-    @MockitoBean
-    SecurityContext securityContext;
+    private lateinit var firebaseService: FirebaseService
 
-    @Override
-    @BeforeEach
-    public void setUp() {
-        super.setUp();
+    @MockitoBean
+    private lateinit var userRecord: UserRecord
+
+    @MockitoBean
+    private lateinit var authentication: Authentication
+
+    @MockitoBean
+    private lateinit var securityContext: SecurityContext
+
+    @Test
+    fun userAuth_shouldCreateNewMedconnectUserIfNotAlreadyPresent() {
+        given(userRecord.email).willReturn(NEW_FIREBASE_USER_MAIL)
+        given(userRecord.displayName).willReturn(NEW_FIREBASE_USER_NAME)
+        given(firebaseService.getUserByUid(NEW_FIREBASE_USER_UID)).willReturn(userRecord)
+        given(authentication.name).willReturn(NEW_FIREBASE_USER_UID)
+        given(securityContext.authentication).willReturn(authentication)
+        SecurityContextHolder.setContext(securityContext)
+
+        val mvcResult = mvc.perform(MockMvcRequestBuilders.get(URI_USER_AUTH)).andReturn()
+
+        val status = mvcResult.response.status
+        assertEquals(200, status)
+
+        val content = mvcResult.response.contentAsString
+        assertEquals("""{"id":4,"uid":"newuid12345","preTitle":"","firstName":"Herbert","lastName":"Huber","posTitle":"","eMail":"hans@huber.example","svnr":""}""", content)
     }
 
     @Test
-    public void userAuth_shouldCreateNewMedconnectUserIfNotAlreadyPresent() throws Exception {
-        Mockito.when(userRecord.getEmail()).thenReturn(NEW_FIREBASE_USER_MAIL);
-        Mockito.when(userRecord.getDisplayName()).thenReturn(NEW_FIREBASE_USER_NAME);
-        Mockito.when(firebaseService.getUserByUid(NEW_FIREBASE_USER_UID)).thenReturn(userRecord);
-        Mockito.when(authentication.getName()).thenReturn(NEW_FIREBASE_USER_UID);
-        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
-        SecurityContextHolder.setContext(securityContext);
+    fun userAuth_shouldReturnUserIfAlreadyPresent() {
+        given(userRecord.email).willReturn(KNOWN_FIREBASE_USER_MAIL)
+        given(userRecord.displayName).willReturn(KNOWN_FIREBASE_USER_NAME)
+        given(firebaseService.getUserByUid(KNOWN_FIREBASE_USER_UID)).willReturn(userRecord)
+        given(authentication.name).willReturn(KNOWN_FIREBASE_USER_UID)
+        given(securityContext.authentication).willReturn(authentication)
+        SecurityContextHolder.setContext(securityContext)
 
+        val mvcResult = mvc.perform(MockMvcRequestBuilders.get(URI_USER_AUTH)).andReturn()
 
-        MvcResult mvcResult = mvc.perform(MockMvcRequestBuilders.get(URI_USER_AUTH)).andReturn();
+        val status = mvcResult.response.status
+        assertEquals(200, status)
 
-        int status = mvcResult.getResponse().getStatus();
-        assertEquals(200, status);
-
-        String content = mvcResult.getResponse().getContentAsString();
-        assertEquals("{\"id\":4,\"uid\":\"newuid12345\",\"preTitle\":\"\",\"firstName\":\"Herbert\",\"lastName\":\"Huber\",\"posTitle\":\"\",\"eMail\":\"hans@huber.example\",\"svnr\":\"\"}", content);
+        val content = mvcResult.response.contentAsString
+        assertEquals("""{"id":2,"uid":"test-patient-02","preTitle":"","firstName":"Franz","lastName":"Walder","posTitle":"Bsc.","eMail":"franz@patient.example","svnr":"2222111111"}""", content)
     }
-
-    @Test
-    public void userAuth_shouldReturnUserIfAlreadyPresent() throws Exception {
-        Mockito.when(userRecord.getEmail()).thenReturn(KNOWN_FIREBASE_USER_MAIL);
-        Mockito.when(userRecord.getDisplayName()).thenReturn(KNOWN_FIREBASE_USER_NAME);
-        Mockito.when(firebaseService.getUserByUid(KNOWN_FIREBASE_USER_UID)).thenReturn(userRecord);
-        Mockito.when(authentication.getName()).thenReturn(KNOWN_FIREBASE_USER_UID);
-        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
-        SecurityContextHolder.setContext(securityContext);
-
-        MvcResult mvcResult = mvc.perform(MockMvcRequestBuilders.get(URI_USER_AUTH)).andReturn();
-
-        int status = mvcResult.getResponse().getStatus();
-        assertEquals(200, status);
-
-        String content = mvcResult.getResponse().getContentAsString();
-        assertEquals("{\"id\":2,\"uid\":\"test-patient-02\",\"preTitle\":\"\",\"firstName\":\"Franz\",\"lastName\":\"Walder\",\"posTitle\":\"Bsc.\",\"eMail\":\"franz@patient.example\",\"svnr\":\"2222111111\"}", content);
-    }
-
 }

@@ -1,164 +1,148 @@
-package at.connectTUdoc.backend.repository;
+package at.connectTUdoc.backend.repository
 
-
-import at.connectTUdoc.backend.utils.FreshTables;
-import org.springframework.context.annotation.Import;
-import at.connectTUdoc.backend.dao.ChatThreadRepository;
-import at.connectTUdoc.backend.dao.OfficeRepository;
-import at.connectTUdoc.backend.dao.PatientRepository;
-import at.connectTUdoc.backend.model.ChatThread;
-import at.connectTUdoc.backend.model.Office;
-import at.connectTUdoc.backend.model.Patient;
-import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.test.annotation.DirtiesContext;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace.NONE;
+import at.connectTUdoc.backend.dao.ChatThreadRepository
+import at.connectTUdoc.backend.dao.OfficeRepository
+import at.connectTUdoc.backend.dao.PatientRepository
+import at.connectTUdoc.backend.model.ChatThread
+import at.connectTUdoc.backend.model.Office
+import at.connectTUdoc.backend.model.Patient
+import at.connectTUdoc.backend.utils.FreshTables
+import at.connectTUdoc.backend.utils.TestUtilsMedConnect
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace.NONE
+import org.springframework.context.annotation.Import
+import org.springframework.test.annotation.DirtiesContext
 
 /**
  * This class contains the test cases for the repository tests for the specific class and the database transactions
  */
 @AutoConfigureTestDatabase(replace = NONE)
-@Import(FreshTables.class)
+@Import(FreshTables::class)
 @DataJpaTest(showSql = false)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-public class ChatThreadRepositoryTest
-{
-    private ChatThread chatThread1;
-    private ChatThread chatThread2;
+class ChatThreadRepositoryTest {
+    private lateinit var chatThread1: ChatThread
+    private lateinit var chatThread2: ChatThread
 
-    private Office office;
-    private Office otherOffice;
-    private Patient patient1;
-    private Patient patient2;
-    private Patient otherPatient;
+    private lateinit var office: Office
+    private lateinit var otherOffice: Office
+    private lateinit var patient1: Patient
+    private lateinit var patient2: Patient
+    private lateinit var otherPatient: Patient
 
     @Autowired
-    private ChatThreadRepository chatThreadRepository;
+    private lateinit var chatThreadRepository: ChatThreadRepository
+
     @Autowired
-    private PatientRepository patientRepository;
+    private lateinit var patientRepository: PatientRepository
+
     @Autowired
-    private OfficeRepository officeRepository;
+    private lateinit var officeRepository: OfficeRepository
 
     @BeforeEach
-    public void setUP() {
+    fun setUP() {
+        chatThread1 = TestUtilsMedConnect.getChatThread1()
+        chatThread2 = TestUtilsMedConnect.getChatThread2()
 
-        chatThread1 = TestUtilsMedConnect.getChatThread1();
-        chatThread2 = TestUtilsMedConnect.getChatThread2();
+        office = chatThread1.office!!
+        otherOffice = TestUtilsMedConnect.getSingleOffice()
+        otherOffice.id = 42L
+        otherOffice.address!!.id = 42L
+        patient1 = chatThread1.patient!!
+        patient2 = chatThread2.patient!!
+        otherPatient = TestUtilsMedConnect.getPatient1()
+        otherPatient.id = 101010L
 
-        office = chatThread1.getOffice();
-        otherOffice = TestUtilsMedConnect.getSingleOffice();
-        otherOffice.setId(42L);
-        otherOffice.getAddress().setId(42L);
-        patient1 = chatThread1.getPatient();
-        patient2 = chatThread2.getPatient();
-        otherPatient = TestUtilsMedConnect.getPatient1();
-        otherPatient.setId(101010L);
-
-        patientRepository.save(patient1);
-        patientRepository.save(patient2);
-        officeRepository.save(office);
-        officeRepository.save(otherOffice);
-        chatThreadRepository.save(chatThread1);
-        chatThreadRepository.save(chatThread2);
+        patientRepository.save(patient1)
+        patientRepository.save(patient2)
+        officeRepository.save(office)
+        officeRepository.save(otherOffice)
+        chatThreadRepository.save(chatThread1)
+        chatThreadRepository.save(chatThread2)
     }
 
     @Test
-    public void findAllByOffice_shouldReturnBothChatThreads()
-    {
-        List<ChatThread> result =  chatThreadRepository.findAllByOffice(office);
+    fun findAllByOffice_shouldReturnBothChatThreads() {
+        val result = chatThreadRepository.findAllByOffice(office)
 
-        assertEquals(2, result.size());
-        assertEquals(result.get(0).getId(), chatThread1.getId());
-        assertEquals(result.get(1).getId(), chatThread2.getId());
-        assertEquals(result.get(0).getOffice().getId(), office.getId());
-        assertEquals(result.get(1).getOffice().getId(), office.getId());
-        assertEquals(result.get(0).getPatient().getId(), patient1.getId());
-        assertEquals(result.get(1).getPatient().getId(), patient2.getId());
+        assertEquals(2, result.size)
+        assertEquals(result[0].id, chatThread1.id)
+        assertEquals(result[1].id, chatThread2.id)
+        assertEquals(result[0].office!!.id, office.id)
+        assertEquals(result[1].office!!.id, office.id)
+        assertEquals(result[0].patient!!.id, patient1.id)
+        assertEquals(result[1].patient!!.id, patient2.id)
     }
 
     @Test
-    public void findAllByOffice_shouldReturnEmptyList()
-    {
-        List<ChatThread> result =  chatThreadRepository.findAllByOffice(otherOffice);
+    fun findAllByOffice_shouldReturnEmptyList() {
+        val result = chatThreadRepository.findAllByOffice(otherOffice)
 
-        assertEquals(0, result.size());
+        assertEquals(0, result.size)
     }
 
     @Test
-    public void findAllByPatient_shouldReturnChatThread1()
-    {
-        List<ChatThread> result = chatThreadRepository.findAllByPatient(patient1);
+    fun findAllByPatient_shouldReturnChatThread1() {
+        val result = chatThreadRepository.findAllByPatient(patient1)
 
-
-        assertEquals(1, result.size());
-        assertEquals(result.get(0).getId(), chatThread1.getId());
-        assertEquals(result.get(0).getOffice().getId(), office.getId());
-        assertEquals(result.get(0).getPatient().getId(), patient1.getId());
+        assertEquals(1, result.size)
+        assertEquals(result[0].id, chatThread1.id)
+        assertEquals(result[0].office!!.id, office.id)
+        assertEquals(result[0].patient!!.id, patient1.id)
     }
 
     @Test
-    public void findAllByPatient_shouldReturnChatThread2()
-    {
-        List<ChatThread> result = chatThreadRepository.findAllByPatient(patient2);
+    fun findAllByPatient_shouldReturnChatThread2() {
+        val result = chatThreadRepository.findAllByPatient(patient2)
 
-        assertEquals(1, result.size());
-        assertEquals(result.get(0).getId(), chatThread2.getId());
-        assertEquals(result.get(0).getOffice().getId(), office.getId());
-        assertEquals(result.get(0).getPatient().getId(), patient2.getId());
-    }
-
-
-    @Test
-    public void findAllByPatient_shouldReturnEmptyList()
-    {
-        List<ChatThread> result = chatThreadRepository.findAllByPatient(otherPatient);
-
-        assertEquals(0, result.size());
-    }
-
-
-    @Test
-    public void findOneByPatientAndOffice_shouldReturnChatThread1()
-    {
-        ChatThread result = chatThreadRepository.findOneByPatientAndOffice(patient1, office);
-
-        assertEquals(result.getId(), chatThread1.getId());
-        assertEquals(result.getOffice().getId(), office.getId());
-        assertEquals(result.getPatient().getId(), patient1.getId());
+        assertEquals(1, result.size)
+        assertEquals(result[0].id, chatThread2.id)
+        assertEquals(result[0].office!!.id, office.id)
+        assertEquals(result[0].patient!!.id, patient2.id)
     }
 
     @Test
-    public void findOneByPatientAndOffice_shouldReturnChatThread2()
-    {
-        ChatThread result = chatThreadRepository.findOneByPatientAndOffice(patient2, office);
+    fun findAllByPatient_shouldReturnEmptyList() {
+        val result = chatThreadRepository.findAllByPatient(otherPatient)
 
-        assertEquals(result.getId(), chatThread2.getId());
-        assertEquals(result.getOffice().getId(), office.getId());
-        assertEquals(result.getPatient().getId(), patient2.getId());
+        assertEquals(0, result.size)
     }
 
     @Test
-    public void findOneByPatientAndOffice_shouldReturnNullWrongOffice()
-    {
-        ChatThread result = chatThreadRepository.findOneByPatientAndOffice(patient1, otherOffice);
+    fun findOneByPatientAndOffice_shouldReturnChatThread1() {
+        val result = chatThreadRepository.findOneByPatientAndOffice(patient1, office)!!
 
-        assertNull(result);
+        assertEquals(result.id, chatThread1.id)
+        assertEquals(result.office!!.id, office.id)
+        assertEquals(result.patient!!.id, patient1.id)
     }
 
     @Test
-    public void findOneByPatientAndOffice_shouldReturnNullWrongPatient()
-    {
-        ChatThread result = chatThreadRepository.findOneByPatientAndOffice(otherPatient, office);
+    fun findOneByPatientAndOffice_shouldReturnChatThread2() {
+        val result = chatThreadRepository.findOneByPatientAndOffice(patient2, office)!!
 
-        assertNull(result);
+        assertEquals(result.id, chatThread2.id)
+        assertEquals(result.office!!.id, office.id)
+        assertEquals(result.patient!!.id, patient2.id)
+    }
+
+    @Test
+    fun findOneByPatientAndOffice_shouldReturnNullWrongOffice() {
+        val result = chatThreadRepository.findOneByPatientAndOffice(patient1, otherOffice)
+
+        assertNull(result)
+    }
+
+    @Test
+    fun findOneByPatientAndOffice_shouldReturnNullWrongPatient() {
+        val result = chatThreadRepository.findOneByPatientAndOffice(otherPatient, office)
+
+        assertNull(result)
     }
 }

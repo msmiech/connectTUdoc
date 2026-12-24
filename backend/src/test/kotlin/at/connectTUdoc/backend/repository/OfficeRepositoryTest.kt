@@ -1,242 +1,237 @@
-package at.connectTUdoc.backend.repository;
+package at.connectTUdoc.backend.repository
 
-import at.connectTUdoc.backend.utils.FreshTables;
-import org.springframework.context.annotation.Import;
-import at.connectTUdoc.backend.dao.MedicalWorkerRepository;
-import at.connectTUdoc.backend.dao.OfficeRepository;
-import at.connectTUdoc.backend.dao.PatientRepository;
-import at.connectTUdoc.backend.model.*;
-import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import at.connectTUdoc.backend.exception.ResourceNotFoundException;
-import org.springframework.test.annotation.DirtiesContext;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace.NONE;
+import at.connectTUdoc.backend.dao.MedicalWorkerRepository
+import at.connectTUdoc.backend.dao.OfficeRepository
+import at.connectTUdoc.backend.dao.PatientRepository
+import at.connectTUdoc.backend.exception.ResourceNotFoundException
+import at.connectTUdoc.backend.model.*
+import at.connectTUdoc.backend.utils.FreshTables
+import at.connectTUdoc.backend.utils.TestUtilsMedConnect
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace.NONE
+import org.springframework.context.annotation.Import
+import org.springframework.test.annotation.DirtiesContext
 
 /**
  * This class contains the test cases for the repository tests of office database transactions
  */
 @AutoConfigureTestDatabase(replace = NONE)
-@Import(FreshTables.class)
+@Import(FreshTables::class)
 @DataJpaTest(showSql = false)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-public class OfficeRepositoryTest {
+class OfficeRepositoryTest {
 
     @Autowired
-    private OfficeRepository officeRepository;
-    @Autowired
-    private MedicalWorkerRepository medicalWorkerRepository;
-    @Autowired
-    private PatientRepository patientRepository;
+    private lateinit var officeRepository: OfficeRepository
 
-    private Office office;
+    @Autowired
+    private lateinit var medicalWorkerRepository: MedicalWorkerRepository
+
+    @Autowired
+    private lateinit var patientRepository: PatientRepository
+
+    private lateinit var office: Office
 
     @BeforeEach
-    public void setUP() {
-        office = TestUtilsMedConnect.getSingleOffice();
-    }
-
-
-    @Test
-    public void createOffice_shouldCreateNewOffice() {
-        Office createdOffice = officeRepository.save(office);
-        assertEquals(office,createdOffice);
+    fun setUP() {
+        office = TestUtilsMedConnect.getSingleOffice()
     }
 
     @Test
-    public void updateOffice_Correct() {
+    fun createOffice_shouldCreateNewOffice() {
+        val createdOffice = officeRepository.save(office)
+        assertEquals(office, createdOffice)
+    }
 
-        Office savedOffice = officeRepository.getOne(1L);
+    @Test
+    fun updateOffice_Correct() {
+        val savedOffice = officeRepository.getReferenceById(1L)
 
-        int officeHoursBefore = savedOffice.getOfficehours().size();
+        val officeHoursBefore = savedOffice.getOfficehours()!!.size
 
         // edit something
-        savedOffice.setPhone("77777");
-        savedOffice.setFax("897452");
-        savedOffice.getOfficehours().add(TestUtilsMedConnect.getSingleOfficeHour("08:00", "10:00", DayType.FREITAG));
-        savedOffice.setEmail("offices@transient.example");
+        savedOffice.phone = "77777"
+        savedOffice.fax = "897452"
+        savedOffice.getOfficehours()!!.add(TestUtilsMedConnect.getSingleOfficeHour("08:00", "10:00", DayType.FREITAG))
+        savedOffice.email = "offices@transient.example"
 
         // Save
-        officeRepository.save(savedOffice);
+        officeRepository.save(savedOffice)
         // getSpecial one
 
-        Office edited = officeRepository.getOne(savedOffice.getId());
+        val edited = officeRepository.getReferenceById(savedOffice.id!!)
 
-
-        assertEquals(edited.getEmail(), savedOffice.getEmail());
-        assertEquals(edited.getPhone(), savedOffice.getPhone());
-        assertEquals(edited.getFax(), savedOffice.getFax());
-        assertTrue(edited.getOfficehours().size() > officeHoursBefore);
-
-
+        assertEquals(edited.email, savedOffice.email)
+        assertEquals(edited.phone, savedOffice.phone)
+        assertEquals(edited.fax, savedOffice.fax)
+        assertTrue(edited.getOfficehours()!!.size > officeHoursBefore)
     }
 
     @Test
-    public void deleteOffice_shouldDeleteExistingOffice() {
-
-        Office foundOffice = officeRepository.findById(1L).orElse(null);
-        assertNotNull(foundOffice);
+    fun deleteOffice_shouldDeleteExistingOffice() {
+        val foundOffice = officeRepository.findById(1L).orElse(null)
+        assertNotNull(foundOffice)
         // delete
-        officeRepository.deleteById(1L);
+        officeRepository.deleteById(1L)
 
         // find them
-        Office findOffice = officeRepository.findById(1L).orElse(null);
-        assertNull(findOffice);
+        val findOffice = officeRepository.findById(1L).orElse(null)
+        assertNull(findOffice)
     }
 
     @Test
-    public void deleteOffice_shouldDeleteNothingIfOfficeDoesNotExist() {
-        officeRepository.deleteById(20L);
+    fun deleteOffice_shouldDeleteNothingIfOfficeDoesNotExist() {
+        officeRepository.deleteById(20L)
 
-        assertEquals(4, officeRepository.count());
+        assertEquals(4, officeRepository.count())
     }
 
-
     @Test
-    public void findOffice_ResourceNotFoundException() {
-        Long id = 20L;
+    fun findOffice_ResourceNotFoundException() {
+        val id = 20L
 
         // find them
-        assertThrows(ResourceNotFoundException.class, () -> officeRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Id not found")));
+        assertThrows<ResourceNotFoundException> { officeRepository.findById(id).orElseThrow { ResourceNotFoundException("Id not found") } }
     }
 
     @Test
-    public void findOfficeById_shouldFindOfficeWithGivenId() {
-        Office foundById = officeRepository.findById(1L).orElse(null);
+    fun findOfficeById_shouldFindOfficeWithGivenId() {
+        val foundById = officeRepository.findById(1L).orElse(null)
 
-        assertNotNull(foundById);
+        assertNotNull(foundById)
     }
 
     @Test
-    public void findOfficeByName_shouldFindOfficeWithGivenName() {
-        List<Office> officesByName = officeRepository.findOfficesByName("Praxis Dr. Hubert");
+    fun findOfficeByName_shouldFindOfficeWithGivenName() {
+        val officesByName = officeRepository.findOfficesByName("Praxis Dr. Hubert")
 
-        assertNotNull(officesByName);
-        assertEquals(2, officesByName.size());
+        assertNotNull(officesByName)
+        assertEquals(2, officesByName.size)
     }
 
     @Test
-    public void findOfficeByName_shouldNotFindAnyOffices() {
-        List<Office> officesByName = officeRepository.findOfficesByName("Dr. Dolittle");
+    fun findOfficeByName_shouldNotFindAnyOffices() {
+        val officesByName = officeRepository.findOfficesByName("Dr. Dolittle")
 
-        assertNotNull(officesByName);
-        assertEquals(0, officesByName.size());
+        assertNotNull(officesByName)
+        assertEquals(0, officesByName.size)
     }
 
     @Test
-    public void findOfficeByMedicalWorker_FindMedicalWorker1() {
-        MedicalWorker med1 = TestUtilsMedConnect.getSingleMedicalWorker();
-        med1.setId(9890L);
-        med1.setSpecialities(new ArrayList<>()); // has to be unique
-        MedicalWorker med2 = TestUtilsMedConnect.getSingleMedicalWorker();
-        med2.setId(10980L);
-        med2.setSpecialities(new ArrayList<>()); // has to be unique
-        MedicalWorker med3 = TestUtilsMedConnect.getSingleMedicalWorker();
-        med3.setId(109780L);
-        med3.setSpecialities(new ArrayList<>()); // has to be unique
-        MedicalWorker med4 = TestUtilsMedConnect.getSingleMedicalWorker();
-        med4.setId(0L);
-        med4.setSpecialities(new ArrayList<>()); // has to be unique
+    fun findOfficeByMedicalWorker_FindMedicalWorker1() {
+        var med1 = TestUtilsMedConnect.getSingleMedicalWorker()
+        med1.id = 9890L
+        med1.specialities = mutableListOf() // has to be unique
+        val med2 = TestUtilsMedConnect.getSingleMedicalWorker()
+        med2.id = 10980L
+        med2.specialities = mutableListOf() // has to be unique
+        val med3 = TestUtilsMedConnect.getSingleMedicalWorker()
+        med3.id = 109780L
+        med3.specialities = mutableListOf() // has to be unique
+        val med4 = TestUtilsMedConnect.getSingleMedicalWorker()
+        med4.id = 0L
+        med4.specialities = mutableListOf() // has to be unique
 
-        Office office1 = TestUtilsMedConnect.getSingleOffice();
-        office1.setId(1090L);
-        Office office2 = TestUtilsMedConnect.getSingleOffice();
-        office2.setId(1049L);
-        office2.getAddress().setId(1049L);
+        val office1 = TestUtilsMedConnect.getSingleOffice()
+        office1.id = 1090L
+        val office2 = TestUtilsMedConnect.getSingleOffice()
+        office2.id = 1049L
+        office2.address!!.id = 1049L
 
-        List<MedicalWorker> medicalWorkers = new ArrayList<>();
-        medicalWorkers.add(med1);
-        medicalWorkers.add(med2);
+        var medicalWorkers = mutableListOf<MedicalWorker>()
+        medicalWorkers.add(med1)
+        medicalWorkers.add(med2)
 
-        office1.setOfficeWorkers(medicalWorkers);
+        office1.officeWorkers = medicalWorkers
 
-        medicalWorkers = new ArrayList<>();
-        medicalWorkers.add(med3);
-        medicalWorkers.add(med4);
+        medicalWorkers = mutableListOf()
+        medicalWorkers.add(med3)
+        medicalWorkers.add(med4)
 
-        office2.setOfficeWorkers(medicalWorkers);
+        office2.officeWorkers = medicalWorkers
 
-        Office savedFirst = officeRepository.save(office1);
-        Office savedSecond = officeRepository.save(office2);
+        val savedFirst = officeRepository.save(office1)
+        val savedSecond = officeRepository.save(office2)
 
         // set ID of worker
-        med1 = savedFirst.getOfficeWorkers().get(0);
+        med1 = savedFirst.officeWorkers!![0]
 
-        Optional<Office> opt = officeRepository.findOfficeByOfficeWorkersContaining(med1);
+        val opt = officeRepository.findOfficeByOfficeWorkersContaining(med1)
 
-        Office medicalWorkerOffice = new Office();
+        var medicalWorkerOffice = Office()
 
-        if(opt.isPresent()){
-            medicalWorkerOffice = opt.get();
+        if (opt.isPresent()) {
+            medicalWorkerOffice = opt.get()
         }
 
-        assertEquals(savedFirst, medicalWorkerOffice);
-        assertNotEquals(savedFirst, savedSecond);
+        assertEquals(savedFirst, medicalWorkerOffice)
+        assertNotEquals(savedFirst, savedSecond)
     }
 
     @Test
-    public void findOfficeByMedicalWorker_shouldNotFoundAnOffice() {
-        MedicalWorker med1 = TestUtilsMedConnect.getSingleMedicalWorker();
-        MedicalWorker med3 = TestUtilsMedConnect.getSingleMedicalWorker();
+    fun findOfficeByMedicalWorker_shouldNotFoundAnOffice() {
+        val med1 = TestUtilsMedConnect.getSingleMedicalWorker()
+        val med3 = TestUtilsMedConnect.getSingleMedicalWorker()
 
-        Office office1 = TestUtilsMedConnect.getSingleOffice();
-        Office office2 = TestUtilsMedConnect.getSingleOffice();
+        val office1 = TestUtilsMedConnect.getSingleOffice()
+        val office2 = TestUtilsMedConnect.getSingleOffice()
 
-        List<MedicalWorker> medicalWorkers = new ArrayList<>();
-        medicalWorkers.add(med1);
+        var medicalWorkers = mutableListOf<MedicalWorker>()
+        medicalWorkers.add(med1)
 
-        office1.setOfficeWorkers(medicalWorkers);
+        office1.officeWorkers = medicalWorkers
 
-        medicalWorkers = new ArrayList<>();
-        medicalWorkers.add(med3);
+        medicalWorkers = mutableListOf()
+        medicalWorkers.add(med3)
 
-        office2.setOfficeWorkers(medicalWorkers);
+        office2.officeWorkers = medicalWorkers
 
-        MedicalWorker work = TestUtilsMedConnect.getSingleMedicalWorker();
-        work.setSpecialities(new ArrayList<>());
-        work.setType(MedWorkerType.ASSISTANT);
-        work.setId(9097L);
+        val work = TestUtilsMedConnect.getSingleMedicalWorker()
+        work.specialities = mutableListOf()
+        work.type = MedWorkerType.ASSISTANT
+        work.id = 9097L
 
         // Medical worker has to exist in the database!!!!
-        MedicalWorker med5 = medicalWorkerRepository.save(work);
+        val med5 = medicalWorkerRepository.save(work)
 
-        Optional<Office> opt = officeRepository.findOfficeByOfficeWorkersContaining(med5);
+        val opt = officeRepository.findOfficeByOfficeWorkersContaining(med5)
 
-        assertFalse(opt.isPresent());
+        assertFalse(opt.isPresent())
     }
 
     @Test
-    public void findOfficesByOfficePatientsIn_shouldFindAllOfficesOfPatient() {
-        Patient patient = patientRepository.getOne(2L);
+    fun findOfficesByOfficePatientsIn_shouldFindAllOfficesOfPatient() {
+        val patient = patientRepository.getReferenceById(2L)
 
-        List<Office> patientOffices = officeRepository.findOfficesByOfficePatientsContaining(patient);
+        val patientOffices = officeRepository.findOfficesByOfficePatientsContaining(patient)
 
-        assertNotNull(patientOffices);
-        assertEquals(3, patientOffices.size());
+        assertNotNull(patientOffices)
+        assertEquals(3, patientOffices.size)
     }
 
     @Test
-    public void findOfficesByOfficePatientsIn_shouldReturnEmptyListIfPatientHasNoOffices() {
-        Patient patient = patientRepository.getOne(10L);
+    fun findOfficesByOfficePatientsIn_shouldReturnEmptyListIfPatientHasNoOffices() {
+        val patient = patientRepository.getReferenceById(10L)
 
-        List<Office> patientOffices = officeRepository.findOfficesByOfficePatientsContaining(patient);
+        val patientOffices = officeRepository.findOfficesByOfficePatientsContaining(patient)
 
-        assertNotNull(patientOffices);
-        assertEquals(0, patientOffices.size());
+        assertNotNull(patientOffices)
+        assertEquals(0, patientOffices.size)
     }
 
     @Test
-    public void findOfficesByOfficePatients_shouldFindNothingIfPatientIsNull() {
-        assertTrue(officeRepository.findOfficesByOfficePatientsContaining(null).isEmpty());
+    fun findOfficesByOfficePatients_shouldFindNothingIfPatientIsNull() {
+        assertTrue(officeRepository.findOfficesByOfficePatientsContaining(null).isEmpty())
     }
-
 }

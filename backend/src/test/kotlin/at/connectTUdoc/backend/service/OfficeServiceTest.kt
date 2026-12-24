@@ -1,373 +1,350 @@
-package at.connectTUdoc.backend.service;
+package at.connectTUdoc.backend.service
 
-import at.connectTUdoc.backend.dao.*;
-import at.connectTUdoc.backend.dto.MedicalWorkerDTO;
-import at.connectTUdoc.backend.dto.OfficeDTO;
-import at.connectTUdoc.backend.dto.PatientDTO;
-import at.connectTUdoc.backend.dto.RegistrationCodeDTO;
-import at.connectTUdoc.backend.model.ChatThread;
-import at.connectTUdoc.backend.model.MedicalWorker;
-import at.connectTUdoc.backend.model.Office;
-import at.connectTUdoc.backend.model.Patient;
-import at.connectTUdoc.backend.service.impl.MedicalWorkerServiceImpl;
-import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import at.connectTUdoc.backend.service.impl.OfficeServiceImpl;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.context.annotation.Bean;
-import at.connectTUdoc.backend.exception.ResourceNotFoundException;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.server.ResponseStatusException;
+import at.connectTUdoc.backend.dao.*
+import at.connectTUdoc.backend.dto.MedicalWorkerDTO
+import at.connectTUdoc.backend.dto.OfficeDTO
+import at.connectTUdoc.backend.dto.PatientDTO
+import at.connectTUdoc.backend.dto.RegistrationCodeDTO
+import at.connectTUdoc.backend.exception.ResourceNotFoundException
+import at.connectTUdoc.backend.model.ChatThread
+import at.connectTUdoc.backend.model.MedicalWorker
+import at.connectTUdoc.backend.model.Office
+import at.connectTUdoc.backend.service.impl.MedicalWorkerServiceImpl
+import at.connectTUdoc.backend.service.impl.OfficeServiceImpl
+import at.connectTUdoc.backend.utils.TestUtilsMedConnect
+import java.time.LocalDateTime
+import java.util.Optional
+import java.util.concurrent.ConcurrentHashMap
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.mockito.ArgumentMatchers.any
+import org.mockito.BDDMockito.given
+import org.mockito.BDDMockito.willDoNothing
+import org.modelmapper.ModelMapper
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
+import org.springframework.test.context.bean.override.mockito.MockitoBean
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
+import org.springframework.web.server.ResponseStatusException
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
+private const val TEST_OFFICE_NAME = "Hugo"
 
 /**
  * Service Tests for CRUD operations are no benefit, cause there is no ongoing manipulation threw the service-layer.
  * For example some methods are shown to show how to mock these methods.
  */
-@SuppressWarnings("SpringJavaAutowiredMembersInspection")
-@ExtendWith(SpringExtension.class)
-public class OfficeServiceTest {
-
-    private static final String TEST_OFFICE_NAME = "Hugo";
-    private static ConcurrentHashMap<Long, RegistrationCodeDTO> registration = new ConcurrentHashMap<>();
+@SpringJUnitConfig
+class OfficeServiceTest {
 
     @TestConfiguration
-    static class OfficeServiceTestContextConfiguration {
-
+    @Import(MedicalWorkerServiceImpl::class, ModelMapper::class)
+    class Configuration {
         @Bean
-        public OfficeService officeService() {
-            return new OfficeServiceImpl(registration);
-        }
-
-        @Bean
-        public MedicalWorkerService medicalWorkerService() {
-            return new MedicalWorkerServiceImpl();
-        }
-
-        @Bean
-        public ModelMapper modelMapper() {
-            return new ModelMapper();
-        }
-
+        fun officeService() = OfficeServiceImpl(registration)
     }
 
     @Autowired
-    OfficeService officeService;
+    private lateinit var officeService: OfficeService
 
     @Autowired
-    MedicalWorkerService medicalWorkerService;
+    private lateinit var medicalWorkerService: MedicalWorkerService
 
     @Autowired
-    ModelMapper modelMapper;
+    private lateinit var modelMapper: ModelMapper
 
     @MockitoBean
-    private SpecialityRepository specialityRepository;
+    private lateinit var specialityRepository: SpecialityRepository
 
     @MockitoBean
-    private AppointmentRepository appointmentRepository;
+    private lateinit var appointmentRepository: AppointmentRepository
 
     @MockitoBean
-    private MedicalWorkerRepository medicalWorkerRepository;
+    private lateinit var medicalWorkerRepository: MedicalWorkerRepository
 
     @MockitoBean
-    private OfficeRepository officeRepository;
+    private lateinit var officeRepository: OfficeRepository
 
     @MockitoBean
-    private PatientRepository patientRepository;
+    private lateinit var patientRepository: PatientRepository
 
     @MockitoBean
-    ChatThreadRepository chatThreadRepository;
+    private lateinit var chatThreadRepository: ChatThreadRepository
 
-
-    private MedicalWorkerDTO medicalWorkerDTO;
-    private MedicalWorkerDTO medNotFoundDTO;
-    private OfficeDTO officeDTO;
-    private List<OfficeDTO> officeDTOS;
-    private List<Office> offices;
-    private PatientDTO patientDTO;
-
+    private lateinit var medicalWorkerDTO: MedicalWorkerDTO
+    private lateinit var medNotFoundDTO: MedicalWorkerDTO
+    private lateinit var officeDTO: OfficeDTO
+    private lateinit var officeDTOS: List<OfficeDTO>
+    private lateinit var offices: List<Office>
+    private lateinit var patientDTO: PatientDTO
 
     @BeforeEach
-    public void setUP() {
+    fun setUP() {
+        medicalWorkerDTO = TestUtilsMedConnect.getSingleMedicalWorkerDTO()
+        medNotFoundDTO = MedicalWorkerDTO()
+        officeDTO = TestUtilsMedConnect.getSingleOfficeDTO()
+        patientDTO = TestUtilsMedConnect.getPatient1DTO()
 
-        medicalWorkerDTO = TestUtilsMedConnect.getSingleMedicalWorkerDTO();
-        medNotFoundDTO = new MedicalWorkerDTO();
-        officeDTO = TestUtilsMedConnect.getSingleOfficeDTO();
-        patientDTO = TestUtilsMedConnect.getPatient1DTO();
+        given(medicalWorkerRepository.save(modelMapper.map(medicalWorkerDTO, MedicalWorker::class.java)))
+            .willReturn(modelMapper.map(medicalWorkerDTO, MedicalWorker::class.java))
 
+        given(medicalWorkerRepository.findAll())
+            .willReturn(TestUtilsMedConnect.getMedicalWorkers(1))
 
-        Mockito.when(medicalWorkerRepository.save(modelMapper.map(medicalWorkerDTO, MedicalWorker.class)))
-                .thenReturn(modelMapper.map(medicalWorkerDTO, MedicalWorker.class));
+        given(officeRepository.save(modelMapper.map(officeDTO, Office::class.java)))
+            .willReturn(modelMapper.map(officeDTO, Office::class.java))
 
-        Mockito.when(medicalWorkerRepository.findAll())
-                .thenReturn(TestUtilsMedConnect.getMedicalWorkers(1));
+        officeDTOS = modelMapper.map(TestUtilsMedConnect.getOffices(1), Array<OfficeDTO>::class.java).asList()
+        officeDTOS[0].name = TEST_OFFICE_NAME
+        offices = modelMapper.map(officeDTOS, Array<Office>::class.java).asList()
+        given(officeRepository.findAll())
+            .willReturn(offices)
 
+        given(officeRepository.findOfficesByName(TEST_OFFICE_NAME))
+            .willReturn(offices)
 
-        Mockito.when(officeRepository.save(modelMapper.map(officeDTO, Office.class)))
-                .thenReturn(modelMapper.map(officeDTO, Office.class));
+        given(officeRepository.findOfficesByName(""))
+            .willThrow(ResourceNotFoundException())
 
+        given(officeRepository.findOfficeByOfficeWorkersContaining(modelMapper.map(medicalWorkerDTO, MedicalWorker::class.java)))
+            .willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
 
-        officeDTOS = Arrays.asList(modelMapper.map(TestUtilsMedConnect.getOffices(1), OfficeDTO[].class));
-        officeDTOS.get(0).setName(TEST_OFFICE_NAME);
-        offices = Arrays.asList(modelMapper.map(officeDTOS, Office[].class));
-        Mockito.when(officeRepository.findAll())
-                .thenReturn(offices);
-
-        Mockito.when(officeRepository.findOfficesByName(TEST_OFFICE_NAME))
-                .thenReturn(offices);
-
-        Mockito.when(officeRepository.findOfficesByName(""))
-                .thenThrow(new ResourceNotFoundException());
-
-
-        Mockito.when(officeRepository.findOfficeByOfficeWorkersContaining(modelMapper.map(medicalWorkerDTO, MedicalWorker.class)))
-                .thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
-
-        Mockito.when(officeRepository.findOfficeByOfficeWorkersContaining(modelMapper.map(medNotFoundDTO, MedicalWorker.class)))
-                .thenReturn(Optional.empty());
+        given(officeRepository.findOfficeByOfficeWorkersContaining(modelMapper.map(medNotFoundDTO, MedicalWorker::class.java)))
+            .willReturn(Optional.empty())
     }
 
     @Test
-    public void createMedicalWorker_InsertNewMedicalWorker() {
-        MedicalWorkerDTO med = medicalWorkerService.createMedicalWorker(medicalWorkerDTO);
+    fun createMedicalWorker_InsertNewMedicalWorker() {
+        val med = medicalWorkerService.createMedicalWorker(medicalWorkerDTO)
 
-        assertEquals(med, medicalWorkerDTO);
+        assertEquals(med, medicalWorkerDTO)
     }
 
     @Test
-    public void createOffice_InsertNewOffice() {
-        OfficeDTO resOfficeDTO = officeService.createOffice(officeDTO);
+    fun createOffice_InsertNewOffice() {
+        val resOfficeDTO = officeService.createOffice(officeDTO)
 
-        Assertions.assertEquals(resOfficeDTO, TestUtilsMedConnect.getSingleOfficeDTO());
+        assertEquals(resOfficeDTO, TestUtilsMedConnect.getSingleOfficeDTO())
     }
 
     @Test
-    public void createOffice_shouldRaiseIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> officeService.createOffice(null));
+    fun createOffice_shouldRaiseIllegalArgumentException() {
+        assertThrows<IllegalArgumentException> { officeService.createOffice(null) }
     }
 
     @Test
-    public void findAllOffices_FindOneOffice() {
-        List<OfficeDTO> foundOffices = officeService.findAllOffices();
+    fun findAllOffices_FindOneOffice() {
+        val foundOffices = officeService.findAllOffices()
 
-        assertEquals(foundOffices, officeDTOS);
+        assertEquals(foundOffices, officeDTOS)
     }
 
     @Test
-    public void findOfficeByName_FindOfficeWithNameHugo() {
-        List<OfficeDTO> officesByName = officeService.findOfficesByName(TEST_OFFICE_NAME);
+    fun findOfficeByName_FindOfficeWithNameHugo() {
+        val officesByName = officeService.findOfficesByName(TEST_OFFICE_NAME)
 
-        assertNotNull(officesByName);
-        assertEquals(officesByName, officeDTOS);
+        assertNotNull(officesByName)
+        assertEquals(officesByName, officeDTOS)
     }
 
     @Test
-    public void findOfficeByName_shouldThrowResourceNotFoundException() {
-        assertThrows(ResourceNotFoundException.class, () -> officeService.findOfficesByName(""));
+    fun findOfficeByName_shouldThrowResourceNotFoundException() {
+        assertThrows<ResourceNotFoundException> { officeService.findOfficesByName("") }
     }
 
     @Test
-    public void findOfficeByMedicalWorker_FindOfficeWithTestMedicalWorker() {
-        OfficeDTO res = officeService.findOfficeByMedicalWorker(TestUtilsMedConnect.getSingleMedicalWorkerDTO());
+    fun findOfficeByMedicalWorker_FindOfficeWithTestMedicalWorker() {
+        val res = officeService.findOfficeByMedicalWorker(TestUtilsMedConnect.getSingleMedicalWorkerDTO())
 
-        Assertions.assertEquals(res, TestUtilsMedConnect.getSingleOfficeDTO());
+        assertEquals(res, TestUtilsMedConnect.getSingleOfficeDTO())
     }
 
     @Test
-    public void findOfficeByMedicalWorker_shouldThrowResourceNotFoundException() {
-        assertThrows(ResourceNotFoundException.class, () -> officeService.findOfficeByMedicalWorker(new MedicalWorkerDTO()));
+    fun findOfficeByMedicalWorker_shouldThrowResourceNotFoundException() {
+        assertThrows<ResourceNotFoundException> { officeService.findOfficeByMedicalWorker(MedicalWorkerDTO()) }
     }
 
     @Test
-    public void getOfficesByPatient_shouldReturnAllOfficesOfPatient() {
-        Mockito.when(officeRepository.findOfficesByOfficePatientsContaining(TestUtilsMedConnect.getPatient1())).thenReturn(offices);
+    fun getOfficesByPatient_shouldReturnAllOfficesOfPatient() {
+        given(officeRepository.findOfficesByOfficePatientsContaining(TestUtilsMedConnect.getPatient1())).willReturn(offices)
 
-        List<OfficeDTO> foundOffices = officeService.getOfficesByPatient(patientDTO);
+        val foundOffices = officeService.getOfficesByPatient(patientDTO)
 
-        assertEquals(foundOffices, officeDTOS);
+        assertEquals(foundOffices, officeDTOS)
     }
 
     @Test
-    public void getOfficesByPatient_shouldReturnEmptyListIfPatientHasNoOffices() {
-        Mockito.when(officeRepository.findOfficesByOfficePatientsContaining(any())).thenReturn(new ArrayList<>());
+    fun getOfficesByPatient_shouldReturnEmptyListIfPatientHasNoOffices() {
+        given(officeRepository.findOfficesByOfficePatientsContaining(any())).willReturn(emptyList())
 
-        List<OfficeDTO> foundOffices = officeService.getOfficesByPatient(patientDTO);
+        val foundOffices = officeService.getOfficesByPatient(patientDTO)
 
-        assertEquals(0, foundOffices.size());
+        assertEquals(0, foundOffices.size)
     }
 
     @Test
-    public void getOfficesByPatient_shouldThrowIllegalArgumentExceptionIfPatientIsNull() {
-        assertThrows(IllegalArgumentException.class, () -> officeService.getOfficesByPatient(null));
+    fun getOfficesByPatient_shouldThrowIllegalArgumentExceptionIfPatientIsNull() {
+        assertThrows<IllegalArgumentException> { officeService.getOfficesByPatient(null) }
     }
 
     @Test
-    public void getUnconfirmedPatients_shouldThrowResourceNotFoundException() {
-        Mockito.when(officeRepository.findById(17L)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> officeService.getUnconfirmedPatients(17L));
-    }
-
-
-   @Test
-    public void getUnconfirmedPatients_shouldReturn1Patients() {
-       Mockito.when(officeRepository.findById(5L)).thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
-       Mockito.when(patientRepository.getUnconfirmedPatients(TestUtilsMedConnect.getSingleOffice())).thenReturn(List.of(TestUtilsMedConnect.getPatient1()));
-       List<PatientDTO> patients = officeService.getUnconfirmedPatients(5L);
-
-       assertEquals(patients.size(),1);
-       Assertions.assertEquals(patients.get(0),TestUtilsMedConnect.getPatient1DTO());
+    fun getUnconfirmedPatients_shouldThrowResourceNotFoundException() {
+        given(officeRepository.findById(17L)).willReturn(Optional.empty())
+        assertThrows<ResourceNotFoundException> { officeService.getUnconfirmedPatients(17L) }
     }
 
     @Test
-    public void getUnconfirmedPatients_shouldReturn2Patients() {
-        Mockito.when(officeRepository.findById(5L)).thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
-        Mockito.when(patientRepository.getUnconfirmedPatients(TestUtilsMedConnect.getSingleOffice())).thenReturn(List.of(TestUtilsMedConnect.getPatient1(),TestUtilsMedConnect.getPatient2()));
-        List<PatientDTO> patients = officeService.getUnconfirmedPatients(5L);
+    fun getUnconfirmedPatients_shouldReturn1Patients() {
+        given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
+        given(patientRepository.getUnconfirmedPatients(TestUtilsMedConnect.getSingleOffice())).willReturn(listOf(TestUtilsMedConnect.getPatient1()))
+        val patients = officeService.getUnconfirmedPatients(5L)
 
-        assertEquals(patients.size(),2);
-        Assertions.assertEquals(patients.get(0),TestUtilsMedConnect.getPatient1DTO());
-        Assertions.assertEquals(patients.get(1),TestUtilsMedConnect.getPatient2DTO());
+        assertEquals(patients.size, 1)
+        assertEquals(patients[0], TestUtilsMedConnect.getPatient1DTO())
     }
 
     @Test
-    public void getUnconfirmedPatients_shouldReturn0Patients() {
-        Mockito.when(officeRepository.findById(5L)).thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
-        Mockito.when(patientRepository.getUnconfirmedPatients(TestUtilsMedConnect.getSingleOffice())).thenReturn(new ArrayList<Patient>());
-        List<PatientDTO> patients = officeService.getUnconfirmedPatients(5L);
+    fun getUnconfirmedPatients_shouldReturn2Patients() {
+        given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
+        given(patientRepository.getUnconfirmedPatients(TestUtilsMedConnect.getSingleOffice())).willReturn(listOf(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getPatient2()))
+        val patients = officeService.getUnconfirmedPatients(5L)
 
-        assertEquals(patients.size(),0);
+        assertEquals(patients.size, 2)
+        assertEquals(patients[0], TestUtilsMedConnect.getPatient1DTO())
+        assertEquals(patients[1], TestUtilsMedConnect.getPatient2DTO())
     }
 
     @Test
-    public void addPatientToOffice_shouldThrowResourceNotFoundExceptionForOffice() {
-        RegistrationCodeDTO codeDTO = new RegistrationCodeDTO();
-        Mockito.when(officeRepository.findById(17L)).thenReturn(Optional.empty());
-        Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.of(TestUtilsMedConnect.getPatient1()));
-        registration.put(17L,codeDTO);
-        assertThrows(ResourceNotFoundException.class, () -> officeService.addPatientToOffice(17L,17L,new RegistrationCodeDTO()));
+    fun getUnconfirmedPatients_shouldReturn0Patients() {
+        given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
+        given(patientRepository.getUnconfirmedPatients(TestUtilsMedConnect.getSingleOffice())).willReturn(emptyList())
+        val patients = officeService.getUnconfirmedPatients(5L)
+
+        assertEquals(patients.size, 0)
     }
 
     @Test
-    public void addPatientToOffice_shouldThrowResourceNotFoundExceptionForPatient() {
-        RegistrationCodeDTO codeDTO = new RegistrationCodeDTO();
-        Mockito.when(officeRepository.findById(5L)).thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
-        Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.empty());
-        registration.put(17L,codeDTO);
-        assertThrows(ResourceNotFoundException.class, () -> officeService.addPatientToOffice(5L,17L, new RegistrationCodeDTO()));
+    fun addPatientToOffice_shouldThrowResourceNotFoundExceptionForOffice() {
+        val codeDTO = RegistrationCodeDTO()
+        given(officeRepository.findById(17L)).willReturn(Optional.empty())
+        given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
+        registration.put(17L, codeDTO)
+        assertThrows<ResourceNotFoundException> { officeService.addPatientToOffice(17L, 17L, RegistrationCodeDTO()) }
     }
 
     @Test
-    public void addPatientToOffice_shouldThrowResourceNotFoundExceptionDueToMissingRegistrationCode() {
-        RegistrationCodeDTO codeDTO = new RegistrationCodeDTO();
-        Office office = TestUtilsMedConnect.getSingleOffice();
-        Mockito.when(officeRepository.findById(5L)).thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
-        Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.of(TestUtilsMedConnect.getPatient1()));
-        ChatThread chatThread = new ChatThread(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getSingleOffice());
-        Mockito.when(chatThreadRepository.save(chatThread)).thenReturn(chatThread);
-        office.addOfficePatient(TestUtilsMedConnect.getPatient1());
-
-        assertThrows(ResourceNotFoundException.class, () -> officeService.addPatientToOffice(5L,17L,codeDTO));
+    fun addPatientToOffice_shouldThrowResourceNotFoundExceptionForPatient() {
+        val codeDTO = RegistrationCodeDTO()
+        given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
+        given(patientRepository.findById(17L)).willReturn(Optional.empty())
+        registration.put(17L, codeDTO)
+        assertThrows<ResourceNotFoundException> { officeService.addPatientToOffice(5L, 17L, RegistrationCodeDTO()) }
     }
 
     @Test
-    public void addPatientToOffice_shouldThrowResponseStatusExceptionDueToExpiredCode() {
-        RegistrationCodeDTO codeDTO = new RegistrationCodeDTO();
-        RegistrationCodeDTO codeDTO2 = new RegistrationCodeDTO();
-        codeDTO.setExpire(LocalDateTime.now().minusMinutes(5));
-        codeDTO2.setCode(codeDTO.getCode());
-        Office office = TestUtilsMedConnect.getSingleOffice();
-        Mockito.when(officeRepository.findById(5L)).thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
-        Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.of(TestUtilsMedConnect.getPatient1()));
-        ChatThread chatThread = new ChatThread(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getSingleOffice());
-        Mockito.when(chatThreadRepository.save(chatThread)).thenReturn(chatThread);
-        office.addOfficePatient(TestUtilsMedConnect.getPatient1());
-        registration.put(17L,codeDTO);
+    fun addPatientToOffice_shouldThrowResourceNotFoundExceptionDueToMissingRegistrationCode() {
+        val codeDTO = RegistrationCodeDTO()
+        val office = TestUtilsMedConnect.getSingleOffice()
+        given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
+        given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
+        val chatThread = ChatThread(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getSingleOffice())
+        given(chatThreadRepository.save(chatThread)).willReturn(chatThread)
+        office.addOfficePatient(TestUtilsMedConnect.getPatient1())
 
-        assertThrows(ResponseStatusException.class, () -> officeService.addPatientToOffice(5L,17L,codeDTO2));
-        assertNull(registration.get(17L));
+        assertThrows<ResourceNotFoundException> { officeService.addPatientToOffice(5L, 17L, codeDTO) }
     }
 
     @Test
-    public void addPatientToOffice_shouldThrowResponseStatusExceptionDueToWrongRegistrationCode() {
-        RegistrationCodeDTO codeDTO = new RegistrationCodeDTO();
-        RegistrationCodeDTO codeDTO2 = new RegistrationCodeDTO();
-        codeDTO2.setCode(codeDTO.getCode()-1);
-        Office office = TestUtilsMedConnect.getSingleOffice();
-        Mockito.when(officeRepository.findById(5L)).thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
-        Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.of(TestUtilsMedConnect.getPatient1()));
-        ChatThread chatThread = new ChatThread(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getSingleOffice());
-        Mockito.when(chatThreadRepository.save(chatThread)).thenReturn(chatThread);
-        office.addOfficePatient(TestUtilsMedConnect.getPatient1());
-        registration.put(17L,codeDTO);
+    fun addPatientToOffice_shouldThrowResponseStatusExceptionDueToExpiredCode() {
+        val codeDTO = RegistrationCodeDTO()
+        val codeDTO2 = RegistrationCodeDTO()
+        codeDTO.expire = LocalDateTime.now().minusMinutes(5)
+        codeDTO2.code = codeDTO.code
+        val office = TestUtilsMedConnect.getSingleOffice()
+        given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
+        given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
+        val chatThread = ChatThread(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getSingleOffice())
+        given(chatThreadRepository.save(chatThread)).willReturn(chatThread)
+        office.addOfficePatient(TestUtilsMedConnect.getPatient1())
+        registration.put(17L, codeDTO)
 
-        assertThrows(ResponseStatusException.class, () -> officeService.addPatientToOffice(5L,17L,codeDTO2));
-    }
-
-
-    @Test
-    public void addPatientToOffice_shouldAddNewPatient() {
-        RegistrationCodeDTO codeDTO = new RegistrationCodeDTO();
-        Office office = TestUtilsMedConnect.getSingleOffice();
-        Mockito.when(officeRepository.findById(5L)).thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
-        Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.of(TestUtilsMedConnect.getPatient1()));
-        ChatThread chatThread = new ChatThread(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getSingleOffice());
-        Mockito.when(chatThreadRepository.save(chatThread)).thenReturn(chatThread);
-        registration.put(17L,codeDTO);
-        office.addOfficePatient(TestUtilsMedConnect.getPatient1());
-
-        Mockito.when(officeRepository.save(office)).thenReturn(office);
-        officeService.addPatientToOffice(5L,17L,codeDTO);
-        assertNull(registration.get(17L));
+        assertThrows<ResponseStatusException> { officeService.addPatientToOffice(5L, 17L, codeDTO2) }
+        assertNull(registration.get(17L))
     }
 
     @Test
-    public void deleteAppointmentsByOfficeANDPatient_shouldThrowResourceNotFoundExceptionForOffice() {
-        Mockito.when(officeRepository.findById(17L)).thenReturn(Optional.empty());
-        Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> officeService.deleteAppointmentsByOfficeANDPatient(17L,17L));
+    fun addPatientToOffice_shouldThrowResponseStatusExceptionDueToWrongRegistrationCode() {
+        val codeDTO = RegistrationCodeDTO()
+        val codeDTO2 = RegistrationCodeDTO()
+        codeDTO2.code = codeDTO.code!! - 1
+        val office = TestUtilsMedConnect.getSingleOffice()
+        given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
+        given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
+        val chatThread = ChatThread(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getSingleOffice())
+        given(chatThreadRepository.save(chatThread)).willReturn(chatThread)
+        office.addOfficePatient(TestUtilsMedConnect.getPatient1())
+        registration.put(17L, codeDTO)
+
+        assertThrows<ResponseStatusException> { officeService.addPatientToOffice(5L, 17L, codeDTO2) }
     }
 
     @Test
-    public void deleteAppointmentsByOfficeANDPatient_shouldThrowResourceNotFoundExceptionForPatient() {
-        Mockito.when(officeRepository.findById(5L)).thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
-        Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> officeService.deleteAppointmentsByOfficeANDPatient(5L,17L));
+    fun addPatientToOffice_shouldAddNewPatient() {
+        val codeDTO = RegistrationCodeDTO()
+        val office = TestUtilsMedConnect.getSingleOffice()
+        given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
+        given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
+        val chatThread = ChatThread(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getSingleOffice())
+        given(chatThreadRepository.save(chatThread)).willReturn(chatThread)
+        registration.put(17L, codeDTO)
+        office.addOfficePatient(TestUtilsMedConnect.getPatient1())
+
+        given(officeRepository.save(office)).willReturn(office)
+        officeService.addPatientToOffice(5L, 17L, codeDTO)
+        assertNull(registration.get(17L))
     }
 
     @Test
-    public void deleteAppointmentsByOfficeANDPatient_shouldDeleteOneAppointment() {
-        Mockito.when(officeRepository.findById(5L)).thenReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()));
-        Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.of(TestUtilsMedConnect.getPatient1()));
-        Mockito.doNothing().when(appointmentRepository).deleteAppointmentByOfficeAndPatient(TestUtilsMedConnect.getSingleOffice(),TestUtilsMedConnect.getPatient1());
-        officeService.deleteAppointmentsByOfficeANDPatient(5L,17L);
-    }
-    @Test
-    public void getRegistrationCode_shouldThrowResourceNotFoundException() {
-        Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> officeService.getRegistrationCode(17L));
+    fun deleteAppointmentsByOfficeANDPatient_shouldThrowResourceNotFoundExceptionForOffice() {
+        given(officeRepository.findById(17L)).willReturn(Optional.empty())
+        given(patientRepository.findById(17L)).willReturn(Optional.empty())
+        assertThrows<ResourceNotFoundException> { officeService.deleteAppointmentsByOfficeANDPatient(17L, 17L) }
     }
 
     @Test
-    public void getRegistrationCode_shouldCreateNewRegistrationCode() {
-        Mockito.when(patientRepository.findById(17L)).thenReturn(Optional.of(TestUtilsMedConnect.getPatient1()));
-        RegistrationCodeDTO codeDTO = officeService.getRegistrationCode(17L);
+    fun deleteAppointmentsByOfficeANDPatient_shouldThrowResourceNotFoundExceptionForPatient() {
+        given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
+        given(patientRepository.findById(17L)).willReturn(Optional.empty())
+        assertThrows<ResourceNotFoundException> { officeService.deleteAppointmentsByOfficeANDPatient(5L, 17L) }
+    }
 
-        assertEquals(registration.get(17L),codeDTO);
+    @Test
+    fun deleteAppointmentsByOfficeANDPatient_shouldDeleteOneAppointment() {
+        given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
+        given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
+        willDoNothing().given(appointmentRepository).deleteAppointmentByOfficeAndPatient(TestUtilsMedConnect.getSingleOffice(), TestUtilsMedConnect.getPatient1())
+        officeService.deleteAppointmentsByOfficeANDPatient(5L, 17L)
+    }
+    @Test
+    fun getRegistrationCode_shouldThrowResourceNotFoundException() {
+        given(patientRepository.findById(17L)).willReturn(Optional.empty())
+        assertThrows<ResourceNotFoundException> { officeService.getRegistrationCode(17L) }
+    }
+
+    @Test
+    fun getRegistrationCode_shouldCreateNewRegistrationCode() {
+        given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
+        val codeDTO = officeService.getRegistrationCode(17L)
+
+        assertEquals(registration.get(17L), codeDTO)
+    }
+
+    companion object {
+        private val registration = ConcurrentHashMap<Long, RegistrationCodeDTO>()
     }
 }

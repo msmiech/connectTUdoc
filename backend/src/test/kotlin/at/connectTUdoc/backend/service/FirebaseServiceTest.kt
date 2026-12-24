@@ -1,76 +1,64 @@
-package at.connectTUdoc.backend.service;
+package at.connectTUdoc.backend.service
 
-import at.connectTUdoc.backend.exception.UserNotAuthenticatedException;
-import at.connectTUdoc.backend.service.impl.FirebaseServiceImpl;
-import com.google.api.core.ApiFuture;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseAuthException;
-import com.google.firebase.auth.FirebaseToken;
-import com.google.firebase.auth.UserRecord;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
+import at.connectTUdoc.backend.exception.UserNotAuthenticatedException
+import at.connectTUdoc.backend.service.impl.FirebaseServiceImpl
+import com.google.api.core.ApiFuture
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.FirebaseToken
+import com.google.firebase.auth.UserRecord
+import java.util.concurrent.ExecutionException
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.mockito.BDDMockito.given
+import org.mockito.Mockito.mock
 
-import java.util.concurrent.ExecutionException;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+private const val ID_TOKEN = "123456789"
+private const val USER_ID = "987654321"
 
 /**
  * Service Tests for CRUD operations are no benefit, cause there is no ongoing manipulation threw the service-layer.
  * For example some methods are shown to show how to mock these methods.
  */
-public class FirebaseServiceTest {
+class FirebaseServiceTest {
 
-    private static final String ID_TOKEN = "123456789";
-    private static final String USER_ID = "987654321";
+    private val firebaseToken = mock<FirebaseToken>()
+    private val firebaseAuth = mock<FirebaseAuth>()
+    private val apiFuture = mock<ApiFuture<FirebaseToken>>()
+    private val userRecord = mock<UserRecord>()
 
-    private FirebaseService firebaseService;
-    private FirebaseAuth firebaseAuth;
-    private ApiFuture apiFuture;
-    private FirebaseToken firebaseToken;
-    private UserRecord userRecord;
+    private val firebaseService: FirebaseService = FirebaseServiceImpl { firebaseAuth }
 
-    @BeforeEach
-    public void setUP() {
-        firebaseToken = Mockito.mock(FirebaseToken.class);
-        firebaseAuth = Mockito.mock(FirebaseAuth.class);
-        apiFuture = Mockito.mock(ApiFuture.class);
-        userRecord = Mockito.mock(UserRecord.class);
+    @Test
+    fun getUserIdFromIdToken_Correct() {
+        given(firebaseToken.uid).willReturn(USER_ID)
+        given(apiFuture.get()).willReturn(firebaseToken)
+        given(firebaseAuth.verifyIdTokenAsync(ID_TOKEN)).willReturn(apiFuture)
 
-        firebaseService = new FirebaseServiceImpl(() -> firebaseAuth);
+        assertEquals(USER_ID, firebaseService.getUserIdFromIdToken(ID_TOKEN))
     }
 
     @Test
-    public void getUserIdFromIdToken_Correct() throws Exception {
-        Mockito.when(firebaseToken.getUid()).thenReturn(USER_ID);
-        Mockito.when(apiFuture.get()).thenReturn(firebaseToken);
-        Mockito.when(firebaseAuth.verifyIdTokenAsync(ID_TOKEN)).thenReturn(apiFuture);
+    fun getUserIdFromIdToken_ThrowsUserNotAuthenticatedException() {
+        given(apiFuture.get()).willThrow(ExecutionException::class.java)
+        given(firebaseAuth.verifyIdTokenAsync(ID_TOKEN)).willReturn(apiFuture)
 
-        assertEquals(USER_ID, firebaseService.getUserIdFromIdToken(ID_TOKEN));
+        assertThrows<UserNotAuthenticatedException> { firebaseService.getUserIdFromIdToken(ID_TOKEN) }
     }
 
     @Test
-    public void getUserIdFromIdToken_ThrowsUserNotAuthenticatedException() throws Exception {
-        Mockito.when(apiFuture.get()).thenThrow(ExecutionException.class);
-        Mockito.when(firebaseAuth.verifyIdTokenAsync(ID_TOKEN)).thenReturn(apiFuture);
+    fun getUserByUid_Correct() {
+        given(userRecord.uid).willReturn(USER_ID)
+        given(firebaseAuth.getUser(USER_ID)).willReturn(userRecord)
 
-        assertThrows(UserNotAuthenticatedException.class, () -> firebaseService.getUserIdFromIdToken(ID_TOKEN));
+        assertEquals(USER_ID, firebaseService.getUserByUid(USER_ID).uid)
     }
 
     @Test
-    public void getUserByUid_Correct() throws Exception {
-        Mockito.when(userRecord.getUid()).thenReturn(USER_ID);
-        Mockito.when(firebaseAuth.getUser(USER_ID)).thenReturn(userRecord);
+    fun getUserByUid_ThrowsFirebaseAuthException() {
+        given(firebaseAuth.getUser(USER_ID)).willThrow(FirebaseAuthException::class.java)
 
-        assertEquals(USER_ID, firebaseService.getUserByUid(USER_ID).getUid());
+        assertThrows<FirebaseAuthException> { firebaseService.getUserByUid(USER_ID) }
     }
-
-    @Test
-    public void getUserByUid_ThrowsFirebaseAuthException() throws Exception {
-        Mockito.when(firebaseAuth.getUser(USER_ID)).thenThrow(FirebaseAuthException.class);
-
-        assertThrows(FirebaseAuthException.class, () -> firebaseService.getUserByUid(USER_ID));
-    }
-
 }

@@ -1,277 +1,247 @@
-package at.connectTUdoc.backend.repository;
+package at.connectTUdoc.backend.repository
 
-import at.connectTUdoc.backend.utils.FreshTables;
-import org.springframework.context.annotation.Import;
-import at.connectTUdoc.backend.dao.AppointmentRepository;
-import at.connectTUdoc.backend.dao.OfficeRepository;
-import at.connectTUdoc.backend.dao.PatientRepository;
-import at.connectTUdoc.backend.model.Appointment;
-import at.connectTUdoc.backend.model.Office;
-import at.connectTUdoc.backend.model.Patient;
-import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace.NONE;
+import at.connectTUdoc.backend.dao.AppointmentRepository
+import at.connectTUdoc.backend.dao.OfficeRepository
+import at.connectTUdoc.backend.dao.PatientRepository
+import at.connectTUdoc.backend.model.Appointment
+import at.connectTUdoc.backend.utils.FreshTables
+import java.time.LocalDateTime
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace.NONE
+import org.springframework.context.annotation.Import
 
 /**
  * This class contains the test cases for the repository tests for the specific class and the database transactions
  */
 @AutoConfigureTestDatabase(replace = NONE)
-@Import(FreshTables.class)
+@Import(FreshTables::class)
 @DataJpaTest(showSql = false)
-public class AppointmentRepositoryTest {
+class AppointmentRepositoryTest {
     @Autowired
-    private AppointmentRepository appointmentRepository;
-    @Autowired
-    private OfficeRepository officeRepository;
-    @Autowired
-    private PatientRepository patientRepository;
+    private lateinit var appointmentRepository: AppointmentRepository
 
     @Autowired
-    TestUtilsMedConnect testUtilsMedConnect;
+    private lateinit var officeRepository: OfficeRepository
 
-    @TestConfiguration
-    static class AppointmentRepositoryTestContextConfiguration {
+    @Autowired
+    private lateinit var patientRepository: PatientRepository
 
-        @Bean
-        public TestUtilsMedConnect testUtilsMedConnect() {
-            return new TestUtilsMedConnect();
-        }
-    }
-
-    @BeforeEach
-    public void setUP() {
+    @Test
+    fun findAppointmentById_shouldReturnAppointment() {
+        val optionalAppointment = appointmentRepository.findById(1L)
+        assertTrue(optionalAppointment.isPresent())
     }
 
     @Test
-    public void findAppointmentById_shouldReturnAppointment() {
-        Optional<Appointment> optionalAppointment = appointmentRepository.findById(1L);
-        assertTrue(optionalAppointment.isPresent());
+    fun findAppointmentsByOfficeAndDate_shouldReturnTwoAppointments() {
+        val officeOptional = officeRepository.findById(1L)
+        val office = officeOptional.get()
+        val appointments = appointmentRepository.findAppointmentsByOfficeAndAppointmentBeginBetween(office,
+            LocalDateTime.of(2018, 12, 10, 0, 0),
+            LocalDateTime.of(2018, 12, 10, 23, 59))
+        assertEquals(2, appointments.size)
+        val appointmentResult1 = appointments[0]
+        assertEquals(10, appointmentResult1.appointmentBegin!!.dayOfMonth)
+        assertEquals(12, appointmentResult1.appointmentBegin!!.monthValue)
+        assertEquals(2018, appointmentResult1.appointmentBegin!!.year)
     }
 
     @Test
-    public void findAppointmentsByOfficeAndDate_shouldReturnTwoAppointments() {
-        Optional<Office> officeOptional = officeRepository.findById(1L);
-        Office office = officeOptional.get();
-        List<Appointment> appointments = appointmentRepository.findAppointmentsByOfficeAndAppointmentBeginBetween(office,
-                LocalDateTime.of(2018, 12, 10, 0, 0),
-                LocalDateTime.of(2018, 12, 10, 23, 59));
-        assertEquals(2, appointments.size());
-        Appointment appointmentResult1 = appointments.get(0);
-        assertEquals(10, appointmentResult1.getAppointmentBegin().getDayOfMonth());
-        assertEquals(12, appointmentResult1.getAppointmentBegin().getMonthValue());
-        assertEquals(2018, appointmentResult1.getAppointmentBegin().getYear());
+    fun deleteAppointmentById_deletesAppointmentWithExistingId() {
+        val toDelete = appointmentRepository.findById(3L).orElse(null)
+        assertNotNull(toDelete)
+        appointmentRepository.deleteById(3L)
+        val isDeleted = appointmentRepository.findById(3L).orElse(null)
+        assertNull(isDeleted)
     }
 
     @Test
-    public void deleteAppointmentById_deletesAppointmentWithExistingId() {
-        Appointment toDelete = appointmentRepository.findById(3L).orElse(null);
-        assertNotNull(toDelete);
-        appointmentRepository.deleteById(3L);
-        Appointment isDeleted = appointmentRepository.findById(3L).orElse(null);
-        Assertions.assertNull(isDeleted);
+    fun deleteAppointmentById_shouldDeleteNothingIfAppointmentDoesNotExist() {
+        appointmentRepository.deleteById(0L)
 
+        assertEquals(8, appointmentRepository.count())
     }
 
     @Test
-    public void deleteAppointmentById_shouldDeleteNothingIfAppointmentDoesNotExist() {
-        appointmentRepository.deleteById(0L);
+    fun saveAppointment_shouldSaveNewAppointment() {
+        val appointment = Appointment()
 
-        assertEquals(8, appointmentRepository.count());
+        val office = officeRepository.getReferenceById(1L)
+
+        appointment.id = 2L
+        appointment.appointmentBegin = LocalDateTime.of(2018, 12, 15, 8, 0)
+        appointment.appointmentBegin = LocalDateTime.of(2018, 12, 15, 8, 30)
+        appointment.patientName = "Test Patient 1"
+        appointment.office = office
+
+        val saved = appointmentRepository.save(appointment)
+
+        assertEquals(appointment.id, saved.id)
+
+        assertEquals(appointment.id, saved.id)
+        assertEquals(appointment.appointmentBegin, saved.appointmentBegin)
+        assertEquals(appointment.appointmentEnd, saved.appointmentEnd)
+        assertEquals(appointment.patientName, saved.patientName)
+        assertEquals(appointment.office!!.name, saved.office!!.name)
     }
 
     @Test
-    public void saveAppointment_shouldSaveNewAppointment() {
-        Appointment appointment = new Appointment();
+    fun updateAppointment_shouldUpdateExistingAppointment() {
+        val appointment = appointmentRepository.getReferenceById(3L)
 
-        Office office = officeRepository.getOne(1L);
+        appointment.appointmentBegin = appointment.appointmentBegin!!.plusHours(2)
+        appointment.appointmentEnd = appointment.appointmentEnd!!.plusHours(2)
 
-        appointment.setId(2L);
-        appointment.setAppointmentBegin(LocalDateTime.of(2018, 12, 15, 8, 0));
-        appointment.setAppointmentBegin(LocalDateTime.of(2018, 12, 15, 8, 30));
-        appointment.setPatientName("Test Patient 1");
-        appointment.setOffice(office);
+        val updated = appointmentRepository.save(appointment)
 
-        Appointment saved = appointmentRepository.save(appointment);
-
-        assertEquals(appointment.getId(), saved.getId());
-
-        assertEquals(appointment.getId(), saved.getId());
-        assertEquals(appointment.getAppointmentBegin(), saved.getAppointmentBegin());
-        assertEquals(appointment.getAppointmentEnd(), saved.getAppointmentEnd());
-        assertEquals(appointment.getPatientName(), saved.getPatientName());
-        assertEquals(appointment.getOffice().getName(), saved.getOffice().getName());
+        assertEquals(appointment.appointmentBegin, updated.appointmentBegin)
+        assertEquals(appointment.appointmentEnd, updated.appointmentEnd)
     }
 
     @Test
-    public void updateAppointment_shouldUpdateExistingAppointment() {
-        Appointment appointment = appointmentRepository.getOne(3L);
+    fun getAppointmentsBetweenDatesByOffice_shouldReturnListOfAppointments() {
+        val office = officeRepository.getReferenceById(1L)
+        val start = LocalDateTime.of(2018, 12, 10, 0, 0, 0)
+        val end = LocalDateTime.of(2018, 12, 10, 23, 59, 59)
 
-        appointment.setAppointmentBegin(appointment.getAppointmentBegin().plusHours(2));
-        appointment.setAppointmentEnd(appointment.getAppointmentEnd().plusHours(2));
-
-        Appointment updated = appointmentRepository.save(appointment);
-
-        assertEquals(appointment.getAppointmentBegin(), updated.getAppointmentBegin());
-        assertEquals(appointment.getAppointmentEnd(), updated.getAppointmentEnd());
+        val appointments = appointmentRepository.getAppointmentsBetweenDatesByOffice(office, start, end)
+        val expected = listOf(appointmentRepository.getReferenceById(1L), appointmentRepository.getReferenceById(5L))
+        assertEquals(expected, appointments)
     }
 
     @Test
-    public void getAppointmentsBetweenDatesByOffice_shouldReturnListOfAppointments() {
-        Office office = officeRepository.getOne(1L);
-        LocalDateTime start = LocalDateTime.of(2018,12,10,0,0,0);
-        LocalDateTime end = LocalDateTime.of(2018,12,10,23,59,59);
+    fun getAppointmentsBetweenDatesByOffice_shouldReturnListOfOneAppointment() {
+        val office = officeRepository.getReferenceById(1L)
+        val start = LocalDateTime.of(2018, 12, 10, 9, 29, 59)
+        val end = LocalDateTime.of(2018, 12, 10, 10, 59, 59)
 
-        List<Appointment> appointments = appointmentRepository.getAppointmentsBetweenDatesByOffice(office,start,end);
-        List<Appointment> expected = List.of(appointmentRepository.getOne(1L),appointmentRepository.getOne(5L));
-        assertEquals(expected, appointments);
+        val appointments = appointmentRepository.getAppointmentsBetweenDatesByOffice(office, start, end)
+        val expected = listOf(appointmentRepository.getReferenceById(5L))
+        assertEquals(expected, appointments)
+    }
+    @Test
+    fun getOverlappingAppointmentsByOffice_shouldReturnListOfOneAppointmentOverlappingBeginningAndEnd() {
+        val office = officeRepository.getReferenceById(1L)
+        val start = LocalDateTime.of(2018, 12, 10, 10, 59)
+        val end = LocalDateTime.of(2018, 12, 10, 11, 31)
 
+        val appointments = appointmentRepository.getOverlappingAppointmentsByOffice(office, start, end)
+        val expected = listOf(appointmentRepository.getReferenceById(1L))
+        assertEquals(expected, appointments)
     }
 
     @Test
-    public void getAppointmentsBetweenDatesByOffice_shouldReturnListOfOneAppointment() {
-        Office office = officeRepository.getOne(1L);
-        LocalDateTime start = LocalDateTime.of(2018,12,10,9,29,59);
-        LocalDateTime end = LocalDateTime.of(2018,12,10,10,59,59);
+    fun getOverlappingAppointmentsByOffice_shouldReturnListOfOneAppointmentOverlappingAtTheBeginning() {
+        val office = officeRepository.getReferenceById(1L)
+        val start = LocalDateTime.of(2018, 12, 10, 10, 59)
+        val end = LocalDateTime.of(2018, 12, 10, 11, 1)
 
-        List<Appointment> appointments = appointmentRepository.getAppointmentsBetweenDatesByOffice(office,start,end);
-        List<Appointment> expected = List.of(appointmentRepository.getOne(5L));
-        assertEquals(expected, appointments);
-
-    }
-    @Test
-    public void getOverlappingAppointmentsByOffice_shouldReturnListOfOneAppointmentOverlappingBeginningAndEnd() {
-        Office office = officeRepository.getOne(1L);
-        LocalDateTime start = LocalDateTime.of(2018,12,10,10,59);
-        LocalDateTime end = LocalDateTime.of(2018,12,10,11,31);
-
-        List<Appointment> appointments = appointmentRepository.getOverlappingAppointmentsByOffice(office,start,end);
-        List<Appointment> expected = List.of(appointmentRepository.getOne(1L));
-        assertEquals(expected, appointments);
+        val appointments = appointmentRepository.getOverlappingAppointmentsByOffice(office, start, end)
+        val expected = listOf(appointmentRepository.getReferenceById(1L))
+        assertEquals(expected, appointments)
     }
 
     @Test
-    public void getOverlappingAppointmentsByOffice_shouldReturnListOfOneAppointmentOverlappingAtTheBeginning() {
-        Office office = officeRepository.getOne(1L);
-        LocalDateTime start = LocalDateTime.of(2018,12,10,10,59);
-        LocalDateTime end = LocalDateTime.of(2018,12,10,11,01);
+    fun getOverlappingAppointmentsByOffice_shouldReturnListOfOneAppointmentOverlappingAtTheEnd() {
+        val office = officeRepository.getReferenceById(1L)
+        val start = LocalDateTime.of(2018, 12, 10, 11, 29)
+        val end = LocalDateTime.of(2018, 12, 10, 11, 31)
 
-        List<Appointment> appointments = appointmentRepository.getOverlappingAppointmentsByOffice(office,start,end);
-        List<Appointment> expected = List.of(appointmentRepository.getOne(1L));
-        assertEquals(expected, appointments);
+        val appointments = appointmentRepository.getOverlappingAppointmentsByOffice(office, start, end)
+        val expected = listOf(appointmentRepository.getReferenceById(1L))
+        assertEquals(expected, appointments)
     }
 
     @Test
-    public void getOverlappingAppointmentsByOffice_shouldReturnListOfOneAppointmentOverlappingAtTheEnd() {
-        Office office = officeRepository.getOne(1L);
-        LocalDateTime start = LocalDateTime.of(2018,12,10,11,29);
-        LocalDateTime end = LocalDateTime.of(2018,12,10,11,31);
+    fun getOverlappingAppointmentsByOffice_shouldReturnZeroAppointments() {
+        val office = officeRepository.getReferenceById(1L)
+        val start = LocalDateTime.of(2018, 12, 10, 10, 0)
+        val end = LocalDateTime.of(2018, 12, 10, 11, 0)
 
-        List<Appointment> appointments = appointmentRepository.getOverlappingAppointmentsByOffice(office,start,end);
-        List<Appointment> expected = List.of(appointmentRepository.getOne(1L));
-        assertEquals(expected, appointments);
+        val appointments = appointmentRepository.getOverlappingAppointmentsByOffice(office, start, end)
+        assertEquals(0, appointments.size)
     }
 
     @Test
-    public void getOverlappingAppointmentsByOffice_shouldReturnZeroAppointments() {
-        Office office = officeRepository.getOne(1L);
-        LocalDateTime start = LocalDateTime.of(2018,12,10,10,0);
-        LocalDateTime end = LocalDateTime.of(2018,12,10,11,0);
+    fun getOverlappingAppointmentsByOfficeAndId_shouldReturnListOfOneAppointmentOverlappingAtTheBeginning() {
+        val office = officeRepository.getReferenceById(1L)
+        val start = LocalDateTime.of(2018, 12, 10, 10, 30)
+        val end = LocalDateTime.of(2018, 12, 10, 11, 0)
 
-        List<Appointment> appointments = appointmentRepository.getOverlappingAppointmentsByOffice(office,start,end);
-        assertEquals(0, appointments.size());
-    }
+        var appointment = Appointment()
+        appointment.patientName = "Max Musterman"
+        appointment.office = office
+        appointment.appointmentBegin = start
+        appointment.appointmentEnd = end
+        appointment = appointmentRepository.save(appointment)
 
-
-    @Test
-    public void getOverlappingAppointmentsByOfficeAndId_shouldReturnListOfOneAppointmentOverlappingAtTheBeginning() {
-        Office office = officeRepository.getOne(1L);
-        LocalDateTime start = LocalDateTime.of(2018,12,10,10,30);
-        LocalDateTime end = LocalDateTime.of(2018,12,10,11,0);
-
-        Appointment appointment = new Appointment();
-        appointment.setPatientName("Max Musterman");
-        appointment.setOffice(office);
-        appointment.setAppointmentBegin(start);
-        appointment.setAppointmentEnd(end);
-        appointment = appointmentRepository.save(appointment);
-
-        List<Appointment> appointments = appointmentRepository.getOverlappingAppointmentsByOfficeAndId(office,appointment.getId(),start,end.plusMinutes(1));
-        List<Appointment> expected = List.of(appointmentRepository.getOne(1L));
-        assertEquals(expected, appointments);
+        val appointments = appointmentRepository.getOverlappingAppointmentsByOfficeAndId(office, appointment.id!!, start, end.plusMinutes(1))
+        val expected = listOf(appointmentRepository.getReferenceById(1L))
+        assertEquals(expected, appointments)
     }
 
     @Test
-    public void getOverlappingAppointmentsByOfficeAndId_shouldReturnListOfOneAppointmentOverlappingAtTheEnd() {
-        Office office = officeRepository.getOne(1L);
-        LocalDateTime start = LocalDateTime.of(2018,12,10,10,30);
-        LocalDateTime end = LocalDateTime.of(2018,12,10,11,0);
+    fun getOverlappingAppointmentsByOfficeAndId_shouldReturnListOfOneAppointmentOverlappingAtTheEnd() {
+        val office = officeRepository.getReferenceById(1L)
+        val start = LocalDateTime.of(2018, 12, 10, 10, 30)
+        val end = LocalDateTime.of(2018, 12, 10, 11, 0)
 
-        Appointment appointment = new Appointment();
-        appointment.setPatientName("Max Musterman");
-        appointment.setOffice(office);
-        appointment.setAppointmentBegin(start);
-        appointment.setAppointmentEnd(end);
-        appointment = appointmentRepository.save(appointment);
+        var appointment = Appointment()
+        appointment.patientName = "Max Musterman"
+        appointment.office = office
+        appointment.appointmentBegin = start
+        appointment.appointmentEnd = end
+        appointment = appointmentRepository.save(appointment)
 
-        List<Appointment> appointments = appointmentRepository.getOverlappingAppointmentsByOfficeAndId(office,appointment.getId(),start.plusMinutes(59),end.plusMinutes(31));
-        List<Appointment> expected = List.of(appointmentRepository.getOne(1L));
-        assertEquals(expected, appointments);
+        val appointments = appointmentRepository.getOverlappingAppointmentsByOfficeAndId(office, appointment.id!!, start.plusMinutes(59), end.plusMinutes(31))
+        val expected = listOf(appointmentRepository.getReferenceById(1L))
+        assertEquals(expected, appointments)
     }
 
     @Test
-    public void getOverlappingAppointmentsByOfficeAndId_shouldReturnZeroAppointments() {
-        Office office = officeRepository.getOne(1L);
-        LocalDateTime start = LocalDateTime.of(2018,12,10,10,30);
-        LocalDateTime end = LocalDateTime.of(2018,12,10,11,0);
+    fun getOverlappingAppointmentsByOfficeAndId_shouldReturnZeroAppointments() {
+        val office = officeRepository.getReferenceById(1L)
+        val start = LocalDateTime.of(2018, 12, 10, 10, 30)
+        val end = LocalDateTime.of(2018, 12, 10, 11, 0)
 
-        Appointment appointment = new Appointment();
-        appointment.setPatientName("Max Musterman");
-        appointment.setOffice(office);
-        appointment.setAppointmentBegin(start);
-        appointment.setAppointmentEnd(end);
-        appointment = appointmentRepository.save(appointment);
+        var appointment = Appointment()
+        appointment.patientName = "Max Musterman"
+        appointment.office = office
+        appointment.appointmentBegin = start
+        appointment.appointmentEnd = end
+        appointment = appointmentRepository.save(appointment)
 
-        List<Appointment> appointments = appointmentRepository.getOverlappingAppointmentsByOfficeAndId(office,appointment.getId(),start.minusMinutes(1),end);
-        assertEquals(0, appointments.size());
+        val appointments = appointmentRepository.getOverlappingAppointmentsByOfficeAndId(office, appointment.id!!, start.minusMinutes(1), end)
+        assertEquals(0, appointments.size)
     }
     @Test
-    public void deleteAppointmentByOfficeAndPatient_shouldDeleteOneAppointment() {
-        Office office = officeRepository.getOne(3L);
-        Patient patient = patientRepository.getOne(3L);
+    fun deleteAppointmentByOfficeAndPatient_shouldDeleteOneAppointment() {
+        val office = officeRepository.getReferenceById(3L)
+        val patient = patientRepository.getReferenceById(3L)
 
-        assertEquals(2,appointmentRepository.findAppointmentsByOffice(office).size());
+        assertEquals(2, appointmentRepository.findAppointmentsByOffice(office).size)
 
-        appointmentRepository.deleteAppointmentByOfficeAndPatient(office,patient);
+        appointmentRepository.deleteAppointmentByOfficeAndPatient(office, patient)
 
-        assertEquals(1,appointmentRepository.findAppointmentsByOffice(office).size());
-
+        assertEquals(1, appointmentRepository.findAppointmentsByOffice(office).size)
     }
 
     @Test
-    public void deleteAppointmentByOfficeAndPatient_shouldDeleteZeroAppointments() {
-        Office office = officeRepository.getOne(1L);
-        Patient patient = patientRepository.getOne(3L);
+    fun deleteAppointmentByOfficeAndPatient_shouldDeleteZeroAppointments() {
+        val office = officeRepository.getReferenceById(1L)
+        val patient = patientRepository.getReferenceById(3L)
 
-        assertEquals(2,appointmentRepository.findAppointmentsByOffice(office).size());
+        assertEquals(2, appointmentRepository.findAppointmentsByOffice(office).size)
 
-        appointmentRepository.deleteAppointmentByOfficeAndPatient(office,patient);
+        appointmentRepository.deleteAppointmentByOfficeAndPatient(office, patient)
 
-        assertEquals(2,appointmentRepository.findAppointmentsByOffice(office).size());
+        assertEquals(2, appointmentRepository.findAppointmentsByOffice(office).size)
     }
-
 }

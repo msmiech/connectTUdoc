@@ -1,51 +1,45 @@
-package at.connectTUdoc.backend.controller;
+package at.connectTUdoc.backend.controller
 
-import at.connectTUdoc.backend.controller.abstracts.AbstractWebTest;
-import at.connectTUdoc.backend.service.FirebaseService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import at.connectTUdoc.backend.controller.abstracts.AbstractWebTest
+import at.connectTUdoc.backend.service.FirebaseService
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.springframework.security.core.Authentication
+import org.springframework.security.core.context.SecurityContext
+import org.springframework.test.context.bean.override.mockito.MockitoBean
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+private const val URI_MEDICINE = "/medicine"
 
 /**
  * This class hold the controller tests
  */
-public class MedicineControllerTest extends AbstractWebTest {
-    private static final String URI_MEDICINE = "/medicine";
+class MedicineControllerTest : AbstractWebTest() {
 
     @MockitoBean
-    Authentication authentication;
-    @MockitoBean
-    SecurityContext securityContext;
-    @MockitoBean
-    FirebaseService firebaseService;
+    private lateinit var authentication: Authentication
 
-    @Override
-    @BeforeEach
-    public void setUp() {
-        super.setUp();
+    @MockitoBean
+    private lateinit var securityContext: SecurityContext
+
+    @MockitoBean
+    private lateinit var firebaseService: FirebaseService
+
+    @Test
+    fun findMedicineById_ThrowsResourceNotFoundException() {
+        val mvcResult = mvc.perform(MockMvcRequestBuilders.get(URI_MEDICINE + "/0001371")).andReturn()
+
+        val status = mvcResult.response.status
+        assertEquals(404, status)
     }
 
     @Test
-    public void findMedicineById_ThrowsResourceNotFoundException() throws Exception {
-        MvcResult mvcResult = mvc.perform(MockMvcRequestBuilders.get(URI_MEDICINE + "/0001371")).andReturn();
+    fun findMedicineById_ReturnsOneMedicine() {
+        val mvcResult = mvc.perform(MockMvcRequestBuilders.get(URI_MEDICINE + "/0001370")).andReturn()
 
-        int status = mvcResult.getResponse().getStatus();
-        assertEquals(404, status);
-    }
-
-    @Test
-    public void findMedicineById_ReturnsOneMedicine() throws Exception {
-        MvcResult mvcResult = mvc.perform(MockMvcRequestBuilders.get(URI_MEDICINE + "/0001370")).andReturn();
-
-        int status = mvcResult.getResponse().getStatus();
-        assertEquals(200, status);
-        String  content = mvcResult.getResponse().getContentAsString();
-        assertEquals("{\"id\":\"0001370\",\"name\":\"Aknichthol Lotion\"}",content);
+        val status = mvcResult.response.status
+        assertEquals(200, status)
+        val content = mvcResult.response.contentAsString
+        assertEquals("""{"id":"0001370","name":"Aknichthol Lotion"}""", content)
     }
 }

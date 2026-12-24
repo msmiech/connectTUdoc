@@ -1,68 +1,48 @@
-package at.connectTUdoc.backend.service;
+package at.connectTUdoc.backend.service
 
-import at.connectTUdoc.backend.dao.MedicineRepository;
-import at.connectTUdoc.backend.dto.MedicineDTO;
-import at.connectTUdoc.backend.service.impl.MedicineServiceImpl;
-import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.context.annotation.Bean;
-import at.connectTUdoc.backend.exception.ResourceNotFoundException;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-
-import java.util.Optional;
+import at.connectTUdoc.backend.dao.MedicineRepository
+import at.connectTUdoc.backend.exception.ResourceNotFoundException
+import at.connectTUdoc.backend.service.impl.MedicineServiceImpl
+import at.connectTUdoc.backend.utils.TestUtilsMedConnect
+import java.util.Optional
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.mockito.BDDMockito.given
+import org.modelmapper.ModelMapper
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.test.context.bean.override.mockito.MockitoBean
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
 
 /**
  * Service Tests for CRUD operations are no benefit, cause there is no ongoing manipulation threw the service-layer.
  * For example some methods are shown to show how to mock these methods.
  */
-@ExtendWith(SpringExtension.class)
-public class MedicineServiceTest {
-    @TestConfiguration
-    static class MedicineServiceTestContextConfiguration {
-
-        @Bean
-        public MedicineService medicineService() {
-            return new MedicineServiceImpl();
-        }
-
-        @Bean
-        public ModelMapper modelMapper() {
-            return new ModelMapper();
-        }
-
-    }
+@SpringJUnitConfig(MedicineServiceImpl::class, ModelMapper::class)
+class MedicineServiceTest {
+    @Autowired
+    private lateinit var medicineService: MedicineService
 
     @Autowired
-    MedicineService medicineService;
-
-    @Autowired
-    ModelMapper modelMapper;
+    private lateinit var modelMapper: ModelMapper
 
     @MockitoBean
-    private MedicineRepository medicineRepository;
+    private lateinit var medicineRepository: MedicineRepository
 
     @Test
-    public void getMedicineById_shouldReturnMedicine() {
-        Mockito.when(medicineRepository.findById(TestUtilsMedConnect.getSingleMedicine().getId())).thenReturn(Optional.of(TestUtilsMedConnect.getSingleMedicine()));
+    fun getMedicineById_shouldReturnMedicine() {
+        given(medicineRepository.findById(TestUtilsMedConnect.getSingleMedicine().id!!)).willReturn(Optional.of(TestUtilsMedConnect.getSingleMedicine()))
 
-        MedicineDTO medicineDTO = medicineService.getMedicineById(TestUtilsMedConnect.getSingleMedicine().getId());
+        val medicineDTO = medicineService.getMedicineById(TestUtilsMedConnect.getSingleMedicine().id!!)
 
-        Assertions.assertEquals(TestUtilsMedConnect.getSingleMedicineDTO().getId(), medicineDTO.getId());
-        Assertions.assertEquals(TestUtilsMedConnect.getSingleMedicineDTO().getName(), medicineDTO.getName());
+        assertEquals(TestUtilsMedConnect.getSingleMedicineDTO().id, medicineDTO.id)
+        assertEquals(TestUtilsMedConnect.getSingleMedicineDTO().name, medicineDTO.name)
     }
 
     @Test
-    public void findPatientByUid_shoulThrowResourceNotFoundExceptionIfNoPatientFound() {
-        Mockito.when(medicineRepository.findById(TestUtilsMedConnect.getSingleMedicine().getId() + "4")).thenReturn(Optional.empty());
+    fun findPatientByUid_shoulThrowResourceNotFoundExceptionIfNoPatientFound() {
+        given(medicineRepository.findById(TestUtilsMedConnect.getSingleMedicine().id + "4")).willReturn(Optional.empty())
 
-        Assertions.assertThrows(ResourceNotFoundException.class, () -> medicineService.getMedicineById(TestUtilsMedConnect.getSingleMedicine().getId() + "4"));
+        assertThrows<ResourceNotFoundException> { medicineService.getMedicineById(TestUtilsMedConnect.getSingleMedicine().id + "4") }
     }
-
 }

@@ -1,100 +1,40 @@
-package at.connectTUdoc.backend.controller.abstracts;
+package at.connectTUdoc.backend.controller.abstracts
 
-import at.connectTUdoc.backend.BackendApplication;
-import at.connectTUdoc.backend.dto.MedicalWorkerDTO;
-import at.connectTUdoc.backend.dto.OfficeDTO;
-import at.connectTUdoc.backend.service.MedicalWorkerService;
-import at.connectTUdoc.backend.service.OfficeService;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.web.WebAppConfiguration;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.WebApplicationContext;
-
-import java.io.IOException;
-import java.util.List;
+import at.connectTUdoc.backend.BackendApplication
+import org.junit.jupiter.api.BeforeEach
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.test.annotation.DirtiesContext
+import org.springframework.test.context.web.WebAppConfiguration
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.setup.MockMvcBuilders
+import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.context.WebApplicationContext
+import tools.jackson.databind.ObjectMapper
 
 /**
  * This abstract class contains the common used variables and methods for controller web testing
  */
-@SpringBootTest(classes = BackendApplication.class)
+@SpringBootTest(classes = [BackendApplication::class])
 @WebAppConfiguration
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 @Transactional
-public abstract class AbstractWebTest {
+abstract class AbstractWebTest {
 
     @Autowired
-    protected  ObjectMapper objectMapper;
-
-    protected MockMvc mvc;
+    protected lateinit var objectMapper: ObjectMapper
 
     @Autowired
-    WebApplicationContext webApplicationContext;
+    private lateinit var webApplicationContext: WebApplicationContext
 
-    @Autowired
-    protected OfficeService officeService;
+    protected lateinit var mvc: MockMvc
 
-    @Autowired
-    protected MedicalWorkerService medicalWorkerService;
-
-    protected void setUp() {
-
-        mvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+    @BeforeEach
+    fun setUp() {
+        mvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build()
     }
 
-    protected String mapToJson(Object obj) throws JacksonException {
-        return objectMapper.writeValueAsString(obj);
-    }
+    protected fun mapToJson(obj: Any): String = objectMapper.writeValueAsString(obj)
 
-    protected <T> T mapFromJson(String json, Class<T> clazz)
-            throws IOException {
-        return objectMapper.readValue(json, clazz);
-    }
-
-    protected void setDatabaseReferenceIdsToGeneratedObject(MedicalWorkerDTO databaseObj, MedicalWorkerDTO generatedObj){
-        // Set ids cause of database insertion
-        generatedObj.setId(databaseObj.getId());
-        if(databaseObj.getSpecialities() != null && generatedObj.getSpecialities() != null) {
-            for (int i = 0; i < databaseObj.getSpecialities().size(); i++) {
-                generatedObj.getSpecialities().get(i).setId(databaseObj.getSpecialities().get(i).getId());
-            }
-        }
-    }
-
-    private void setDatabaseReferenceIdsToGeneratedObject(OfficeDTO databaseObj, OfficeDTO generatedObj){
-        // Set ids cause of database insertion
-        generatedObj.setId(databaseObj.getId());
-        if(databaseObj.getAddress() != null && generatedObj.getAddress() != null) {
-            generatedObj.getAddress().setId(databaseObj.getAddress().getId());
-        }
-        if(databaseObj.getAppointments() != null && generatedObj.getAppointments() != null) {
-            for (int i = 0; i < databaseObj.getAppointments().size(); i++) {
-                generatedObj.getAppointments().get(i).setId(databaseObj.getAppointments().get(i).getId());
-                generatedObj.getAppointments().get(i).setOffice(databaseObj.getAppointments().get(i).getOffice());
-            }
-        }
-        if(databaseObj.getOfficehours() != null && generatedObj.getOfficehours() != null) {
-            for (int i = 0; i < databaseObj.getOfficehours().size(); i++) {
-                generatedObj.getOfficehours().get(i).setId(databaseObj.getOfficehours().get(i).getId());
-            }
-        }
-        if(databaseObj.getOfficeWorkers() != null && generatedObj.getOfficeWorkers() != null) {
-            for (int i = 0; i < databaseObj.getOfficeWorkers().size(); i++) {
-                setDatabaseReferenceIdsToGeneratedObject(databaseObj.getOfficeWorkers().get(i), generatedObj.getOfficeWorkers().get(i));
-            }
-        }
-    }
-
-    protected void setDatabaseReferenceIdToGeneratedListObjects(List<OfficeDTO> databaseObj, List<OfficeDTO> generatedObj){
-        for (int i = 0; i < databaseObj.size(); i++) {
-            setDatabaseReferenceIdsToGeneratedObject(databaseObj.get(i), generatedObj.get(i));
-        }
-
-    }
+    protected fun <T : Any> mapFromJson(json: String, type: Class<T>): T = objectMapper.readValue(json, type)
 }
-

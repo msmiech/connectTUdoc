@@ -1,131 +1,105 @@
-package at.connectTUdoc.backend.service;
+package at.connectTUdoc.backend.service
 
-import at.connectTUdoc.backend.dao.PatientRepository;
-import at.connectTUdoc.backend.dto.PatientDTO;
-import at.connectTUdoc.backend.model.Patient;
-import at.connectTUdoc.backend.service.impl.PatientServiceImpl;
-import at.connectTUdoc.backend.utils.TestUtilsMedConnect;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.context.annotation.Bean;
-import at.connectTUdoc.backend.exception.ResourceNotFoundException;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
+import at.connectTUdoc.backend.dao.PatientRepository
+import at.connectTUdoc.backend.exception.ResourceNotFoundException
+import at.connectTUdoc.backend.model.Patient
+import at.connectTUdoc.backend.service.impl.PatientServiceImpl
+import at.connectTUdoc.backend.utils.TestUtilsMedConnect
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.mockito.BDDMockito.given
+import org.mockito.BDDMockito.willDoNothing
+import org.modelmapper.ModelMapper
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.test.context.bean.override.mockito.MockitoBean
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
 
-import static org.junit.jupiter.api.Assertions.*;
+private const val TEST_PATIENT_UID = "987654321"
+private const val OTHER_UID = "111111111"
 
 /**
  * Service Tests for CRUD operations are no benefit, cause there is no ongoing manipulation threw the service-layer.
  * For example some methods are shown to show how to mock these methods.
  */
-@SuppressWarnings("SpringJavaAutowiredMembersInspection")
-@ExtendWith(SpringExtension.class)
-public class PatientServiceTest {
+@SpringJUnitConfig(PatientServiceImpl::class, ModelMapper::class)
+class PatientServiceTest {
 
-    private static final String TEST_PATIENT_UID = "987654321";
-    private static final String OTHER_UID = "111111111";
-
-    private static PatientDTO testPatient1;
-    private static PatientDTO testPatient2;
-
-    @TestConfiguration
-    static class PatientServiceTestContextConfiguration {
-
-        @Bean
-        public PatientService patientService() {
-            return new PatientServiceImpl();
-        }
-
-        @Bean
-        public ModelMapper modelMapper() {
-            return new ModelMapper();
-        }
-
-    }
+    private val testPatient1 = TestUtilsMedConnect.getPatient1DTO()
+    private val testPatient2 = TestUtilsMedConnect.getPatient2DTO()
 
     @Autowired
-    PatientService patientService;
+    private lateinit var patientService: PatientService
 
     @Autowired
-    ModelMapper modelMapper;
+    private lateinit var modelMapper: ModelMapper
 
     @MockitoBean
-    private PatientRepository patientRepository;
+    private lateinit var patientRepository: PatientRepository
 
     @MockitoBean
-    private FirebaseService firebaseService;
+    private lateinit var firebaseService: FirebaseService
 
-    @BeforeAll
-    public static void setUP() {
-        testPatient1 = TestUtilsMedConnect.getPatient1DTO();
-        testPatient2 = TestUtilsMedConnect.getPatient2DTO();
+    @Test
+    fun findPatientByUidTest_shouldReturnPatientWithUid() {
+        given(patientRepository.findPatientByUid(TEST_PATIENT_UID)).willReturn(modelMapper.map(testPatient1, Patient::class.java))
+
+        val result = patientService.findPatientByUid(TEST_PATIENT_UID)
+
+        assertEquals(testPatient1.uid, result.uid)
+        assertEquals(testPatient1.svnr, result.svnr)
+        assertEquals(testPatient1.firstName, result.firstName)
+        assertEquals(testPatient1.lastName, result.lastName)
+        assertEquals(testPatient1.eMail, result.eMail)
     }
 
     @Test
-    public void findPatientByUidTest_shouldReturnPatientWithUid() {
-        Mockito.when(patientRepository.findPatientByUid(TEST_PATIENT_UID)).thenReturn(modelMapper.map(testPatient1, Patient.class));
+    fun findPatientByUid_shoulThrowResourceNotFoundExceptionIfNoPatientFound() {
+        given(patientRepository.findPatientByUid(OTHER_UID)).willReturn(null)
 
-        PatientDTO result = patientService.findPatientByUid(TEST_PATIENT_UID);
-
-        assertEquals(testPatient1.getUid(), result.getUid());
-        assertEquals(testPatient1.getSvnr(), result.getSvnr());
-        assertEquals(testPatient1.getFirstName(), result.getFirstName());
-        assertEquals(testPatient1.getLastName(), result.getLastName());
-        assertEquals(testPatient1.geteMail(), result.geteMail());
+        assertThrows<ResourceNotFoundException> { patientService.findPatientByUid(OTHER_UID) }
     }
 
     @Test
-    public void findPatientByUid_shoulThrowResourceNotFoundExceptionIfNoPatientFound() {
-        Mockito.when(patientRepository.findPatientByUid(OTHER_UID)).thenReturn(null);
+    fun existsByUid_shouldReturnTrueIfEntryExists() {
+        given(patientRepository.existsByUid(TEST_PATIENT_UID)).willReturn(true)
 
-        assertThrows(ResourceNotFoundException.class, () -> patientService.findPatientByUid(OTHER_UID));
+        assertTrue(patientService.existsByUid(TEST_PATIENT_UID))
     }
 
     @Test
-    public void existsByUid_shouldReturnTrueIfEntryExists() {
-        Mockito.when(patientRepository.existsByUid(TEST_PATIENT_UID)).thenReturn(true);
+    fun existsByUid_shouldReturnFalseIfEntryDoesNotExist() {
+        given(patientRepository.existsByUid(TEST_PATIENT_UID)).willReturn(false)
 
-        assertTrue(patientService.existsByUid(TEST_PATIENT_UID));
+        assertFalse(patientService.existsByUid(OTHER_UID))
     }
 
     @Test
-    public void existsByUid_shouldReturnFalseIfEntryDoesNotExist() {
-        Mockito.when(patientRepository.existsByUid(TEST_PATIENT_UID)).thenReturn(false);
+    fun createOrUpdatePatient_shouldReturnNewPatient() {
+        given(patientRepository.save(modelMapper.map(testPatient2, Patient::class.java))).willReturn(modelMapper.map(testPatient2, Patient::class.java))
 
-        assertFalse(patientService.existsByUid(OTHER_UID));
+        val result = patientService.createOrUpdatePatient(testPatient2)
+
+        assertEquals(testPatient2.uid, result.uid)
+        assertEquals(testPatient2.svnr, result.svnr)
+        assertEquals(testPatient2.firstName, result.firstName)
+        assertEquals(testPatient2.lastName, result.lastName)
+        assertEquals(testPatient2.eMail, result.eMail)
     }
 
     @Test
-    public void createOrUpdatePatient_shouldReturnNewPatient() {
-        Mockito.when(patientRepository.save(modelMapper.map(testPatient2, Patient.class))).thenReturn(modelMapper.map(testPatient2, Patient.class));
-
-        PatientDTO result = patientService.createOrUpdatePatient(testPatient2);
-
-        assertEquals(testPatient2.getUid(), result.getUid());
-        assertEquals(testPatient2.getSvnr(), result.getSvnr());
-        assertEquals(testPatient2.getFirstName(), result.getFirstName());
-        assertEquals(testPatient2.getLastName(), result.getLastName());
-        assertEquals(testPatient2.geteMail(), result.geteMail());
-    }
-
-    @Test
-    public void createOrUpdatePatient_shouldThrowIllegealArgumentExceptionIfPatientIsNull() {
-        assertThrows(IllegalArgumentException.class, () -> patientService.createOrUpdatePatient(null));
+    fun createOrUpdatePatient_shouldThrowIllegealArgumentExceptionIfPatientIsNull() {
+        assertThrows<IllegalArgumentException> { patientService.createOrUpdatePatient(null) }
     }
 
     //Currently this function tests only if no exception is thrown
     //Better way to test???
     @Test
-    public void deletePatientByUid_shouldDeletePatientWithUid() {
-        Mockito.doNothing().when(patientRepository).deletePatientByUid(TEST_PATIENT_UID);
+    fun deletePatientByUid_shouldDeletePatientWithUid() {
+        willDoNothing().given(patientRepository).deletePatientByUid(TEST_PATIENT_UID)
 
-        patientService.deletePatientByUid(TEST_PATIENT_UID);
+        patientService.deletePatientByUid(TEST_PATIENT_UID)
     }
-
-
 }

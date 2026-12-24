@@ -36,7 +36,8 @@ class Office {
     @JsonManagedReference
     var appointments: MutableList<Appointment>? = null
 
-    @ManyToMany(cascade = [CascadeType.ALL])
+    // Staff and patients stay when the office is deleted
+    @ManyToMany(cascade = [CascadeType.PERSIST, CascadeType.MERGE])
     @JoinTable(
         name = "OfficeWorker",
         joinColumns = [JoinColumn(name = "officeID", referencedColumnName = "id")],
@@ -45,7 +46,7 @@ class Office {
     @JsonManagedReference
     var officeWorkers: MutableList<MedicalWorker>? = null
 
-    @ManyToMany(cascade = [CascadeType.ALL])
+    @ManyToMany(cascade = [CascadeType.PERSIST, CascadeType.MERGE])
     @JoinTable(
         name = "OfficePatient",
         joinColumns = [JoinColumn(name = "officeID", referencedColumnName = "id")],
@@ -62,6 +63,8 @@ class Office {
     }
 
     fun hasStaff(uid: String): Boolean = officeWorkers.orEmpty().any { it.uid == uid }
+
+    fun hasDoctor(uid: String): Boolean = officeWorkers.orEmpty().any { it.uid == uid && it.type == MedWorkerType.DOCTOR }
 
     fun addOfficePatient(patient: Patient) {
         val patients = officePatients ?: ArrayList<Patient>().also { officePatients = it }

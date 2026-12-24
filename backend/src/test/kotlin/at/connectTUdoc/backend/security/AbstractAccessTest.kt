@@ -2,11 +2,13 @@ package at.connectTUdoc.backend.security
 
 import at.connectTUdoc.backend.BackendApplication
 import at.connectTUdoc.backend.service.FirebaseService
+import com.google.firebase.auth.UserRecord
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.assertAll
 import org.mockito.ArgumentMatchers.anyString
 import org.mockito.BDDMockito.given
+import org.mockito.Mockito.mock
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.mock.web.MockHttpServletResponse
@@ -41,10 +43,16 @@ abstract class AbstractAccessTest {
     fun logInWithUserId() {
         mvc = MockMvcBuilders.webAppContextSetup(context).apply<DefaultMockMvcBuilder>(springSecurity()).build()
         given(firebase.getUserIdFromIdToken(anyString())).willAnswer { it.getArgument<String>(0) }
+        val newUser = mock(UserRecord::class.java)
+        given(newUser.displayName).willReturn("New User")
+        given(firebase.getUserByUid(anyString())).willReturn(newUser)
     }
 
-    protected fun call(user: String, request: AbstractMockHttpServletRequestBuilder<*>): MockHttpServletResponse =
-        mvc.perform(request.header("X-Firebase-Auth", user)).andReturn().response
+    /** @param user null for a request without login */
+    protected fun call(user: String?, request: AbstractMockHttpServletRequestBuilder<*>): MockHttpServletResponse {
+        user?.let { request.header("X-Firebase-Auth", it) }
+        return mvc.perform(request).andReturn().response
+    }
 
     /** @param request creates the request for the record with this ID */
     protected fun assertAllowed(users: List<String>, id: Long, request: (Long) -> AbstractMockHttpServletRequestBuilder<*>) = assertAll(

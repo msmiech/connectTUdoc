@@ -9,7 +9,6 @@ import at.connectTUdoc.backend.exception.ResourceNotFoundException
 import at.connectTUdoc.backend.model.ChatThread
 import at.connectTUdoc.backend.model.MedicalWorker
 import at.connectTUdoc.backend.model.Office
-import at.connectTUdoc.backend.service.impl.MedicalWorkerServiceImpl
 import at.connectTUdoc.backend.service.impl.OfficeServiceImpl
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect
 import java.time.LocalDateTime
@@ -34,6 +33,7 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
 import org.springframework.web.server.ResponseStatusException
 
 private const val TEST_OFFICE_NAME = "Hugo"
+private const val STAFF_UID = "uid7" // works at the office of the test objects
 
 /**
  * Service Tests for CRUD operations are no benefit, cause there is no ongoing manipulation threw the service-layer.
@@ -43,7 +43,7 @@ private const val TEST_OFFICE_NAME = "Hugo"
 class OfficeServiceTest {
 
     @TestConfiguration
-    @Import(OfficeServiceImpl::class, MedicalWorkerServiceImpl::class, ModelMapper::class)
+    @Import(OfficeServiceImpl::class, ModelMapper::class)
     class Configuration {
         @Bean
         fun registration() = ConcurrentHashMap<Long, RegistrationCodeDTO>()
@@ -54,9 +54,6 @@ class OfficeServiceTest {
 
     @Autowired
     private lateinit var registration: ConcurrentHashMap<Long, RegistrationCodeDTO>
-
-    @Autowired
-    private lateinit var medicalWorkerService: MedicalWorkerService
 
     @Autowired
     private lateinit var modelMapper: ModelMapper
@@ -93,15 +90,6 @@ class OfficeServiceTest {
         officeDTO = TestUtilsMedConnect.getSingleOfficeDTO()
         patientDTO = TestUtilsMedConnect.getPatient1DTO()
 
-        given(medicalWorkerRepository.save(modelMapper.map(medicalWorkerDTO, MedicalWorker::class.java)))
-            .willReturn(modelMapper.map(medicalWorkerDTO, MedicalWorker::class.java))
-
-        given(medicalWorkerRepository.findAll())
-            .willReturn(TestUtilsMedConnect.getMedicalWorkers(1))
-
-        given(officeRepository.save(modelMapper.map(officeDTO, Office::class.java)))
-            .willReturn(modelMapper.map(officeDTO, Office::class.java))
-
         officeDTOS = modelMapper.map(TestUtilsMedConnect.getOffices(1), Array<OfficeDTO>::class.java).asList()
         officeDTOS[0].name = TEST_OFFICE_NAME
         offices = modelMapper.map(officeDTOS, Array<Office>::class.java).asList()
@@ -119,25 +107,6 @@ class OfficeServiceTest {
 
         given(officeRepository.findOfficeByOfficeWorkersContaining(modelMapper.map(medNotFoundDTO, MedicalWorker::class.java)))
             .willReturn(Optional.empty())
-    }
-
-    @Test
-    fun createMedicalWorker_InsertNewMedicalWorker() {
-        val med = medicalWorkerService.createMedicalWorker(medicalWorkerDTO)
-
-        assertEquals(med, medicalWorkerDTO)
-    }
-
-    @Test
-    fun createOffice_InsertNewOffice() {
-        val resOfficeDTO = officeService.createOffice(officeDTO)
-
-        assertEquals(resOfficeDTO, TestUtilsMedConnect.getSingleOfficeDTO())
-    }
-
-    @Test
-    fun createOffice_shouldRaiseIllegalArgumentException() {
-        assertThrows<IllegalArgumentException> { officeService.createOffice(null) }
     }
 
     @Test
@@ -198,14 +167,14 @@ class OfficeServiceTest {
     @Test
     fun getUnconfirmedPatients_shouldThrowResourceNotFoundException() {
         given(officeRepository.findById(17L)).willReturn(Optional.empty())
-        assertThrows<ResourceNotFoundException> { officeService.getUnconfirmedPatients(17L) }
+        assertThrows<ResourceNotFoundException> { officeService.getUnconfirmedPatients(17L, STAFF_UID) }
     }
 
     @Test
     fun getUnconfirmedPatients_shouldReturn1Patients() {
         given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
         given(patientRepository.getUnconfirmedPatients(TestUtilsMedConnect.getSingleOffice())).willReturn(listOf(TestUtilsMedConnect.getPatient1()))
-        val patients = officeService.getUnconfirmedPatients(5L)
+        val patients = officeService.getUnconfirmedPatients(5L, STAFF_UID)
 
         assertEquals(patients.size, 1)
         assertEquals(patients[0], TestUtilsMedConnect.getPatient1DTO())
@@ -215,7 +184,7 @@ class OfficeServiceTest {
     fun getUnconfirmedPatients_shouldReturn2Patients() {
         given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
         given(patientRepository.getUnconfirmedPatients(TestUtilsMedConnect.getSingleOffice())).willReturn(listOf(TestUtilsMedConnect.getPatient1(), TestUtilsMedConnect.getPatient2()))
-        val patients = officeService.getUnconfirmedPatients(5L)
+        val patients = officeService.getUnconfirmedPatients(5L, STAFF_UID)
 
         assertEquals(patients.size, 2)
         assertEquals(patients[0], TestUtilsMedConnect.getPatient1DTO())
@@ -226,7 +195,7 @@ class OfficeServiceTest {
     fun getUnconfirmedPatients_shouldReturn0Patients() {
         given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
         given(patientRepository.getUnconfirmedPatients(TestUtilsMedConnect.getSingleOffice())).willReturn(emptyList())
-        val patients = officeService.getUnconfirmedPatients(5L)
+        val patients = officeService.getUnconfirmedPatients(5L, STAFF_UID)
 
         assertEquals(patients.size, 0)
     }
@@ -237,7 +206,7 @@ class OfficeServiceTest {
         given(officeRepository.findById(17L)).willReturn(Optional.empty())
         given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
         registration.put(17L, codeDTO)
-        assertThrows<ResourceNotFoundException> { officeService.addPatientToOffice(17L, 17L, RegistrationCodeDTO()) }
+        assertThrows<ResourceNotFoundException> { officeService.addPatientToOffice(17L, 17L, RegistrationCodeDTO(), STAFF_UID) }
     }
 
     @Test
@@ -246,7 +215,7 @@ class OfficeServiceTest {
         given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
         given(patientRepository.findById(17L)).willReturn(Optional.empty())
         registration.put(17L, codeDTO)
-        assertThrows<ResourceNotFoundException> { officeService.addPatientToOffice(5L, 17L, RegistrationCodeDTO()) }
+        assertThrows<ResourceNotFoundException> { officeService.addPatientToOffice(5L, 17L, RegistrationCodeDTO(), STAFF_UID) }
     }
 
     @Test
@@ -259,7 +228,7 @@ class OfficeServiceTest {
         given(chatThreadRepository.save(chatThread)).willReturn(chatThread)
         office.addOfficePatient(TestUtilsMedConnect.getPatient1())
 
-        assertThrows<ResourceNotFoundException> { officeService.addPatientToOffice(5L, 17L, codeDTO) }
+        assertThrows<ResourceNotFoundException> { officeService.addPatientToOffice(5L, 17L, codeDTO, STAFF_UID) }
     }
 
     @Test
@@ -276,7 +245,7 @@ class OfficeServiceTest {
         office.addOfficePatient(TestUtilsMedConnect.getPatient1())
         registration.put(17L, codeDTO)
 
-        assertThrows<ResponseStatusException> { officeService.addPatientToOffice(5L, 17L, codeDTO2) }
+        assertThrows<ResponseStatusException> { officeService.addPatientToOffice(5L, 17L, codeDTO2, STAFF_UID) }
         assertNull(registration.get(17L))
     }
 
@@ -293,7 +262,7 @@ class OfficeServiceTest {
         office.addOfficePatient(TestUtilsMedConnect.getPatient1())
         registration.put(17L, codeDTO)
 
-        assertThrows<ResponseStatusException> { officeService.addPatientToOffice(5L, 17L, codeDTO2) }
+        assertThrows<ResponseStatusException> { officeService.addPatientToOffice(5L, 17L, codeDTO2, STAFF_UID) }
     }
 
     @Test
@@ -308,7 +277,7 @@ class OfficeServiceTest {
         office.addOfficePatient(TestUtilsMedConnect.getPatient1())
 
         given(officeRepository.save(office)).willReturn(office)
-        officeService.addPatientToOffice(5L, 17L, codeDTO)
+        officeService.addPatientToOffice(5L, 17L, codeDTO, STAFF_UID)
         assertNull(registration.get(17L))
     }
 
@@ -316,14 +285,14 @@ class OfficeServiceTest {
     fun deleteAppointmentsByOfficeANDPatient_shouldThrowResourceNotFoundExceptionForOffice() {
         given(officeRepository.findById(17L)).willReturn(Optional.empty())
         given(patientRepository.findById(17L)).willReturn(Optional.empty())
-        assertThrows<ResourceNotFoundException> { officeService.deleteAppointmentsByOfficeANDPatient(17L, 17L) }
+        assertThrows<ResourceNotFoundException> { officeService.deleteAppointmentsByOfficeANDPatient(17L, 17L, STAFF_UID) }
     }
 
     @Test
     fun deleteAppointmentsByOfficeANDPatient_shouldThrowResourceNotFoundExceptionForPatient() {
         given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
         given(patientRepository.findById(17L)).willReturn(Optional.empty())
-        assertThrows<ResourceNotFoundException> { officeService.deleteAppointmentsByOfficeANDPatient(5L, 17L) }
+        assertThrows<ResourceNotFoundException> { officeService.deleteAppointmentsByOfficeANDPatient(5L, 17L, STAFF_UID) }
     }
 
     @Test
@@ -331,7 +300,7 @@ class OfficeServiceTest {
         given(officeRepository.findById(5L)).willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))
         given(patientRepository.findById(17L)).willReturn(Optional.of(TestUtilsMedConnect.getPatient1()))
         willDoNothing().given(appointmentRepository).deleteAppointmentByOfficeAndPatient(TestUtilsMedConnect.getSingleOffice(), TestUtilsMedConnect.getPatient1())
-        officeService.deleteAppointmentsByOfficeANDPatient(5L, 17L)
+        officeService.deleteAppointmentsByOfficeANDPatient(5L, 17L, STAFF_UID)
     }
     @Test
     fun getRegistrationCode_shouldThrowResourceNotFoundException() {

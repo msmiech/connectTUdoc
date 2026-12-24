@@ -2,7 +2,7 @@
 
 A prototype that connects patients and doctors' offices: office search, appointments, chat and patient registration. It started as a course project at TU Wien in winter 2018/19. Since December 2026, the backend is being refreshed step by step.
 
-> **Status: refresh in progress.** The backend is now Kotlin on current versions, and its tests run in CI. The permission gaps below are open.
+> **Status: refresh in progress.** The backend is now Kotlin on current versions, and its tests run in CI. One permission gap below is open.
 
 This is a prototype for learning and demonstration. Do not use it for real patient data.
 
@@ -22,11 +22,17 @@ The course set one central requirement: every request is checked by an external 
 
 **Today (code from 2019):** The client signs in with Firebase and sends the token with each request. The backend asks the Firebase library to verify it and learns the user's ID. Office search and free appointments are public.
 
-**Added in 2026:** Only the patient and the staff of the office can use a chat or an appointment. For everyone else, it does not exist ([decision](docs/adr/0004-permissions-in-the-services.md)).
+**Added in 2026:** An office is a workspace with members and roles. The external authority says who someone is. The backend decides what they may do, and refuses by default.
 
-**Known gaps:** Offices do not have such rules yet, so any logged-in user can change them ([#8](https://github.com/msmiech/connectTUdoc/issues/8)). Bookings can name another patient ([#10](https://github.com/msmiech/connectTUdoc/issues/10)).
+- **Patients** use their own chats and appointments.
+- **Assistants** also manage the patients, chats and appointments of their office.
+- **Doctors** also change the office and its staff.
 
-**Planned:** An office becomes a workspace with members and roles: patient, assistant and doctor. The external authority still says who someone is. The backend decides what they may do, and refuses by default.
+For everyone else, a chat or an appointment does not exist. [One test](backend/src/test/kotlin/at/connectTUdoc/backend/security/AccessTableTest.kt) lists every endpoint with the users who may call it. The reasons are in the decisions on [permissions](docs/adr/0004-permissions-in-the-services.md) and [roles](docs/adr/0005-roles-in-an-office.md).
+
+**Known gap:** A booking can name any patient, and the office then sees their data ([#58](https://github.com/msmiech/connectTUdoc/issues/58)).
+
+**Planned:** Spring Security checks the token, and the external authority becomes a setting ([#53](https://github.com/msmiech/connectTUdoc/issues/53)).
 
 ## Known limits
 

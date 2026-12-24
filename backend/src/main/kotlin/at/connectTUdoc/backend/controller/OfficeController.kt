@@ -41,15 +41,15 @@ class OfficeController(
 
     @PostMapping
     @Operation(summary = "Register a new office")
-    fun createOffice(@RequestBody officeDTO: OfficeDTO): OfficeDTO = officeService.createOffice(officeDTO)
+    fun createOffice(@RequestBody officeDTO: OfficeDTO): OfficeDTO = officeService.createOffice(officeDTO, currentUid())
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete an office by its id")
-    fun deleteOfficeById(@PathVariable id: Long) = officeService.deleteOfficeById(id)
+    fun deleteOfficeById(@PathVariable id: Long) = officeService.deleteOfficeById(id, currentUid())
 
     @PutMapping
     @Operation(summary = "Update an office identified by its ID")
-    fun updateOffice(@RequestBody officeDTO: OfficeDTO): OfficeDTO = officeService.updateOffice(officeDTO)
+    fun updateOffice(@RequestBody officeDTO: OfficeDTO): OfficeDTO = officeService.updateOffice(officeDTO, currentUid())
 
     @GetMapping("/searchText/{searchText}")
     @Operation(summary = "Find an office by his name, doctors name or name of the speciality")
@@ -101,17 +101,17 @@ class OfficeController(
 
     @GetMapping("/{id}/patients/unconfirmed")
     @Operation(summary = "Get all unconfirmed patients by office")
-    fun getUnconfirmedPatients(@PathVariable id: Long): List<PatientDTO> = officeService.getUnconfirmedPatients(id)
+    fun getUnconfirmedPatients(@PathVariable id: Long): List<PatientDTO> = officeService.getUnconfirmedPatients(id, currentUid())
 
     @DeleteMapping("/{officeid}/patient/{patientid}")
     @Operation(summary = "Declines a patient for the office")
     fun deleteAppointmentsByOfficeANDPatient(@PathVariable officeid: Long, @PathVariable patientid: Long) =
-        officeService.deleteAppointmentsByOfficeANDPatient(officeid, patientid)
+        officeService.deleteAppointmentsByOfficeANDPatient(officeid, patientid, currentUid())
 
     @PutMapping("/{officeid}/patient/{patientid}")
     @Operation(summary = "Adds a patient to an office")
     fun addOffice(@PathVariable officeid: Long, @PathVariable patientid: Long, @RequestBody code: RegistrationCodeDTO) =
-        officeService.addPatientToOffice(officeid, patientid, code)
+        officeService.addPatientToOffice(officeid, patientid, code, currentUid())
 
     @GetMapping("/patient/registrationcode")
     @Operation(summary = "Returns a new code to register for an office")

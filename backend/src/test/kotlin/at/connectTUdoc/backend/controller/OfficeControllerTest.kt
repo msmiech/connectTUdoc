@@ -54,6 +54,12 @@ class OfficeControllerTest : AbstractWebTest() {
     @MockitoBean
     private lateinit var firebaseService: FirebaseService
 
+    private fun logInAs(uid: String) {
+        given(authentication.name).willReturn(uid)
+        given(securityContext.authentication).willReturn(authentication)
+        SecurityContextHolder.setContext(securityContext)
+    }
+
     @Test
     fun findAllOffices_shouldFind4Offices() {
         val mvcResult = mvc.perform(MockMvcRequestBuilders.get(URI_FIND_ALL_OFFICES)).andReturn()
@@ -66,6 +72,7 @@ class OfficeControllerTest : AbstractWebTest() {
 
     @Test
     fun createOffice_shouldAddNewOfficeIntoDatabase() {
+        logInAs("uid7")
         val insertOffice = TestUtilsMedConnect.getSingleOfficeDTOWithoutAppointments()
         val inputJson = mapToJson(insertOffice)
 
@@ -105,11 +112,13 @@ class OfficeControllerTest : AbstractWebTest() {
 
     @Test
     fun deleteOfficeById_Returns404IfOfficeDoesNotExist() {
+        logInAs("test-staff-01")
         assertEquals(404, mvc.perform(MockMvcRequestBuilders.delete(URI_DELETE_OFFICE_BY_ID + 999)).andReturn().response.status)
     }
 
     @Test
     fun deleteOfficeById_DeletesOfficeWithId1() {
+        logInAs("test-staff-01")
         val mvcResult = mvc.perform(MockMvcRequestBuilders.delete(URI_DELETE_OFFICE_BY_ID + 1)).andReturn()
         val status = mvcResult.response.status
         assertEquals(200, status)
@@ -117,6 +126,7 @@ class OfficeControllerTest : AbstractWebTest() {
 
     @Test
     fun updateOffice_UpdateOfficeAndValidateWithEquals() {
+        logInAs("uid7")
         val office = TestUtilsMedConnect.getSingleOfficeDTO()
         val inputJson = mapToJson(office)
         var mvcResult = mvc.perform(MockMvcRequestBuilders.post(URI_CREATE_NEW_OFFICE)
@@ -396,6 +406,7 @@ class OfficeControllerTest : AbstractWebTest() {
     }
     @Test
     fun getUnconfirmedPatients_shouldThrowResourceNotFoundException() {
+        logInAs("test-staff-01")
         val uri = URI_FIND_OFFICE_BY_ID + 17 + "/patients/unconfirmed"
         val mvcResult = mvc.perform(MockMvcRequestBuilders.get(uri)).andReturn()
 
@@ -405,6 +416,7 @@ class OfficeControllerTest : AbstractWebTest() {
 
     @Test
     fun getUnconfirmedPatients_shouldReturnEmptyArray() {
+        logInAs("test-staff-01")
         val uri = URI_FIND_OFFICE_BY_ID + 1 + "/patients/unconfirmed"
         val mvcResult = mvc.perform(MockMvcRequestBuilders.get(uri)).andReturn()
 
@@ -417,6 +429,7 @@ class OfficeControllerTest : AbstractWebTest() {
 
     @Test
     fun getUnconfirmedPatients_shouldReturn1Patient() {
+        logInAs("test-staff-05")
         val uri = URI_FIND_OFFICE_BY_ID + 3 + "/patients/unconfirmed"
         val mvcResult = mvc.perform(MockMvcRequestBuilders.get(uri)).andReturn()
 
@@ -429,6 +442,7 @@ class OfficeControllerTest : AbstractWebTest() {
 
     @Test
     fun getUnconfirmedPatients_shouldReturn2Patients() {
+        logInAs("test-staff-06")
         val uri = URI_FIND_OFFICE_BY_ID + 4 + "/patients/unconfirmed"
         val mvcResult = mvc.perform(MockMvcRequestBuilders.get(uri)).andReturn()
 
@@ -440,6 +454,7 @@ class OfficeControllerTest : AbstractWebTest() {
     }
     @Test
     fun deleteAppointmentsByOfficeANDPatient_shouldReturn404DueToOffice() {
+        logInAs("test-staff-01")
         val uri = URI_FIND_OFFICE_BY_ID + 37 + "/patient/" + 1
         val mvcResult = mvc.perform(MockMvcRequestBuilders.delete(uri)).andReturn()
 
@@ -449,6 +464,7 @@ class OfficeControllerTest : AbstractWebTest() {
 
     @Test
     fun deleteAppointmentsByOfficeANDPatient_shouldReturn404DueToPatient() {
+        logInAs("test-staff-01")
         val uri = URI_FIND_OFFICE_BY_ID + 1 + "/patient/" + 37
         val mvcResult = mvc.perform(MockMvcRequestBuilders.delete(uri)).andReturn()
 
@@ -458,6 +474,7 @@ class OfficeControllerTest : AbstractWebTest() {
 
     @Test
     fun deleteAppointmentsByOfficeANDPatient_shouldDeleteOneAppointment() {
+        logInAs("test-staff-05")
         var uri = URI_FIND_OFFICE_BY_ID + 3 + "/patient/" + 3
         var mvcResult = mvc.perform(MockMvcRequestBuilders.delete(uri)).andReturn()
 
@@ -501,6 +518,7 @@ class OfficeControllerTest : AbstractWebTest() {
 
     @Test
     fun addOffice_shouldReturn404DueToOffice() {
+        logInAs("test-staff-05")
         val uri = URI_FIND_OFFICE_BY_ID + 37 + "/patient/" + 3
         val mvcResult = mvc.perform(MockMvcRequestBuilders.put(uri)
             .contentType(MediaType.APPLICATION_JSON_VALUE).content("{}")).andReturn()
@@ -511,6 +529,7 @@ class OfficeControllerTest : AbstractWebTest() {
 
     @Test
     fun addOffice_shouldReturn404DueToPatient() {
+        logInAs("test-staff-05")
         val uri = URI_FIND_OFFICE_BY_ID + 3 + "/patient/" + 37
         val mvcResult = mvc.perform(MockMvcRequestBuilders.put(uri)
             .contentType(MediaType.APPLICATION_JSON_VALUE).content("{}")).andReturn()
@@ -521,6 +540,7 @@ class OfficeControllerTest : AbstractWebTest() {
 
     @Test
     fun addOffice_shouldReturn404DueToMissingRegistrationCode() {
+        logInAs("test-staff-05")
         val codeDTO = RegistrationCodeDTO()
         val inputJson = mapToJson(codeDTO)
 
@@ -546,6 +566,7 @@ class OfficeControllerTest : AbstractWebTest() {
         codeDTO.code = 1
         val inputJson = mapToJson(codeDTO)
         val uri = URI_FIND_OFFICE_BY_ID + 3 + "/patient/" + 3
+        logInAs("test-staff-05")
         mvcResult = mvc.perform(MockMvcRequestBuilders.put(uri)
             .contentType(MediaType.APPLICATION_JSON_VALUE).content(inputJson)).andReturn()
 
@@ -569,6 +590,7 @@ class OfficeControllerTest : AbstractWebTest() {
         val inputJson = mapToJson(codeDTO)
 
         var uri = URI_FIND_OFFICE_BY_ID + 3 + "/patient/" + 3
+        logInAs("test-staff-05")
         mvcResult = mvc.perform(MockMvcRequestBuilders.put(uri)
             .contentType(MediaType.APPLICATION_JSON_VALUE).content(inputJson)).andReturn()
 

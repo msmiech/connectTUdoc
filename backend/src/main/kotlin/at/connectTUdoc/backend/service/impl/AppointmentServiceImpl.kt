@@ -11,7 +11,6 @@ import at.connectTUdoc.backend.model.DayType
 import at.connectTUdoc.backend.model.Office
 import at.connectTUdoc.backend.model.Patient
 import at.connectTUdoc.backend.service.AppointmentService
-import at.connectTUdoc.backend.service.OfficeService
 import at.connectTUdoc.backend.service.PatientService
 import com.google.firebase.FirebaseException
 import java.time.DayOfWeek
@@ -21,6 +20,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
@@ -30,15 +30,11 @@ class AppointmentServiceImpl(
     private val patientService: PatientService,
     private val appointmentRepository: AppointmentRepository,
     private val officeRepository: OfficeRepository,
-    private val officeService: OfficeService,
     private val modelMapper: ModelMapper
 ) : AppointmentService {
 
     private val log = LoggerFactory.getLogger(javaClass)
     private val dayFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy")
-
-    override fun findAppointmentsByOffice(office: Office): List<AppointmentDTO> =
-        modelMapper.mapAll(appointmentRepository.findAppointmentsByOffice(office))
 
     override fun getAvailableAppointmentsByOfficeAndDate(officeId: Long, date: String): List<AppointmentDTO> {
         val office = officeRepository.findById(officeId).orElseThrow {
@@ -98,6 +94,7 @@ class AppointmentServiceImpl(
     }
 
     override fun createAppointment(appointment: AppointmentDTO): AppointmentDTO {
+        appointment.id = null // with an ID, it would replace the appointment that has this ID
         if (appointment.patient == null && appointment.patientName.isNullOrEmpty()) {
             log.info("No patient set for appointment, setting currently authenticated patient...")
             try {
@@ -145,8 +142,8 @@ class AppointmentServiceImpl(
                     !it.endTime!!.isBefore(end.toLocalTime())
         }
 
-    override fun updateAppointment(appointment: AppointmentDTO): AppointmentDTO {
-        val stored = appointmentRepository.findById(appointment.id!!).orElseThrow()
+    override fun updateAppointment(appointment: AppointmentDTO, uid: String): AppointmentDTO {
+        val stored = findAppointment(appointment.id!!, uid)
         stored.appointmentBegin = appointment.appointmentBegin
         stored.appointmentEnd = appointment.appointmentEnd
         validate(stored) { office, begin, end ->
@@ -155,15 +152,16 @@ class AppointmentServiceImpl(
         return modelMapper.mapTo(appointmentRepository.save(stored))
     }
 
-    override fun deleteAppointmentById(id: Long) {
-        if (!appointmentRepository.existsById(id)) {
-            throw ResourceNotFoundException("Es wurde kein Termin mit der id: $id gefunden.")
-        }
-        appointmentRepository.deleteById(id)
-    }
+    override fun deleteAppointmentById(id: Long, uid: String) = appointmentRepository.delete(findAppointment(id, uid))
 
-    override fun getAppointmentBetweenDatesByOffice(officeId: Long, startDate: String, endDate: String): List<AppointmentDTO> {
-        val office = modelMapper.mapTo<Office>(officeService.findOfficeById(officeId))
+    /** An appointment that is closed to this user gives the same answer as one that does not exist. */
+    private fun findAppointment(id: Long, uid: String): Appointment =
+        appointmentRepository.findByIdOrNull(id)?.takeIf { it.isOpenTo(uid) }
+            ?: throw ResourceNotFoundException("Es wurde kein Termin mit der id: $id gefunden.")
+
+    override fun getAppointmentBetweenDatesByOffice(officeId: Long, startDate: String, endDate: String, uid: String): List<AppointmentDTO> {
+        val office = officeRepository.findByIdOrNull(officeId)?.takeIf { it.hasStaff(uid) }
+            ?: throw ResourceNotFoundException("Es wurde keine Praxis mit der id: $officeId gefunden.")
         val start = LocalDate.parse(startDate, dayFormat).atStartOfDay()
         val end = LocalDate.parse(endDate, dayFormat).atTime(LocalTime.MAX)
         return modelMapper.mapAll(appointmentRepository.getAppointmentsBetweenDatesByOffice(office, start, end))

@@ -35,7 +35,7 @@ class ChatThread() {
     /** SEC-04: the side this user is on, or null if the chat is none of their business. */
     fun roleOf(uid: String): ChatRole? = when {
         patient?.uid == uid -> ChatRole.PATIENT
-        office?.officeWorkers.orEmpty().any { it.uid == uid } -> ChatRole.OFFICE
+        office?.hasStaff(uid) == true -> ChatRole.OFFICE
         else -> null
     }
 

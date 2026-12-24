@@ -61,6 +61,8 @@ class Office {
         this.officehours = officehours
     }
 
+    fun hasStaff(uid: String): Boolean = officeWorkers.orEmpty().any { it.uid == uid }
+
     fun addOfficePatient(patient: Patient) {
         val patients = officePatients ?: ArrayList<Patient>().also { officePatients = it }
         patients.add(patient)

@@ -31,6 +31,9 @@ class Appointment {
     var appointmentEnd: LocalDateTime? = null
     var patientName: String? = null
 
+    /** SEC-04: the patient and the staff of the office, nobody else. */
+    fun isOpenTo(uid: String): Boolean = patient?.uid == uid || office?.hasStaff(uid) == true
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false

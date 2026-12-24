@@ -22,9 +22,9 @@ The course set one central requirement: every request is checked by an external 
 
 **Today (code from 2019):** The client signs in with Firebase and sends the token with each request. The backend asks the Firebase library to verify it and learns the user's ID. Office search and free appointments are public.
 
-**Added in 2026:** Only the patient and the staff of the office can use a chat. For everyone else, the chat does not exist ([decision](docs/adr/0004-permissions-in-the-services.md)).
+**Added in 2026:** Only the patient and the staff of the office can use a chat or an appointment. For everyone else, it does not exist ([decision](docs/adr/0004-permissions-in-the-services.md)).
 
-**Known gap:** Appointments and offices do not have such rules yet. Any logged-in user can change them ([#8](https://github.com/msmiech/connectTUdoc/issues/8)).
+**Known gaps:** Offices do not have such rules yet, so any logged-in user can change them ([#8](https://github.com/msmiech/connectTUdoc/issues/8)). Bookings can name another patient ([#10](https://github.com/msmiech/connectTUdoc/issues/10)).
 
 **Planned:** An office becomes a workspace with members and roles: patient, assistant and doctor. The external authority still says who someone is. The backend decides what they may do, and refuses by default.
 

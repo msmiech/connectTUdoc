@@ -6,7 +6,6 @@ import at.connectTUdoc.backend.dto.OfficeDTO
 import at.connectTUdoc.backend.dto.OfficeHourDTO
 import at.connectTUdoc.backend.model.DayType
 import at.connectTUdoc.backend.service.FirebaseService
-import at.connectTUdoc.backend.utils.TestUtilsMedConnect
 import com.google.firebase.auth.UserRecord
 import java.time.DayOfWeek
 import java.time.LocalDateTime
@@ -131,8 +130,9 @@ class AppointmentControllerTest : AbstractWebTest() {
 
     @Test
     fun postSignupForAppointment_ErrorDueToAppointmentInThePast() {
+        logInAs("test-patient-01")
         val appointmentDTO = AppointmentDTO()
-        appointmentDTO.office = TestUtilsMedConnect.getSingleOfficeDTO()
+        appointmentDTO.office = OfficeDTO().apply { id = 4 }
         appointmentDTO.patientName = "Max Musterman"
         appointmentDTO.appointmentBegin = LocalDateTime.of(2019, 1, 9, 14, 0)
         appointmentDTO.appointmentEnd = LocalDateTime.of(2019, 1, 9, 14, 30)
@@ -147,6 +147,7 @@ class AppointmentControllerTest : AbstractWebTest() {
 
     @Test
     fun postSignupForAppointment_CreatesNewAppointment() {
+        logInAs("test-patient-01")
         val officeDTO = OfficeDTO()
         val officehours = mutableListOf<OfficeHourDTO>()
         officeDTO.id = 4L

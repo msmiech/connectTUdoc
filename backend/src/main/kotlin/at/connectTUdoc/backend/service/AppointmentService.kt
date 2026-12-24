@@ -1,6 +1,7 @@
 package at.connectTUdoc.backend.service
 
 import at.connectTUdoc.backend.dto.AppointmentDTO
+import com.google.firebase.FirebaseException
 
 /**
  * Appointments of patients at offices.
@@ -15,8 +16,12 @@ interface AppointmentService {
     /** Only appointments that have not begun yet. */
     fun getAllAppointmentsOfLoggedInUser(): List<AppointmentDTO>
 
-    /** Always adds a new appointment. Books for the patient who is logged in, if the appointment names nobody else. */
-    fun createAppointment(appointment: AppointmentDTO): AppointmentDTO
+    /**
+     * Always adds a new appointment. Staff book for patients of their office, or by name for people without an account.
+     * Everyone else books for themselves and can add a name, for example of a child.
+     */
+    @Throws(FirebaseException::class)
+    fun createAppointment(appointment: AppointmentDTO, uid: String): AppointmentDTO
 
     /** For the patient and the staff of the office. */
     fun deleteAppointmentById(id: Long, uid: String)

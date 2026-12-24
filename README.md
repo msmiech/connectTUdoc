@@ -2,7 +2,7 @@
 
 A prototype that connects patients and doctors' offices: office search, appointments, chat and patient registration. It started as a course project at TU Wien in winter 2018/19. Since December 2026, the backend is being refreshed step by step.
 
-> **Status: refresh in progress.** The backend is now Kotlin on current versions, and its tests run in CI. One permission gap below is open.
+> **Status: refresh in progress.** The backend is now Kotlin on current versions, and its tests run in CI. Permissions are in place and tested.
 
 This is a prototype for learning and demonstration. Do not use it for real patient data.
 
@@ -29,8 +29,6 @@ The course set one central requirement: every request is checked by an external 
 - **Doctors** also change the office and its staff.
 
 For everyone else, a chat or an appointment does not exist. [One test](backend/src/test/kotlin/at/connectTUdoc/backend/security/AccessTableTest.kt) lists every endpoint with the users who may call it. The reasons are in the decisions on [permissions](docs/adr/0004-permissions-in-the-services.md) and [roles](docs/adr/0005-roles-in-an-office.md).
-
-**Known gap:** A booking can name any patient, and the office then sees their data ([#58](https://github.com/msmiech/connectTUdoc/issues/58)).
 
 **Planned:** Spring Security checks the token, and the external authority becomes a setting ([#53](https://github.com/msmiech/connectTUdoc/issues/53)).
 

@@ -34,7 +34,7 @@ class AppointmentController(private val appointmentService: AppointmentService) 
     @PostMapping
     @Operation(summary = "Create a new appointment")
     fun postSignupForAppointment(@RequestBody appointment: AppointmentDTO): Boolean {
-        appointmentService.createAppointment(appointment)
+        appointmentService.createAppointment(appointment, currentUid())
         return true
     }
 

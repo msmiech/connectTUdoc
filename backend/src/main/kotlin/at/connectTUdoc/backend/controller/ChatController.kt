@@ -17,7 +17,6 @@ import java.io.IOException
 import org.slf4j.LoggerFactory
 import org.springframework.http.ContentDisposition
 import org.springframework.http.HttpHeaders
-import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.CrossOrigin
 import org.springframework.web.bind.annotation.GetMapping
@@ -28,7 +27,6 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
-import org.springframework.web.server.ResponseStatusException
 
 @Tag(name = "The Chat REST service")
 @RestController
@@ -56,7 +54,7 @@ class ChatController(
 
     @GetMapping("/thread/{threadID}")
     @Operation(summary = "Get a chat thread by its id")
-    fun getThreadByThreadID(@PathVariable threadID: Long): ChatThreadDTO = chatService.getChatThreadByThreadID(threadID)
+    fun getThreadByThreadID(@PathVariable threadID: Long): ChatThreadDTO = chatService.findChatThreadById(threadID, currentUid())
 
     @GetMapping("/officeThread/{officeID}")
     @Operation(summary = "Get the chat thread of the current user with a specific office")
@@ -72,18 +70,15 @@ class ChatController(
             return chatService.createThread(patientService.findPatientByUid(uid), officeService.findOfficeById(id))
         }
         val office = officeOfStaff(uid) // first, so that strangers cannot find out which patients exist
-        val patient = patientService.findPatientById(id) ?: throw ResourceNotFoundException("Kein Patient mit der ID: $id gespeichert.")
+        val patient = officeService.getPatientsByOfficeId(office.id!!).find { it.id == id }
+            ?: throw ResourceNotFoundException("Kein Patient mit der ID: $id gespeichert.")
         return chatService.createThread(patient, office)
     }
 
     @GetMapping("/message/{threadID}")
     @Operation(summary = "Get a list of all chat messages of a specific chat thread")
-    fun getAllChatMessagesByThreadID(@PathVariable threadID: Long): List<ChatMessageDTO> {
-        if (!patientService.existsByUid(currentUid())) {
-            chatService.setZeroUnreadMessagesByChatThreadID(threadID)
-        }
-        return chatService.findAllChatMessagesByThreadID(threadID)
-    }
+    fun getAllChatMessagesByThreadID(@PathVariable threadID: Long): List<ChatMessageDTO> =
+        chatService.findAllChatMessagesByThreadID(threadID, currentUid())
 
     @PostMapping("/message/{threadID}")
     @Operation(summary = "Post a simple message without attachment")
@@ -107,19 +102,9 @@ class ChatController(
     }
 
     private fun createMessage(message: String, threadID: Long, attachment: ChatAttachmentDTO?): ChatMessageDTO {
-        val uid = currentUid()
-        val chatThread = chatService.getChatThreadByThreadID(threadID)
-        chatService.increaseUnreadMessagesByChatThreadID(threadID)
-
-        val fromPatient = patientService.existsByUid(uid)
-        val participants = if (fromPatient) listOf(chatThread.patient!!) else chatThread.office!!.officeWorkers!!
-        if (participants.none { it.uid == uid }) {
-            throw ResponseStatusException(HttpStatus.CONFLICT, "Der Benutzer ist kein Teilnehmer an diesem Chat!", ResourceNotFoundException())
-        }
-
-        val newMessage = chatService.createMessage(message, threadID, fromPatient, uid, attachment)
+        val newMessage = chatService.createMessage(message, threadID, currentUid(), attachment)
         try {
-            sendNotifications(chatThread, fromPatient)
+            sendNotifications(newMessage.chatThread!!, newMessage.patientMessage)
         } catch (e: FirebaseException) {
             log.error("Can't send notification!")
         }
@@ -144,7 +129,7 @@ class ChatController(
     @GetMapping("/attachment/{messageid}")
     @Operation(summary = "Get the attachment of a specific message")
     fun getAttachmentToMessage(@PathVariable messageid: Long): ResponseEntity<ByteArray> {
-        val attachment = chatService.findChatMessageById(messageid).chatAttachment!!
+        val attachment = chatService.findChatMessageById(messageid, currentUid()).chatAttachment!!
         val disposition = ContentDisposition.attachment().filename(attachment.fileName!!, Charsets.UTF_8).build()
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())

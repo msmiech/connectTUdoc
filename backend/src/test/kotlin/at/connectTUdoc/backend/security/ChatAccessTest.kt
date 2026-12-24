@@ -3,6 +3,8 @@ package at.connectTUdoc.backend.security
 import at.connectTUdoc.backend.BackendApplication
 import at.connectTUdoc.backend.dao.ChatMessageRepository
 import at.connectTUdoc.backend.dao.ChatThreadRepository
+import at.connectTUdoc.backend.dao.PatientRepository
+import at.connectTUdoc.backend.model.Patient
 import at.connectTUdoc.backend.service.FirebaseService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
@@ -57,6 +59,9 @@ class ChatAccessTest {
     @Autowired
     private lateinit var messages: ChatMessageRepository
 
+    @Autowired
+    private lateinit var patients: PatientRepository
+
     @MockitoBean
     private lateinit var firebase: FirebaseService
     private lateinit var mvc: MockMvc
@@ -109,6 +114,15 @@ class ChatAccessTest {
         assertEquals(200, call(DOCTOR, openChatWith(1)).status)
         assertEquals(404, call(DOCTOR, openChatWith(999)).status)
         assertEquals(404, call(DOCTOR, openChatWith(3)).status)
+    }
+
+    @Test
+    fun staff_answersForTheOffice_evenIfAlsoAPatient() {
+        patients.saveAndFlush(Patient().apply { uid = DOCTOR })
+
+        assertEquals(200, call(DOCTOR, writeMessage(CHAT)).status)
+
+        assertEquals(false, messages.findAll().single { it.senderUid == DOCTOR }.patientMessage)
     }
 
     /** Outsiders get the same answer as for a [missing] record, so they do not learn what exists. */

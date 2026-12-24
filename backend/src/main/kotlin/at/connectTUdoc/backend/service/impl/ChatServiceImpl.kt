@@ -9,6 +9,7 @@ import at.connectTUdoc.backend.dto.OfficeDTO
 import at.connectTUdoc.backend.dto.PatientDTO
 import at.connectTUdoc.backend.exception.ResourceNotFoundException
 import at.connectTUdoc.backend.model.ChatMessage
+import at.connectTUdoc.backend.model.ChatRole
 import at.connectTUdoc.backend.model.ChatThread
 import at.connectTUdoc.backend.service.ChatService
 import at.connectTUdoc.backend.service.FileStorageService
@@ -16,9 +17,8 @@ import java.io.IOException
 import java.time.LocalDateTime
 import java.util.UUID
 import org.modelmapper.ModelMapper
-import org.springframework.http.HttpStatus
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
-import org.springframework.web.server.ResponseStatusException
 
 @Service
 class ChatServiceImpl(
@@ -32,20 +32,30 @@ class ChatServiceImpl(
         modelMapper.mapTo(chatThreadRepository.save(ChatThread(modelMapper.mapTo(patient), modelMapper.mapTo(office))))
 
     @Throws(IOException::class)
-    override fun createMessage(message: String, threadId: Long, patientMessage: Boolean, senderUid: String, chatAttachment: ChatAttachmentDTO?): ChatMessageDTO {
-        val chatThread = chatThreadRepository.findById(threadId).orElseThrow { chatConflict(threadId) }
+    override fun createMessage(message: String, threadId: Long, uid: String, chatAttachment: ChatAttachmentDTO?): ChatMessageDTO {
+        val (chatThread, role) = findThread(threadId, uid)
         chatAttachment?.validate()
+        chatThread.unreadMessages++
+        chatThreadRepository.save(chatThread)
+
         val attachmentPath = if (chatAttachment == null) "" else store(chatAttachment, chatThread)
-        val chatMessage = ChatMessage(patientMessage, senderUid, chatThread, LocalDateTime.now(), message, attachmentPath, chatAttachment != null)
+        val fromPatient = role == ChatRole.PATIENT
+        val chatMessage = ChatMessage(fromPatient, uid, chatThread, LocalDateTime.now(), message, attachmentPath, chatAttachment != null)
         chatMessage.attachmentName = chatAttachment?.fileName
         return toDto(chatMessageRepository.save(chatMessage), withContent = false)
     }
 
-    override fun getChatThreadByThreadID(threadId: Long): ChatThreadDTO = modelMapper.mapTo(findThread(threadId))
+    override fun findChatThreadById(threadId: Long, uid: String): ChatThreadDTO = modelMapper.mapTo(findThread(threadId, uid).first)
 
     @Throws(IOException::class)
-    override fun findAllChatMessagesByThreadID(threadId: Long): List<ChatMessageDTO> =
-        chatMessageRepository.findAllByChatThreadOrderByCreateDateTimeAsc(findThread(threadId)).map { toDto(it, withContent = false) }
+    override fun findAllChatMessagesByThreadID(threadId: Long, uid: String): List<ChatMessageDTO> {
+        val (chatThread, role) = findThread(threadId, uid)
+        if (role == ChatRole.OFFICE) {
+            chatThread.unreadMessages = 0
+            chatThreadRepository.save(chatThread)
+        }
+        return chatMessageRepository.findAllByChatThreadOrderByCreateDateTimeAsc(chatThread).map { toDto(it, withContent = false) }
+    }
 
     private fun toDto(chatMessage: ChatMessage, withContent: Boolean): ChatMessageDTO {
         val dto = modelMapper.mapTo<ChatMessageDTO>(chatMessage)
@@ -73,8 +83,11 @@ class ChatServiceImpl(
         modelMapper.mapTo(chatThreadRepository.findOneByPatientAndOffice(modelMapper.mapTo(patient), modelMapper.mapTo(office)))
 
     @Throws(IOException::class)
-    override fun findChatMessageById(messageId: Long): ChatMessageDTO =
-        toDto(chatMessageRepository.findById(messageId).orElseThrow { chatConflict(messageId) }, withContent = true)
+    override fun findChatMessageById(messageId: Long, uid: String): ChatMessageDTO {
+        val message = chatMessageRepository.findByIdOrNull(messageId)?.takeIf { it.chatThread?.roleOf(uid) != null }
+            ?: throw ResourceNotFoundException("Keine Nachricht mit der ID $messageId gefunden!")
+        return toDto(message, withContent = true)
+    }
 
     /** The path contains nothing that the caller can choose. */
     private fun store(attachment: ChatAttachmentDTO, chatThread: ChatThread): String {
@@ -83,21 +96,10 @@ class ChatServiceImpl(
         return path
     }
 
-    override fun increaseUnreadMessagesByChatThreadID(threadId: Long) {
-        val chatThread = findThread(threadId)
-        chatThread.unreadMessages++
-        chatThreadRepository.save(chatThread)
+    /** A chat that exists but is closed to this user gives the same answer as one that does not exist. */
+    private fun findThread(threadId: Long, uid: String): Pair<ChatThread, ChatRole> {
+        val chatThread = chatThreadRepository.findByIdOrNull(threadId)
+        val role = chatThread?.roleOf(uid) ?: throw ResourceNotFoundException("Kein Chat mit der ID $threadId gefunden!")
+        return chatThread to role
     }
-
-    override fun setZeroUnreadMessagesByChatThreadID(threadId: Long) {
-        val chatThread = findThread(threadId)
-        chatThread.unreadMessages = 0
-        chatThreadRepository.save(chatThread)
-    }
-
-    private fun findThread(threadId: Long): ChatThread = chatThreadRepository.findById(threadId)
-        .orElseThrow { ResourceNotFoundException("Kein Chat mit der ID $threadId gefunden!") }
-
-    private fun chatConflict(id: Long) =
-        ResponseStatusException(HttpStatus.CONFLICT, "Kein Chat mit der ID $id gefunden!", ResourceNotFoundException())
 }

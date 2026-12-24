@@ -26,7 +26,6 @@ import org.springframework.security.core.context.SecurityContext
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-import org.springframework.web.server.ResponseStatusException
 
 private const val URI_CREATE_MESSAGE_WITH_ATTACHMENT = "/chat/attachment/"
 private const val URI_GET_MESSAGE_WITH_ATTACHMENT = "/chat/attachment/"
@@ -36,6 +35,7 @@ private const val URI_GET_CHATTHREAD_BY_ID = "/chat/thread/"
 private const val URI_GET_CHATTHREAD_BY_OFFICE_ID = "/chat/officeThread/"
 private const val URI_GET_ALL_MESSAGES_BY_THREAD_ID = "/chat/message/"
 private const val PATH_ATTACHMENT_MESSAGE_PARAM_NAME = "message"
+private const val UID_FOR_PATIENT_WITH_ID_1 = "test-patient-01"
 private const val UID_FOR_PATIENT_WITH_ID_2 = "test-patient-02"
 private const val UID_FOR_MEDICALWORKER_WITH_ID_1 = "test-staff-01"
 
@@ -62,7 +62,7 @@ class ChatControllerTest : AbstractWebTest() {
 
     @Test
     fun getAllChatMessagesByThreadId_shouldReturn6Messages() {
-        given(authentication.name).willReturn(UID_FOR_PATIENT_WITH_ID_2)
+        given(authentication.name).willReturn(UID_FOR_PATIENT_WITH_ID_1)
         given(securityContext.authentication).willReturn(authentication)
         SecurityContextHolder.setContext(securityContext)
 
@@ -135,6 +135,10 @@ class ChatControllerTest : AbstractWebTest() {
 
     @Test
     fun getChatThreadById_shouldReturnChatThreadWithId1() {
+        given(authentication.name).willReturn(UID_FOR_PATIENT_WITH_ID_1)
+        given(securityContext.authentication).willReturn(authentication)
+        SecurityContextHolder.setContext(securityContext)
+
         val uri = URI_GET_CHATTHREAD_BY_ID + 1
         val mvcResult = mvc.perform(MockMvcRequestBuilders.get(uri)).andReturn()
 
@@ -147,6 +151,10 @@ class ChatControllerTest : AbstractWebTest() {
 
     @Test
     fun getChatThreadById_shouldThrowResourceNotFoundExceptionWithCode404() {
+        given(authentication.name).willReturn(UID_FOR_PATIENT_WITH_ID_2)
+        given(securityContext.authentication).willReturn(authentication)
+        SecurityContextHolder.setContext(securityContext)
+
         val uri = URI_GET_CHATTHREAD_BY_ID + 45895
         val mvcResult = mvc.perform(MockMvcRequestBuilders.get(uri)).andReturn()
 
@@ -224,7 +232,7 @@ class ChatControllerTest : AbstractWebTest() {
     }
 
     @Test
-    fun createSimpleMessage_shouldThrowResponseStatusExceptionWithCode409WrongThreadId() {
+    fun createSimpleMessage_shouldThrowResourceNotFoundExceptionWrongThreadId() {
         val compareText = "Hugo wird es bringen"
 
         given(authentication.name).willReturn(UID_FOR_PATIENT_WITH_ID_2)
@@ -238,8 +246,8 @@ class ChatControllerTest : AbstractWebTest() {
 
         val status = mvcResult.response.status
 
-        assertEquals(409, mvcResult.response.status)
-        assertEquals(ResponseStatusException::class.java, mvcResult.resolvedException!!.javaClass)
+        assertEquals(404, mvcResult.response.status)
+        assertEquals(ResourceNotFoundException::class.java, mvcResult.resolvedException!!.javaClass)
     }
 
     @Test
@@ -260,7 +268,7 @@ class ChatControllerTest : AbstractWebTest() {
     }
 
     @Test
-    fun createSimpleMessage_shouldThrowResponseStatusExceptionWithCode409WrongUser() {
+    fun createSimpleMessage_shouldThrowResourceNotFoundExceptionWrongUser() {
         val compareText = "Hugo wird es bringen"
 
         given(authentication.name).willReturn("kajdfkasldoef")
@@ -272,9 +280,9 @@ class ChatControllerTest : AbstractWebTest() {
         val mvcResult = mvc.perform(MockMvcRequestBuilders.post(uri)
             .contentType(MediaType.APPLICATION_JSON).content(compareText)).andReturn()
 
-        assertEquals(409, mvcResult.response.status)
-        assertEquals(ResponseStatusException::class.java, mvcResult.resolvedException!!.javaClass)
-        assertEquals("409 CONFLICT \"Der Benutzer ist kein Teilnehmer an diesem Chat!\"",
+        assertEquals(404, mvcResult.response.status)
+        assertEquals(ResourceNotFoundException::class.java, mvcResult.resolvedException!!.javaClass)
+        assertEquals("Kein Chat mit der ID 1 gefunden!",
             mvcResult.resolvedException!!.message)
     }
 
@@ -318,7 +326,7 @@ class ChatControllerTest : AbstractWebTest() {
     }
 
     @Test
-    fun createChatMessageWithAttachment_shouldThrowResponseStatusExceptionWithCode409() {
+    fun createChatMessageWithAttachment_shouldThrowResourceNotFoundExceptionWrongThreadId() {
         given(authentication.name).willReturn(UID_FOR_PATIENT_WITH_ID_2)
         given(securityContext.authentication).willReturn(authentication)
         SecurityContextHolder.setContext(securityContext)
@@ -341,8 +349,8 @@ class ChatControllerTest : AbstractWebTest() {
 
         val status = mvcResult.response.status
 
-        assertEquals(409, mvcResult.response.status)
-        assertEquals(ResponseStatusException::class.java, mvcResult.resolvedException!!.javaClass)
+        assertEquals(404, mvcResult.response.status)
+        assertEquals(ResourceNotFoundException::class.java, mvcResult.resolvedException!!.javaClass)
     }
 
     @Test
@@ -463,13 +471,17 @@ class ChatControllerTest : AbstractWebTest() {
     }
 
     @Test
-    fun getChatMessageWithAttachment_shouldThrowResponseStatusExceptionWithCode409() {
+    fun getChatMessageWithAttachment_shouldThrowResourceNotFoundException() {
+        given(authentication.name).willReturn(UID_FOR_PATIENT_WITH_ID_2)
+        given(securityContext.authentication).willReturn(authentication)
+        SecurityContextHolder.setContext(securityContext)
+
         // load the attachment from the id
         val uri = URI_GET_MESSAGE_WITH_ATTACHMENT + 9999
 
         val mvcResult = mvc.perform(MockMvcRequestBuilders.get(uri)).andReturn()
 
-        assertEquals(409, mvcResult.response.status)
-        assertEquals(ResponseStatusException::class.java, mvcResult.resolvedException!!.javaClass)
+        assertEquals(404, mvcResult.response.status)
+        assertEquals(ResourceNotFoundException::class.java, mvcResult.resolvedException!!.javaClass)
     }
 }

@@ -28,9 +28,6 @@ class PatientServiceImpl(
         return modelMapper.mapTo(patient)
     }
 
-    override fun findPatientById(id: Long): PatientDTO? =
-        patientRepository.findById(id).map { modelMapper.mapTo<PatientDTO>(it) }.orElse(null)
-
     override fun createOrUpdatePatient(patient: PatientDTO?): PatientDTO {
         requireNotNull(patient) { "Patient muss existieren!" }
         return modelMapper.mapTo(patientRepository.save(modelMapper.mapTo<Patient>(patient)))

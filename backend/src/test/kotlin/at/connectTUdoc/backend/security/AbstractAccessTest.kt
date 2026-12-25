@@ -1,7 +1,7 @@
 package at.connectTUdoc.backend.security
 
 import at.connectTUdoc.backend.BackendApplication
-import at.connectTUdoc.backend.service.FirebaseService
+import at.connectTUdoc.backend.common.application.FirebaseService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.assertAll

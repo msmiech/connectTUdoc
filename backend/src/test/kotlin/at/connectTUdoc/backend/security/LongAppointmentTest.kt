@@ -1,6 +1,6 @@
 package at.connectTUdoc.backend.security
 
-import at.connectTUdoc.backend.dao.AppointmentRepository
+import at.connectTUdoc.backend.appointment.application.AppointmentRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired

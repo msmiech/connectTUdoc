@@ -1,6 +1,6 @@
 package at.connectTUdoc.backend.security
 
-import at.connectTUdoc.backend.dao.AppointmentRepository
+import at.connectTUdoc.backend.appointment.application.AppointmentRepository
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.Assertions.assertEquals

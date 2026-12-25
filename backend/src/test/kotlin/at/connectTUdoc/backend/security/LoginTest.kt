@@ -1,7 +1,7 @@
 package at.connectTUdoc.backend.security
 
 import at.connectTUdoc.backend.BackendApplication
-import at.connectTUdoc.backend.config.security.WebSecurityConfig
+import at.connectTUdoc.backend.common.adapter.WebSecurityConfig
 import com.nimbusds.jose.JWSAlgorithm
 import com.nimbusds.jose.JWSHeader
 import com.nimbusds.jose.crypto.MACSigner

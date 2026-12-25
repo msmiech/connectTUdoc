@@ -1,6 +1,6 @@
 package at.connectTUdoc.backend.security
 
-import at.connectTUdoc.backend.dao.ChatMessageRepository
+import at.connectTUdoc.backend.chat.application.ChatMessageRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest

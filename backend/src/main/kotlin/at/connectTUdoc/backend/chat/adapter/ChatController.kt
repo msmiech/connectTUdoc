@@ -4,13 +4,13 @@ import at.connectTUdoc.backend.chat.application.ChatAttachmentDTO
 import at.connectTUdoc.backend.chat.application.ChatMessageDTO
 import at.connectTUdoc.backend.chat.application.ChatService
 import at.connectTUdoc.backend.chat.application.ChatThreadDTO
-import at.connectTUdoc.backend.common.application.FirebaseService
+import at.connectTUdoc.backend.common.adapter.currentUid
+import at.connectTUdoc.backend.common.application.NotificationException
+import at.connectTUdoc.backend.common.application.NotificationService
 import at.connectTUdoc.backend.common.application.ResourceNotFoundException
-import at.connectTUdoc.backend.common.application.currentUid
 import at.connectTUdoc.backend.office.application.MedicalWorkerService
 import at.connectTUdoc.backend.office.application.OfficeService
 import at.connectTUdoc.backend.patient.application.PatientService
-import com.google.firebase.FirebaseException
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import java.io.IOException
@@ -37,7 +37,7 @@ class ChatController(
     private val medicalWorkerService: MedicalWorkerService,
     private val patientService: PatientService,
     private val officeService: OfficeService,
-    private val firebaseService: FirebaseService
+    private val notificationService: NotificationService
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -105,7 +105,7 @@ class ChatController(
         val newMessage = chatService.createMessage(message, threadID, currentUid(), attachment)
         try {
             sendNotifications(newMessage.chatThread!!, newMessage.patientMessage)
-        } catch (e: FirebaseException) {
+        } catch (e: NotificationException) {
             log.error("Can't send notification!")
         }
         return newMessage
@@ -118,11 +118,11 @@ class ChatController(
         val patientTopic = patient.uid!!
         val officeTopic = "office-${office.id}"
         if (fromPatient) {
-            firebaseService.sendNotification("", "", office.id.toString(), patientTopic)
-            firebaseService.sendNotification("${patient.firstName} ${patient.lastName}", "Neue Nachricht", chatThread.id.toString(), officeTopic)
+            notificationService.sendNotification("", "", office.id.toString(), patientTopic)
+            notificationService.sendNotification("${patient.firstName} ${patient.lastName}", "Neue Nachricht", chatThread.id.toString(), officeTopic)
         } else {
-            firebaseService.sendNotification("", "", chatThread.id.toString(), officeTopic)
-            firebaseService.sendNotification(office.name!!, "Neue Nachricht", office.id.toString(), patientTopic)
+            notificationService.sendNotification("", "", chatThread.id.toString(), officeTopic)
+            notificationService.sendNotification(office.name!!, "Neue Nachricht", office.id.toString(), patientTopic)
         }
     }
 

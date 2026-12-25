@@ -1,7 +1,7 @@
 package at.connectTUdoc.backend.chat.adapter
 
 import at.connectTUdoc.backend.chat.application.ChatMessageDTO
-import at.connectTUdoc.backend.common.application.FirebaseService
+import at.connectTUdoc.backend.common.application.NotificationService
 import at.connectTUdoc.backend.common.application.ResourceNotFoundException
 import at.connectTUdoc.backend.common.application.UserNotAuthenticatedException
 import at.connectTUdoc.backend.utils.AbstractWebTest
@@ -51,7 +51,7 @@ class ChatControllerTest : AbstractWebTest() {
     private lateinit var securityContext: SecurityContext
 
     @MockitoBean
-    private lateinit var firebaseService: FirebaseService
+    private lateinit var notificationService: NotificationService
 
     // get File from resource
     @Value("classpath:Test.png")

@@ -1,6 +1,6 @@
 package at.connectTUdoc.backend.office.adapter
 
-import at.connectTUdoc.backend.common.application.FirebaseService
+import at.connectTUdoc.backend.common.application.NotificationService
 import at.connectTUdoc.backend.common.application.ResourceNotFoundException
 import at.connectTUdoc.backend.common.application.UserNotAuthenticatedException
 import at.connectTUdoc.backend.office.application.OfficeDTO
@@ -52,7 +52,7 @@ class OfficeControllerTest : AbstractWebTest() {
     private lateinit var securityContext: SecurityContext
 
     @MockitoBean
-    private lateinit var firebaseService: FirebaseService
+    private lateinit var notificationService: NotificationService
 
     private fun logInAs(uid: String) {
         given(authentication.name).willReturn(uid)

@@ -1,7 +1,7 @@
 package at.connectTUdoc.backend.appointment.application
 
 import at.connectTUdoc.backend.appointment.domain.Appointment
-import at.connectTUdoc.backend.common.application.FirebaseService
+import at.connectTUdoc.backend.common.application.NotificationService
 import at.connectTUdoc.backend.common.application.ResourceNotFoundException
 import at.connectTUdoc.backend.office.application.OfficeRepository
 import at.connectTUdoc.backend.office.domain.DayType
@@ -35,7 +35,7 @@ private const val STAFF_UID = "uid7" // works at the office of the test objects
 @SpringJUnitConfig(PatientServiceImpl::class, AppointmentServiceImpl::class, ModelMapper::class)
 class AppointmentServiceTest {
     @MockitoBean
-    private lateinit var firebaseService: FirebaseService
+    private lateinit var notificationService: NotificationService
 
     @MockitoBean
     private lateinit var patientRepository: PatientRepository

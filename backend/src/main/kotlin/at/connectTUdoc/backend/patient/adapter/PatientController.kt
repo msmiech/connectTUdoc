@@ -1,8 +1,8 @@
 package at.connectTUdoc.backend.patient.adapter
 
-import at.connectTUdoc.backend.common.application.FirebaseService
-import at.connectTUdoc.backend.common.application.currentUid
-import at.connectTUdoc.backend.common.application.currentUser
+import at.connectTUdoc.backend.common.adapter.currentUid
+import at.connectTUdoc.backend.common.adapter.currentUser
+import at.connectTUdoc.backend.common.application.NotificationService
 import at.connectTUdoc.backend.patient.application.PatientDTO
 import at.connectTUdoc.backend.patient.application.PatientService
 import io.swagger.v3.oas.annotations.Operation
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController
 @CrossOrigin
 class PatientController(
     private val patientService: PatientService,
-    private val firebaseService: FirebaseService
+    private val notificationService: NotificationService
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -38,7 +38,7 @@ class PatientController(
     @PostMapping("/subscribe")
     @Operation(summary = "Subscribes to notifications")
     fun subscribe(@RequestBody registrationToken: String): Boolean {
-        firebaseService.subscribeToTopic(registrationToken, currentUid())
+        notificationService.subscribeToTopic(registrationToken, currentUid())
         return true
     }
 }

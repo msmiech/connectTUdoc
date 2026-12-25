@@ -25,8 +25,14 @@ fun main(args: Array<String>) {
 
 /** Needs firebase.serviceAccountKey.json. Without this file the backend runs, but cannot send notifications. */
 private fun connectToFirebase() {
+    val log = LoggerFactory.getLogger(BackendApplication::class.java)
+    val key = ClassPathResource("/firebase.serviceAccountKey.json")
+    if (!key.exists()) {
+        log.warn("No firebase.serviceAccountKey.json, so nobody gets notifications")
+        return
+    }
     try {
-        val credentials = ClassPathResource("/firebase.serviceAccountKey.json").inputStream.use { GoogleCredentials.fromStream(it) }
+        val credentials = key.inputStream.use { GoogleCredentials.fromStream(it) }
         FirebaseApp.initializeApp(
             FirebaseOptions.builder()
                 .setCredentials(credentials)
@@ -34,6 +40,6 @@ private fun connectToFirebase() {
                 .build()
         )
     } catch (e: Exception) {
-        LoggerFactory.getLogger(BackendApplication::class.java).error(e.message, e.cause)
+        log.error(e.message, e.cause)
     }
 }

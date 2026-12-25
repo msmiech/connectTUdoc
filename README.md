@@ -10,11 +10,45 @@ This is a prototype for learning and demonstration. Do not use it for real patie
 
 | Part | State |
 |---|---|
-| `backend/` | Kotlin, Spring Boot 4.2, Java 25, PostgreSQL. Next: a demo that starts with one command. |
+| `backend/` | Kotlin, Spring Boot 4.2, Java 25, PostgreSQL |
 | `legacy/` | Angular and Android clients from 2019. Archived, they do not run. [Why](legacy/README.md) |
 | `docs/` | [Requirements](docs/requirements.md) and [decisions](docs/adr) |
 
 Run the tests with Java 25 and a running Docker: `sh ./mvnw verify` in `backend/`. They start their own PostgreSQL.
+
+## Try it
+
+You only need Docker. This starts the backend with invented offices and patients, and a small local login server in place of Firebase. The first start takes a few minutes.
+
+```
+docker compose up --detach --wait
+sh scripts/demo.sh
+```
+
+[The script](scripts/demo.sh) logs in as different people and shows who may do what. On Windows, run it in Git Bash.
+
+```
+Chat 1 belongs to patient 1 and office 1
+200  the patient writes a message
+200  an assistant of the office reads it
+404  another patient does not even learn that the chat exists
+404  neither does a doctor of another office
+401  a changed token is refused
+Office 1 gets a new name
+403  an assistant may not do that
+404  a doctor of another office may not either
+200  a doctor of office 1 may
+```
+
+To try more, get a token for any user of the [demo data](backend/src/main/resources/db/demo/V1_1__demo_data.sql), such as `demo-patient-01` or `demo-staff-01`:
+
+```
+curl http://localhost:9100/demo/token -d grant_type=client_credentials -d client_secret=any -d client_id=demo-patient-01
+```
+
+Then open the [API page](https://localhost:8443/swagger-ui.html), choose *Authorize* and paste the `access_token`. The browser warns about the certificate, because the demo makes its own. `docker compose down --volumes` stops the demo and deletes its data.
+
+The demo login gives anyone a token for any user, so never run it on a server. To use a real authority, see the settings in [application.properties](backend/src/main/resources/application.properties).
 
 ## Login and permissions
 

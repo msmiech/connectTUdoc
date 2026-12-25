@@ -27,6 +27,7 @@ class ApiPageTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.info.title").value("MedicalConnect"))
             .andExpect(jsonPath("$.paths['/office/{id}'].get.summary").isNotEmpty())
+            .andExpect(jsonPath("$.components.securitySchemes.login.scheme").value("bearer"))
     }
 
     @Test

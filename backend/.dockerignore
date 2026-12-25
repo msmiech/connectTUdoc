@@ -1,0 +1,4 @@
+target
+attachments
+**/*.p12
+**/*serviceAccountKey.json

@@ -1,39 +1,71 @@
-version: '3.5'
+# QR-05: a demo for your own computer. Do not run it on a server: its login accepts everyone.
+name: connecttudoc
 
 services:
   db:
     image: postgres:17-alpine
-    networks:
-      - medconnect
     environment:
-      - POSTGRES_DB=medconnect
-      - POSTGRES_USER=medconnect
-      - POSTGRES_PASSWORD=${DB_PASSWORD:?copy .env.example to .env and set it}
-    ports:
-      - 127.0.0.1:5432:5432
+      POSTGRES_DB: medconnect
+      POSTGRES_USER: medconnect
+      POSTGRES_PASSWORD: demo # the database has no port outside these containers
     volumes:
       - database:/var/lib/postgresql/data
-    restart: always
-  backend:
-    build: ./backend
-    networks:
-      - medconnect
+    healthcheck:
+      test: pg_isready --host localhost --username medconnect
+      interval: 2s
+      retries: 30
+
+  # Stands in for the external authority. Gives anyone a token for any user, without a password.
+  login:
+    image: ghcr.io/navikt/mock-oauth2-server:8.1.0
     environment:
-      - DB_PASSWORD=${DB_PASSWORD:?copy .env.example to .env and set it}
-      - SSL_KEY_STORE_PASSWORD=${SSL_KEY_STORE_PASSWORD:?copy .env.example to .env and set it}
-      - LOGIN_ISSUER=${LOGIN_ISSUER:?copy .env.example to .env and set it}
-      - LOGIN_AUDIENCE=${LOGIN_AUDIENCE:?copy .env.example to .env and set it}
-      - SPRING_PROFILES_ACTIVE=demo # loads the invented offices and patients
-    depends_on:
-      - "db"
-    volumes:
-      - attachments:/attachments
+      JSON_CONFIG: |
+        {"tokenCallbacks": [{
+          "issuerId": "demo",
+          "tokenExpiry": 3600,
+          "requestMappings": [{
+            "requestParam": "client_id",
+            "match": "*",
+            "claims": {"sub": "$${clientId}", "aud": ["connecttudoc-demo"]}
+          }]
+        }]}
     ports:
-      - 9100:9100
-      - 8443:8443
+      - 127.0.0.1:9100:8080
+
+  backend:
+    build: backend
+    depends_on:
+      db:
+        condition: service_healthy
+      login:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: demo # loads the invented offices and patients
+      DB_PASSWORD: demo
+      LOGIN_ISSUER: http://localhost:9100/demo
+      LOGIN_AUDIENCE: connecttudoc-demo
+      # Inside this container, the login server has another address than in the tokens
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://login:8080/demo/jwks
+      SSL_KEY_STORE: file:/tmp/demo.p12
+      SSL_KEY_STORE_PASSWORD: demo-only
+    # Each container makes its own self-signed certificate
+    command:
+      - sh
+      - -c
+      - |
+        [ -f /tmp/demo.p12 ] || keytool -genkeypair -alias medconnect -keyalg EC -validity 365 \
+          -dname CN=localhost -ext SAN=dns:localhost \
+          -storetype PKCS12 -keystore /tmp/demo.p12 -storepass "$$SSL_KEY_STORE_PASSWORD"
+        exec java -jar Backend.jar
+    ports:
+      - 127.0.0.1:8443:8443
+    volumes:
+      - attachments:/app/attachments
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8443"]
+      interval: 3s
+      retries: 60
+
 volumes:
   database:
   attachments:
-networks:
-  medconnect:
-    driver: bridge

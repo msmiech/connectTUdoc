@@ -2,6 +2,7 @@ package at.connectTUdoc.backend.controller
 
 import at.connectTUdoc.backend.dto.PatientDTO
 import at.connectTUdoc.backend.helper.currentUid
+import at.connectTUdoc.backend.helper.currentUser
 import at.connectTUdoc.backend.service.FirebaseService
 import at.connectTUdoc.backend.service.PatientService
 import io.swagger.v3.oas.annotations.Operation
@@ -28,9 +29,9 @@ class PatientController(
     @GetMapping("/current")
     @Operation(summary = "Retrieve currently authenticated patient, if available")
     fun current(): PatientDTO {
-        val uid = currentUid()
-        log.info("User with uid: {} is authenticated!", uid)
-        return patientService.retrieveCurrentPatient(uid)
+        val user = currentUser()
+        log.info("User with uid: {} is authenticated!", user.uid)
+        return patientService.retrieveCurrentPatient(user)
     }
 
     /** @param registrationToken identifies the device that wants to receive notifications */

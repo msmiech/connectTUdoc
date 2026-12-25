@@ -2,17 +2,16 @@ package at.connectTUdoc.backend.security
 
 import at.connectTUdoc.backend.BackendApplication
 import at.connectTUdoc.backend.service.FirebaseService
-import com.google.firebase.auth.UserRecord
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.assertAll
-import org.mockito.ArgumentMatchers.anyString
-import org.mockito.BDDMockito.given
-import org.mockito.Mockito.mock
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.http.HttpHeaders.AUTHORIZATION
 import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder
@@ -26,7 +25,7 @@ private const val MISSING = 9999L
 
 /**
  * Sends requests as different users through the real security filter chain.
- * Only Firebase itself is replaced: the token is the user's ID.
+ * Only the external authority and the notifications of Firebase are replaced.
  */
 @SpringBootTest(classes = [BackendApplication::class])
 @Transactional
@@ -40,17 +39,13 @@ abstract class AbstractAccessTest {
     private lateinit var mvc: MockMvc
 
     @BeforeEach
-    fun logInWithUserId() {
+    fun setUp() {
         mvc = MockMvcBuilders.webAppContextSetup(context).apply<DefaultMockMvcBuilder>(springSecurity()).build()
-        given(firebase.getUserIdFromIdToken(anyString())).willAnswer { it.getArgument<String>(0) }
-        val newUser = mock(UserRecord::class.java)
-        given(newUser.displayName).willReturn("New User")
-        given(firebase.getUserByUid(anyString())).willReturn(newUser)
     }
 
     /** @param user null for a request without login */
     protected fun call(user: String?, request: AbstractMockHttpServletRequestBuilder<*>): MockHttpServletResponse {
-        user?.let { request.header("X-Firebase-Auth", it) }
+        user?.let { request.header(AUTHORIZATION, "Bearer " + TestAuthority.token(it)) }
         return mvc.perform(request).andReturn().response
     }
 
@@ -71,4 +66,10 @@ abstract class AbstractAccessTest {
             }
         }
     )
+
+    companion object {
+        @DynamicPropertySource
+        @JvmStatic
+        fun useTestAuthority(settings: DynamicPropertyRegistry) = TestAuthority.register(settings)
+    }
 }

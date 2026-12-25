@@ -23,7 +23,7 @@ fun main(args: Array<String>) {
     connectToFirebase()
 }
 
-/** Needs firebase.serviceAccountKey.json. Without this file the backend runs, but refuses every login. */
+/** Needs firebase.serviceAccountKey.json. Without this file the backend runs, but cannot send notifications. */
 private fun connectToFirebase() {
     try {
         val credentials = ClassPathResource("/firebase.serviceAccountKey.json").inputStream.use { GoogleCredentials.fromStream(it) }

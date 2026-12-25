@@ -2,7 +2,7 @@
 
 A prototype that connects patients and doctors' offices: office search, appointments, chat and patient registration. It started as a course project at TU Wien in winter 2018/19. Since December 2026, the backend is being refreshed step by step.
 
-> **Status: refresh in progress.** The backend is now Kotlin on current versions, and its tests run in CI. Permissions are in place and tested.
+> **Status: refresh in progress.** The backend is now Kotlin on current versions, and its tests run in CI. Login and permissions are in place and tested.
 
 This is a prototype for learning and demonstration. Do not use it for real patient data.
 
@@ -10,7 +10,7 @@ This is a prototype for learning and demonstration. Do not use it for real patie
 
 | Part | State |
 |---|---|
-| `backend/` | Kotlin, Spring Boot 4.2, Java 25, PostgreSQL. Next: login and permissions. |
+| `backend/` | Kotlin, Spring Boot 4.2, Java 25, PostgreSQL. Next: a demo that starts with one command. |
 | `legacy/` | Angular and Android clients from 2019. Archived, they do not run. [Why](legacy/README.md) |
 | `docs/` | [Requirements](docs/requirements.md) and [decisions](docs/adr) |
 
@@ -20,17 +20,32 @@ Run the tests with Java 25 and a running Docker: `sh ./mvnw verify` in `backend/
 
 The course set one central requirement: every request is checked by an external authority, and the backend stores no keys.
 
-**Today (code from 2019):** The client signs in with Firebase and sends the token with each request. The backend asks the Firebase library to verify it and learns the user's ID. Office search and free appointments are public.
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant A as External authority
+    participant B as Backend
+    participant D as Database
+    C->>A: sign in
+    A-->>C: signed token
+    C->>B: request with token
+    B->>A: fetch public keys (cached)
+    B->>B: check signature, issuer, audience, expiry
+    Note over B: 401 if the token is not valid
+    B->>D: look up the user's role
+    Note over B: 403 or 404 if the role is not enough
+    B-->>C: answer
+```
 
-**Added in 2026:** An office is a workspace with members and roles. The external authority says who someone is. The backend decides what they may do, and refuses by default.
+**Login:** Spring Security checks the token of each request. The authority is a setting. It can be Firebase or any other that follows OpenID Connect. Office search and free appointments are public. Teammates built the original login in 2019; this version is from 2026. [Why it changed](docs/adr/0006-spring-security-checks-the-login-token.md)
+
+**Permissions:** added in 2026. An office is a workspace with members and roles. The external authority says who someone is. The backend decides what they may do, and refuses by default.
 
 - **Patients** use their own chats and appointments.
 - **Assistants** also manage the patients, chats and appointments of their office.
 - **Doctors** also change the office and its staff.
 
 For everyone else, a chat or an appointment does not exist. [One test](backend/src/test/kotlin/at/connectTUdoc/backend/security/AccessTableTest.kt) lists every endpoint with the users who may call it. The reasons are in the decisions on [permissions](docs/adr/0004-permissions-in-the-services.md) and [roles](docs/adr/0005-roles-in-an-office.md).
-
-**Planned:** Spring Security checks the token, and the external authority becomes a setting ([#53](https://github.com/msmiech/connectTUdoc/issues/53)).
 
 ## Known limits
 

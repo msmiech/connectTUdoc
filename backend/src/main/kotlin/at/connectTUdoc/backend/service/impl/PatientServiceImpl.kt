@@ -3,17 +3,15 @@ package at.connectTUdoc.backend.service.impl
 import at.connectTUdoc.backend.dao.PatientRepository
 import at.connectTUdoc.backend.dto.PatientDTO
 import at.connectTUdoc.backend.exception.ResourceNotFoundException
+import at.connectTUdoc.backend.helper.CurrentUser
 import at.connectTUdoc.backend.model.Patient
-import at.connectTUdoc.backend.service.FirebaseService
 import at.connectTUdoc.backend.service.PatientService
-import com.google.firebase.FirebaseException
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 
 @Service
 class PatientServiceImpl(
-    private val firebaseService: FirebaseService,
     private val patientRepository: PatientRepository,
     private val modelMapper: ModelMapper
 ) : PatientService {
@@ -33,16 +31,14 @@ class PatientServiceImpl(
         return modelMapper.mapTo(patientRepository.save(modelMapper.mapTo<Patient>(patient)))
     }
 
-    @Throws(FirebaseException::class)
-    override fun retrieveCurrentPatient(uid: String): PatientDTO {
-        if (existsByUid(uid)) {
-            return findPatientByUid(uid)
+    override fun retrieveCurrentPatient(user: CurrentUser): PatientDTO {
+        if (existsByUid(user.uid)) {
+            return findPatientByUid(user.uid)
         }
         log.info("First visit, creating the patient")
-        val user = firebaseService.getUserByUid(uid)
-        val names = user.displayName.split(" ", limit = 2)
+        val names = user.name.orEmpty().split(" ", limit = 2)
         return createOrUpdatePatient(PatientDTO().apply {
-            this.uid = uid
+            uid = user.uid
             eMail = user.email
             svnr = ""
             preTitle = ""

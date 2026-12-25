@@ -40,6 +40,8 @@ class RestartTest {
             "--DB_URL=${database.jdbcUrl}",
             "--DB_USERNAME=${database.username}",
             "--DB_PASSWORD=${database.password}",
+            "--LOGIN_ISSUER=https://login.example.org",
+            "--LOGIN_AUDIENCE=connecttudoc-test",
             "--spring.profiles.active=demo",
             "--server.port=0",
             "--server.ssl.enabled=false"

@@ -39,9 +39,6 @@ class PatientServiceTest {
     @MockitoBean
     private lateinit var patientRepository: PatientRepository
 
-    @MockitoBean
-    private lateinit var firebaseService: FirebaseService
-
     @Test
     fun findPatientByUidTest_shouldReturnPatientWithUid() {
         given(patientRepository.findPatientByUid(TEST_PATIENT_UID)).willReturn(modelMapper.map(testPatient1, Patient::class.java))

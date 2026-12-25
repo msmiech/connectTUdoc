@@ -4,6 +4,10 @@ import at.connectTUdoc.backend.BackendApplication
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.core.context.SecurityContextImpl
+import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.web.WebAppConfiguration
 import org.springframework.test.web.servlet.MockMvc
@@ -32,6 +36,13 @@ abstract class AbstractWebTest {
     @BeforeEach
     fun setUp() {
         mvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build()
+    }
+
+    protected fun logInAs(uid: String, name: String? = null, email: String? = null) {
+        val token = Jwt.withTokenValue("not checked here").header("alg", "none").subject(uid)
+        name?.let { token.claim("name", it) }
+        email?.let { token.claim("email", it) }
+        SecurityContextHolder.setContext(SecurityContextImpl(JwtAuthenticationToken(token.build(), emptyList())))
     }
 
     protected fun mapToJson(obj: Any): String = objectMapper.writeValueAsString(obj)

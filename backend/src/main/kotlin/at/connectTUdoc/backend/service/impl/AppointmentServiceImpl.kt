@@ -5,21 +5,20 @@ import at.connectTUdoc.backend.dao.OfficeRepository
 import at.connectTUdoc.backend.dto.AppointmentDTO
 import at.connectTUdoc.backend.exception.InvalidAppointmentException
 import at.connectTUdoc.backend.exception.ResourceNotFoundException
-import at.connectTUdoc.backend.helper.currentUid
+import at.connectTUdoc.backend.helper.CurrentUser
+import at.connectTUdoc.backend.helper.currentUser
 import at.connectTUdoc.backend.model.Appointment
 import at.connectTUdoc.backend.model.DayType
 import at.connectTUdoc.backend.model.Office
 import at.connectTUdoc.backend.model.Patient
 import at.connectTUdoc.backend.service.AppointmentService
 import at.connectTUdoc.backend.service.PatientService
-import com.google.firebase.FirebaseException
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import org.modelmapper.ModelMapper
-import org.slf4j.LoggerFactory
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -33,7 +32,6 @@ class AppointmentServiceImpl(
     private val modelMapper: ModelMapper
 ) : AppointmentService {
 
-    private val log = LoggerFactory.getLogger(javaClass)
     private val dayFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy")
 
     override fun getAvailableAppointmentsByOfficeAndDate(officeId: Long, date: String): List<AppointmentDTO> {
@@ -48,12 +46,7 @@ class AppointmentServiceImpl(
     }
 
     override fun getAllAppointmentsOfLoggedInUser(): List<AppointmentDTO> {
-        val patient = try {
-            patientService.retrieveCurrentPatient(currentUid())
-        } catch (e: FirebaseException) {
-            log.error("User not authenticated, {}", e.message)
-            return emptyList()
-        }
+        val patient = patientService.retrieveCurrentPatient(currentUser())
         return modelMapper.mapAll(appointmentRepository.findAppointmentsByPatient(modelMapper.mapTo<Patient>(patient), currentMinute()))
     }
 
@@ -94,11 +87,11 @@ class AppointmentServiceImpl(
     }
 
     /** Only takes IDs, the time and a name from the caller. Everything else comes from the login and the database. */
-    override fun createAppointment(appointment: AppointmentDTO, uid: String): AppointmentDTO {
+    override fun createAppointment(appointment: AppointmentDTO, user: CurrentUser): AppointmentDTO {
         val officeId = appointment.office?.id
         val bookedOffice = officeId?.let { officeRepository.findByIdOrNull(it) }
             ?: throw ResourceNotFoundException("Es wurde keine Praxis mit der id: $officeId gefunden.")
-        val bookedPatient = findPatientToBook(appointment, bookedOffice, uid)
+        val bookedPatient = findPatientToBook(appointment, bookedOffice, user)
         val newAppointment = Appointment().apply {
             office = bookedOffice
             patient = bookedPatient
@@ -113,9 +106,9 @@ class AppointmentServiceImpl(
     }
 
     /** SEC-04: staff book for patients of their office, or by name only. Everyone else books for themselves. */
-    private fun findPatientToBook(appointment: AppointmentDTO, office: Office, uid: String): Patient? {
+    private fun findPatientToBook(appointment: AppointmentDTO, office: Office, user: CurrentUser): Patient? {
         val patientId = appointment.patient?.id
-        if (office.hasStaff(uid)) {
+        if (office.hasStaff(user.uid)) {
             if (patientId != null) {
                 return office.officePatients.orEmpty().find { it.id == patientId } ?: throw patientNotFound(patientId)
             }
@@ -123,7 +116,7 @@ class AppointmentServiceImpl(
                 return null
             }
         }
-        val self = patientService.retrieveCurrentPatient(uid)
+        val self = patientService.retrieveCurrentPatient(user)
         if (patientId != null && patientId != self.id) {
             throw patientNotFound(patientId)
         }

@@ -19,10 +19,14 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import org.modelmapper.ModelMapper
+import org.springframework.dao.CannotAcquireLockException
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
+
+private const val OVERLAP = "Der Termin überschneidet sich mit einem anderen Termin."
 
 @Service
 class AppointmentServiceImpl(
@@ -102,7 +106,7 @@ class AppointmentServiceImpl(
         validate(newAppointment) { office, begin, end ->
             appointmentRepository.getOverlappingAppointmentsByOffice(office, begin, end)
         }
-        return modelMapper.mapTo(appointmentRepository.save(newAppointment))
+        return modelMapper.mapTo(save(newAppointment))
     }
 
     /** SEC-04: staff book for patients of their office, or by name only. Everyone else books for themselves. */
@@ -141,12 +145,26 @@ class AppointmentServiceImpl(
                 throw InvalidAppointmentException("Termin ist außerhalb der Bürozeiten.")
             }
             if (findOverlapping(office, begin, end).isNotEmpty()) {
-                throw InvalidAppointmentException("Der Termin überschneidet sich mit einem anderen Termin.")
+                throw InvalidAppointmentException(OVERLAP)
             }
         } catch (e: InvalidAppointmentException) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, e.message, e)
         }
     }
+
+    /**
+     * QR-01: someone else may have booked the time after [validate] looked. Then the database refuses to save.
+     * PostgreSQL reports a deadlock if two such bookings wait for each other. One of them still succeeds.
+     */
+    private fun save(appointment: Appointment): Appointment =
+        try {
+            appointmentRepository.saveAndFlush(appointment)
+        } catch (e: DataIntegrityViolationException) {
+            if ("appointments_do_not_overlap" !in e.message.orEmpty()) throw e // something else is wrong
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, OVERLAP, e)
+        } catch (e: CannotAcquireLockException) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, OVERLAP, e)
+        }
 
     private fun Office.isOpen(begin: LocalDateTime, end: LocalDateTime): Boolean =
         begin.dayOfWeek == end.dayOfWeek && getOfficehours()!!.any {
@@ -162,7 +180,7 @@ class AppointmentServiceImpl(
         validate(stored) { office, begin, end ->
             appointmentRepository.getOverlappingAppointmentsByOfficeAndId(office, stored.id!!, begin, end)
         }
-        return modelMapper.mapTo(appointmentRepository.save(stored))
+        return modelMapper.mapTo(save(stored))
     }
 
     override fun deleteAppointmentById(id: Long, uid: String) = appointmentRepository.delete(findAppointment(id, uid))

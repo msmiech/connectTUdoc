@@ -21,6 +21,8 @@ services:
     environment:
       - DB_PASSWORD=${DB_PASSWORD:?copy .env.example to .env and set it}
       - SSL_KEY_STORE_PASSWORD=${SSL_KEY_STORE_PASSWORD:?copy .env.example to .env and set it}
+      - LOGIN_ISSUER=${LOGIN_ISSUER:?copy .env.example to .env and set it}
+      - LOGIN_AUDIENCE=${LOGIN_AUDIENCE:?copy .env.example to .env and set it}
       - SPRING_PROFILES_ACTIVE=demo # loads the invented offices and patients
     depends_on:
       - "db"

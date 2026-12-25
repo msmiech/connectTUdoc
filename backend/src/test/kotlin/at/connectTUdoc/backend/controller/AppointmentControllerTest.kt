@@ -5,20 +5,13 @@ import at.connectTUdoc.backend.dto.AppointmentDTO
 import at.connectTUdoc.backend.dto.OfficeDTO
 import at.connectTUdoc.backend.dto.OfficeHourDTO
 import at.connectTUdoc.backend.model.DayType
-import at.connectTUdoc.backend.service.FirebaseService
-import com.google.firebase.auth.UserRecord
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.temporal.TemporalAdjusters
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import org.mockito.BDDMockito.given
 import org.springframework.http.MediaType
-import org.springframework.security.core.Authentication
-import org.springframework.security.core.context.SecurityContext
-import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 import tools.jackson.core.type.TypeReference
 
@@ -30,24 +23,6 @@ private const val URI_AVAILABLE_APPOINTMENTS = "/appointment/available/"
  * This class hold the controller tests
  */
 class AppointmentControllerTest : AbstractWebTest() {
-
-    @MockitoBean
-    private lateinit var authentication: Authentication
-
-    @MockitoBean
-    private lateinit var securityContext: SecurityContext
-
-    @MockitoBean
-    private lateinit var firebaseService: FirebaseService
-
-    @MockitoBean
-    private lateinit var userRecord: UserRecord
-
-    private fun logInAs(uid: String) {
-        given(authentication.name).willReturn(uid)
-        given(securityContext.authentication).willReturn(authentication)
-        SecurityContextHolder.setContext(securityContext)
-    }
 
     @Test
     fun deleteAppointment_Returns404IfAppointmentDoesNotExist() {

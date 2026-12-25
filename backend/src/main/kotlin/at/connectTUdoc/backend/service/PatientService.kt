@@ -1,7 +1,7 @@
 package at.connectTUdoc.backend.service
 
 import at.connectTUdoc.backend.dto.PatientDTO
-import com.google.firebase.FirebaseException
+import at.connectTUdoc.backend.helper.CurrentUser
 
 interface PatientService {
 
@@ -12,9 +12,8 @@ interface PatientService {
     /** Updates the patient if the ID exists, otherwise creates a new one. */
     fun createOrUpdatePatient(patient: PatientDTO?): PatientDTO
 
-    /** Creates the patient from the data at Firebase on the first visit. */
-    @Throws(FirebaseException::class)
-    fun retrieveCurrentPatient(uid: String): PatientDTO
+    /** Creates the patient on the first visit. */
+    fun retrieveCurrentPatient(user: CurrentUser): PatientDTO
 
     fun deletePatientByUid(uid: String)
 }

@@ -2,6 +2,7 @@ package at.connectTUdoc.backend.controller
 
 import at.connectTUdoc.backend.dto.AppointmentDTO
 import at.connectTUdoc.backend.helper.currentUid
+import at.connectTUdoc.backend.helper.currentUser
 import at.connectTUdoc.backend.service.AppointmentService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -34,7 +35,7 @@ class AppointmentController(private val appointmentService: AppointmentService) 
     @PostMapping
     @Operation(summary = "Create a new appointment")
     fun postSignupForAppointment(@RequestBody appointment: AppointmentDTO): Boolean {
-        appointmentService.createAppointment(appointment, currentUid())
+        appointmentService.createAppointment(appointment, currentUser())
         return true
     }
 

@@ -1,6 +1,7 @@
 package at.connectTUdoc.backend.security
 
 import at.connectTUdoc.backend.BackendApplication
+import at.connectTUdoc.backend.config.security.WebSecurityConfig
 import com.nimbusds.jose.JWSAlgorithm
 import com.nimbusds.jose.JWSHeader
 import com.nimbusds.jose.crypto.MACSigner
@@ -9,6 +10,7 @@ import com.nimbusds.jwt.SignedJWT
 import org.hamcrest.Matchers.startsWith
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.http.HttpHeaders.AUTHORIZATION
@@ -121,6 +123,12 @@ class LoginTest {
         token.sign(MACSigner("a password that is long enough for HS256"))
 
         assertRefused(token.serialize())
+    }
+
+    /** Otherwise Spring would accept tokens for any application. */
+    @Test
+    fun emptyAudienceSetting_isRefused() {
+        assertThrows<IllegalArgumentException> { WebSecurityConfig().additionalTokenChecks("") }
     }
 
     @Test

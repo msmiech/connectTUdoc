@@ -1,5 +1,6 @@
 package at.connectTUdoc.backend.config.security
 
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
@@ -9,10 +10,18 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer
 import org.springframework.security.config.http.SessionCreationPolicy
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator
+import org.springframework.security.oauth2.core.OAuth2TokenValidator
+import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.security.oauth2.jwt.JwtClaimNames
+import org.springframework.security.oauth2.jwt.JwtClaimValidator
+import org.springframework.security.oauth2.jwt.JwtTimestampValidator
 import org.springframework.security.web.SecurityFilterChain
-import org.springframework.security.web.authentication.www.BasicAuthenticationFilter
 
-/** Which pages are public. Everything else needs a token. */
+/**
+ * Which pages are public. Everything else needs a login token of the external authority (SEC-01).
+ * Spring Boot sets up the check of signature, issuer, audience and time from the settings under "Login".
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -23,8 +32,20 @@ class WebSecurityConfig {
         web.ignoring().requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**")
     }
 
+    /** Spring would accept a token without a user or an end, and would not check the audience if the setting is empty. */
     @Bean
-    fun apiSecurity(httpSecurity: HttpSecurity, authenticationProvider: FirebaseAuthenticationProvider): SecurityFilterChain =
+    fun additionalTokenChecks(
+        @Value("\${spring.security.oauth2.resourceserver.jwt.audiences}") audience: String
+    ): OAuth2TokenValidator<Jwt> {
+        require(audience.isNotBlank()) { "The setting for the audience of login tokens is empty" }
+        return DelegatingOAuth2TokenValidator(
+            JwtClaimValidator<String>(JwtClaimNames.SUB) { !it.isNullOrBlank() },
+            JwtTimestampValidator().apply { setAllowEmptyExpiryClaim(false) }
+        )
+    }
+
+    @Bean
+    fun apiSecurity(httpSecurity: HttpSecurity): SecurityFilterChain =
         httpSecurity
             .cors(withDefaults())
             .csrf { it.disable() } // no cookies: the token comes in a header
@@ -43,6 +64,6 @@ class WebSecurityConfig {
             }
             .redirectToHttps(withDefaults())
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
-            .addFilterBefore(FirebaseAuthenticationTokenFilter(authenticationProvider), BasicAuthenticationFilter::class.java)
+            .oauth2ResourceServer { it.jwt(withDefaults()) }
             .build()
 }

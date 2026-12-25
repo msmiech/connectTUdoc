@@ -1,6 +1,6 @@
 package at.connectTUdoc.backend.security
 
-import at.connectTUdoc.backend.dao.RegistrationCodeRepository
+import at.connectTUdoc.backend.office.application.RegistrationCodeRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

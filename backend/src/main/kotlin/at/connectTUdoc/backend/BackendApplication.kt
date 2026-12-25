@@ -1,8 +1,8 @@
 package at.connectTUdoc.backend
 
-import at.connectTUdoc.backend.dao.UnknownIdRepository
-import at.connectTUdoc.backend.helper.MedConnectConstants
-import at.connectTUdoc.backend.property.FileStorageProperties
+import at.connectTUdoc.backend.chat.adapter.FileStorageProperties
+import at.connectTUdoc.backend.common.adapter.UnknownIdRepository
+import at.connectTUdoc.backend.common.domain.MedConnectConstants
 import com.google.auth.oauth2.GoogleCredentials
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions

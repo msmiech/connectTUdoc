@@ -1,11 +1,11 @@
 package at.connectTUdoc.backend.security
 
-import at.connectTUdoc.backend.dao.AppointmentRepository
-import at.connectTUdoc.backend.dao.MedicalWorkerRepository
-import at.connectTUdoc.backend.dao.OfficeRepository
-import at.connectTUdoc.backend.dao.PatientRepository
-import at.connectTUdoc.backend.model.MedWorkerType
-import at.connectTUdoc.backend.model.Office
+import at.connectTUdoc.backend.appointment.application.AppointmentRepository
+import at.connectTUdoc.backend.office.application.MedicalWorkerRepository
+import at.connectTUdoc.backend.office.application.OfficeRepository
+import at.connectTUdoc.backend.office.domain.MedWorkerType
+import at.connectTUdoc.backend.office.domain.Office
+import at.connectTUdoc.backend.patient.application.PatientRepository
 import jakarta.persistence.EntityManager
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

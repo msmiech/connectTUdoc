@@ -10,7 +10,7 @@ This is a prototype for learning and demonstration. Do not use it for real patie
 
 | Part | State |
 |---|---|
-| `backend/` | Kotlin, Spring Boot 4.2, Java 25, PostgreSQL |
+| `backend/` | Kotlin, Spring Boot 4.2, Java 25, PostgreSQL. One package for each feature. [Why](docs/adr/0008-sort-the-code-by-feature.md) |
 | `legacy/` | Angular and Android clients from 2019. Archived, they do not run. [Why](legacy/README.md) |
 | `docs/` | [Requirements](docs/requirements.md) and [decisions](docs/adr) |
 

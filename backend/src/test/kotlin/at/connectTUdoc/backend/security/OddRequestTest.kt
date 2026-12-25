@@ -1,7 +1,7 @@
 package at.connectTUdoc.backend.security
 
-import at.connectTUdoc.backend.dao.ChatThreadRepository
-import at.connectTUdoc.backend.dao.OfficeRepository
+import at.connectTUdoc.backend.chat.application.ChatThreadRepository
+import at.connectTUdoc.backend.office.application.OfficeRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

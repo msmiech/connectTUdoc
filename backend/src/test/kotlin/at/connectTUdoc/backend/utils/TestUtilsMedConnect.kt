@@ -1,7 +1,28 @@
 package at.connectTUdoc.backend.utils
 
-import at.connectTUdoc.backend.dto.*
-import at.connectTUdoc.backend.model.*
+import at.connectTUdoc.backend.appointment.application.AppointmentDTO
+import at.connectTUdoc.backend.appointment.domain.Appointment
+import at.connectTUdoc.backend.chat.application.ChatAttachmentDTO
+import at.connectTUdoc.backend.chat.application.ChatMessageDTO
+import at.connectTUdoc.backend.chat.application.ChatThreadDTO
+import at.connectTUdoc.backend.chat.domain.ChatMessage
+import at.connectTUdoc.backend.chat.domain.ChatThread
+import at.connectTUdoc.backend.medicine.application.MedicineDTO
+import at.connectTUdoc.backend.medicine.domain.Medicine
+import at.connectTUdoc.backend.office.application.AddressDTO
+import at.connectTUdoc.backend.office.application.MedicalWorkerDTO
+import at.connectTUdoc.backend.office.application.OfficeDTO
+import at.connectTUdoc.backend.office.application.OfficeHourDTO
+import at.connectTUdoc.backend.office.application.SpecialityDTO
+import at.connectTUdoc.backend.office.domain.Address
+import at.connectTUdoc.backend.office.domain.DayType
+import at.connectTUdoc.backend.office.domain.MedWorkerType
+import at.connectTUdoc.backend.office.domain.MedicalWorker
+import at.connectTUdoc.backend.office.domain.Office
+import at.connectTUdoc.backend.office.domain.OfficeHour
+import at.connectTUdoc.backend.office.domain.Speciality
+import at.connectTUdoc.backend.patient.application.PatientDTO
+import at.connectTUdoc.backend.patient.domain.Patient
 import java.time.LocalDateTime
 import java.time.LocalTime
 

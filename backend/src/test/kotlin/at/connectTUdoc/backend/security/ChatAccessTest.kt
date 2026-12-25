@@ -1,9 +1,9 @@
 package at.connectTUdoc.backend.security
 
-import at.connectTUdoc.backend.dao.ChatMessageRepository
-import at.connectTUdoc.backend.dao.ChatThreadRepository
-import at.connectTUdoc.backend.dao.PatientRepository
-import at.connectTUdoc.backend.model.Patient
+import at.connectTUdoc.backend.chat.application.ChatMessageRepository
+import at.connectTUdoc.backend.chat.application.ChatThreadRepository
+import at.connectTUdoc.backend.patient.application.PatientRepository
+import at.connectTUdoc.backend.patient.domain.Patient
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired

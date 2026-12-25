@@ -21,3 +21,9 @@ keywords = ["password"]
 description = "Placeholders that are filled from the environment"
 regexTarget = "line"
 regexes = ['''\$\{[A-Z_]*PASSWORD''']
+
+[[rules.allowlists]]
+description = "Made-up passwords of the demo. They only protect containers on the own computer."
+condition = "AND"
+paths = ['''^docker-compose\.yml$''']
+regexes = ['''^demo(-only)?$''']

@@ -49,3 +49,4 @@ IDs are stable: they are never reused or renumbered.
 | QR-04 | Domain and use cases do not depend on Spring, JPA or Firebase. A test enforces this. | 2026 | open |
 | QR-05 | One command starts the backend with demo data. | 2026 | done |
 | QR-06 | Data survives a restart. | 2026 | done |
+| QR-07 | A request that makes no sense gets a fitting answer and does not end in an error of the backend. | 2026 | done |

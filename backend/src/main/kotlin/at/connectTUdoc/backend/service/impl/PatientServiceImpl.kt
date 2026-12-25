@@ -8,6 +8,7 @@ import at.connectTUdoc.backend.model.Patient
 import at.connectTUdoc.backend.service.PatientService
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 
 @Service
@@ -37,7 +38,7 @@ class PatientServiceImpl(
         }
         log.info("First visit, creating the patient")
         val names = user.name.orEmpty().split(" ", limit = 2)
-        return createOrUpdatePatient(PatientDTO().apply {
+        val newPatient = PatientDTO().apply {
             uid = user.uid
             eMail = user.email
             svnr = ""
@@ -45,7 +46,13 @@ class PatientServiceImpl(
             posTitle = ""
             firstName = names[0]
             lastName = names.getOrNull(1)
-        })
+        }
+        return try {
+            createOrUpdatePatient(newPatient)
+        } catch (e: DataIntegrityViolationException) {
+            // Another request of the same user was faster
+            if (existsByUid(user.uid)) findPatientByUid(user.uid) else throw e
+        }
     }
 
     override fun deletePatientByUid(uid: String) = patientRepository.deletePatientByUid(uid)

@@ -115,8 +115,8 @@ class ChatThreadRepositoryTest {
     }
 
     @Test
-    fun findOneByPatientAndOffice_shouldReturnChatThread1() {
-        val result = chatThreadRepository.findOneByPatientAndOffice(patient1, office)!!
+    fun findFirstByPatientAndOfficeOrderById_shouldReturnChatThread1() {
+        val result = chatThreadRepository.findFirstByPatientAndOfficeOrderById(patient1, office)!!
 
         assertEquals(result.id, chatThread1.id)
         assertEquals(result.office!!.id, office.id)
@@ -124,8 +124,8 @@ class ChatThreadRepositoryTest {
     }
 
     @Test
-    fun findOneByPatientAndOffice_shouldReturnChatThread2() {
-        val result = chatThreadRepository.findOneByPatientAndOffice(patient2, office)!!
+    fun findFirstByPatientAndOfficeOrderById_shouldReturnChatThread2() {
+        val result = chatThreadRepository.findFirstByPatientAndOfficeOrderById(patient2, office)!!
 
         assertEquals(result.id, chatThread2.id)
         assertEquals(result.office!!.id, office.id)
@@ -133,15 +133,15 @@ class ChatThreadRepositoryTest {
     }
 
     @Test
-    fun findOneByPatientAndOffice_shouldReturnNullWrongOffice() {
-        val result = chatThreadRepository.findOneByPatientAndOffice(patient1, otherOffice)
+    fun findFirstByPatientAndOfficeOrderById_shouldReturnNullWrongOffice() {
+        val result = chatThreadRepository.findFirstByPatientAndOfficeOrderById(patient1, otherOffice)
 
         assertNull(result)
     }
 
     @Test
-    fun findOneByPatientAndOffice_shouldReturnNullWrongPatient() {
-        val result = chatThreadRepository.findOneByPatientAndOffice(otherPatient, office)
+    fun findFirstByPatientAndOfficeOrderById_shouldReturnNullWrongPatient() {
+        val result = chatThreadRepository.findFirstByPatientAndOfficeOrderById(otherPatient, office)
 
         assertNull(result)
     }

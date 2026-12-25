@@ -62,10 +62,16 @@ class OfficeServiceImpl(
     }
 
     @Transactional
-    override fun updateOffice(office: OfficeDTO, uid: String): OfficeDTO = save(findOfficeAsDoctor(office.id!!, uid), office)
+    override fun updateOffice(office: OfficeDTO, uid: String): OfficeDTO = save(findOfficeAsDoctor(office.id, uid), office)
 
     @Transactional
-    override fun deleteOfficeById(id: Long, uid: String) = officeRepository.delete(findOfficeAsDoctor(id, uid))
+    override fun deleteOfficeById(id: Long, uid: String) {
+        val office = findOfficeAsDoctor(id, uid)
+        if (chatThreadRepository.existsByOffice(office)) {
+            throw ResponseStatusException(HttpStatus.CONFLICT, "Diese Praxis hat noch Chats und kann nicht gelöscht werden.")
+        }
+        officeRepository.delete(office)
+    }
 
     /**
      * Copies what a doctor may change, field by field.
@@ -94,6 +100,9 @@ class OfficeServiceImpl(
     }
 
     private fun Office.replaceHours(hours: List<OfficeHourDTO>) {
+        if (hours.any { it.daytype == null || it.beginTime == null || it.endTime == null }) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Bürozeiten brauchen einen Wochentag, einen Beginn und ein Ende.")
+        }
         val stored = getOfficehours() ?: ArrayList<OfficeHour>().also { setOfficeHours(it) }
         val known = stored.associateBy { it.id }.toMutableMap()
         val replaced = hours.map { hour ->
@@ -187,7 +196,9 @@ class OfficeServiceImpl(
         registrationCodeRepository.delete(expected)
         office.addOfficePatient(patient)
         officeRepository.save(office)
-        chatThreadRepository.save(ChatThread(patient, office))
+        if (chatThreadRepository.findFirstByPatientAndOfficeOrderById(patient, office) == null) {
+            chatThreadRepository.save(ChatThread(patient, office))
+        }
     }
 
     @Transactional
@@ -201,10 +212,10 @@ class OfficeServiceImpl(
     }
 
     /** An office that is closed to this user gives the same answer as one that does not exist. */
-    private fun findOfficeAsStaff(id: Long, uid: String): Office = officeRepository.findByIdOrNull(id)?.takeIf { it.hasStaff(uid) }
+    private fun findOfficeAsStaff(id: Long?, uid: String): Office = id?.let { officeRepository.findByIdOrNull(it) }?.takeIf { it.hasStaff(uid) }
         ?: throw ResourceNotFoundException("Keine Praxis mit der ID: $id gespeichert.")
 
-    private fun findOfficeAsDoctor(id: Long, uid: String): Office = findOfficeAsStaff(id, uid).also {
+    private fun findOfficeAsDoctor(id: Long?, uid: String): Office = findOfficeAsStaff(id, uid).also {
         if (!it.hasDoctor(uid)) {
             throw ResponseStatusException(HttpStatus.FORBIDDEN, "Nur Ärzte dürfen die Praxis ändern.")
         }

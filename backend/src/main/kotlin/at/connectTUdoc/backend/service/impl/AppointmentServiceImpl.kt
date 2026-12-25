@@ -20,6 +20,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 import org.modelmapper.ModelMapper
 import org.springframework.dao.CannotAcquireLockException
 import org.springframework.dao.DataIntegrityViolationException
@@ -44,12 +45,19 @@ class AppointmentServiceImpl(
         val office = officeRepository.findById(officeId).orElseThrow {
             ResourceNotFoundException("Es wurde versucht, verfügbare Termine zu erhalten, aber kein übereinstimmendes Amt gefunden!")
         }
-        val day = LocalDate.parse(date, dayFormat)
+        val day = parseDay(date)
         if (day.dayOfWeek >= DayOfWeek.SATURDAY) {
             return emptyList()
         }
         return modelMapper.mapAll(availableAppointments(office, day))
     }
+
+    private fun parseDay(date: String): LocalDate =
+        try {
+            LocalDate.parse(date, dayFormat)
+        } catch (e: DateTimeParseException) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Das Datum muss das Format TT-MM-JJJJ haben.", e)
+        }
 
     override fun getAllAppointmentsOfLoggedInUser(): List<AppointmentDTO> {
         val patient = patientService.retrieveCurrentPatient(currentUser())
@@ -119,11 +127,11 @@ class AppointmentServiceImpl(
     /** The appointment must be in the future, within the office hours and apart from all others that [findOverlapping] knows. */
     private fun validate(appointment: Appointment, findOverlapping: (Office, LocalDateTime, LocalDateTime) -> List<Appointment>) {
         try {
-            val begin = appointment.appointmentBegin!!
+            val begin = appointment.appointmentBegin ?: throw InvalidAppointmentException("Der Terminbeginn fehlt.")
+            val end = appointment.appointmentEnd ?: throw InvalidAppointmentException("Das Terminende fehlt.")
             if (!begin.isAfter(currentMinute())) {
                 throw InvalidAppointmentException("Termin muss in der Zukunft sein.")
             }
-            val end = appointment.appointmentEnd!!
             if (!end.isAfter(begin)) {
                 throw InvalidAppointmentException("Terminende muss nach Terminbeginn sein")
             }
@@ -161,7 +169,7 @@ class AppointmentServiceImpl(
         }
 
     override fun updateAppointment(appointment: AppointmentDTO, uid: String): AppointmentDTO {
-        val stored = findAppointment(appointment.id!!, uid)
+        val stored = findAppointment(appointment.id, uid)
         stored.appointmentBegin = appointment.appointmentBegin
         stored.appointmentEnd = appointment.appointmentEnd
         validate(stored) { office, begin, end ->
@@ -173,15 +181,15 @@ class AppointmentServiceImpl(
     override fun deleteAppointmentById(id: Long, uid: String) = appointmentRepository.delete(findAppointment(id, uid))
 
     /** An appointment that is closed to this user gives the same answer as one that does not exist. */
-    private fun findAppointment(id: Long, uid: String): Appointment =
-        appointmentRepository.findByIdOrNull(id)?.takeIf { it.isOpenTo(uid) }
+    private fun findAppointment(id: Long?, uid: String): Appointment =
+        id?.let { appointmentRepository.findByIdOrNull(it) }?.takeIf { it.isOpenTo(uid) }
             ?: throw ResourceNotFoundException("Es wurde kein Termin mit der id: $id gefunden.")
 
     override fun getAppointmentBetweenDatesByOffice(officeId: Long, startDate: String, endDate: String, uid: String): List<AppointmentDTO> {
         val office = officeRepository.findByIdOrNull(officeId)?.takeIf { it.hasStaff(uid) }
             ?: throw ResourceNotFoundException("Es wurde keine Praxis mit der id: $officeId gefunden.")
-        val start = LocalDate.parse(startDate, dayFormat).atStartOfDay()
-        val end = LocalDate.parse(endDate, dayFormat).atTime(LocalTime.MAX)
+        val start = parseDay(startDate).atStartOfDay()
+        val end = parseDay(endDate).atTime(LocalTime.MAX)
         return modelMapper.mapAll(appointmentRepository.getAppointmentsBetweenDatesByOffice(office, start, end))
     }
 

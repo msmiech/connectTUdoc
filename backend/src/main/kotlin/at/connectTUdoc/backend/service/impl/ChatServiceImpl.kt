@@ -18,7 +18,9 @@ import java.time.LocalDateTime
 import java.util.UUID
 import org.modelmapper.ModelMapper
 import org.springframework.data.repository.findByIdOrNull
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.web.server.ResponseStatusException
 
 @Service
 class ChatServiceImpl(
@@ -28,13 +30,16 @@ class ChatServiceImpl(
     private val fileStorageService: FileStorageService
 ) : ChatService {
 
+    /** FR-05: there is one chat for a patient and an office. If it exists, it stays. */
     override fun createThread(patient: PatientDTO, office: OfficeDTO): ChatThreadDTO =
-        modelMapper.mapTo(chatThreadRepository.save(ChatThread(modelMapper.mapTo(patient), modelMapper.mapTo(office))))
+        modelMapper.mapTo(findThread(patient, office) ?: chatThreadRepository.save(ChatThread(modelMapper.mapTo(patient), modelMapper.mapTo(office))))
 
     @Throws(IOException::class)
     override fun createMessage(message: String, threadId: Long, uid: String, chatAttachment: ChatAttachmentDTO?): ChatMessageDTO {
         val (chatThread, role) = findThread(threadId, uid)
-        chatAttachment?.validate()
+        if (chatAttachment?.hasNameAndContent() == false) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Die Datei ist leer oder hat keinen Namen.")
+        }
         chatThread.unreadMessages++
         chatThreadRepository.save(chatThread)
 
@@ -80,7 +85,10 @@ class ChatServiceImpl(
         modelMapper.mapAll(chatThreadRepository.findAllByOffice(modelMapper.mapTo(office)))
 
     override fun findChatThread(patient: PatientDTO, office: OfficeDTO): ChatThreadDTO =
-        modelMapper.mapTo(chatThreadRepository.findOneByPatientAndOffice(modelMapper.mapTo(patient), modelMapper.mapTo(office)))
+        modelMapper.mapTo(findThread(patient, office) ?: throw ResourceNotFoundException("Kein Chat mit dieser Praxis gefunden!"))
+
+    private fun findThread(patient: PatientDTO, office: OfficeDTO): ChatThread? =
+        chatThreadRepository.findFirstByPatientAndOfficeOrderById(modelMapper.mapTo(patient), modelMapper.mapTo(office))
 
     @Throws(IOException::class)
     override fun findChatMessageById(messageId: Long, uid: String): ChatMessageDTO {

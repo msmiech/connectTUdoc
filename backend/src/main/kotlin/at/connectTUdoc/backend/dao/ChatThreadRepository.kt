@@ -11,5 +11,8 @@ interface ChatThreadRepository : JpaRepository<ChatThread, Long> {
 
     fun findAllByPatient(patient: Patient): List<ChatThread>
 
-    fun findOneByPatientAndOffice(patient: Patient, office: Office): ChatThread?
+    /** Older data can contain several. The first one has the oldest messages. */
+    fun findFirstByPatientAndOfficeOrderById(patient: Patient, office: Office): ChatThread?
+
+    fun existsByOffice(office: Office): Boolean
 }

@@ -117,9 +117,9 @@ class OfficeControllerTest : AbstractWebTest() {
     }
 
     @Test
-    fun deleteOfficeById_DeletesOfficeWithId1() {
-        logInAs("test-staff-01")
-        val mvcResult = mvc.perform(MockMvcRequestBuilders.delete(URI_DELETE_OFFICE_BY_ID + 1)).andReturn()
+    fun deleteOfficeById_DeletesOfficeWithId2() {
+        logInAs("test-staff-03")
+        val mvcResult = mvc.perform(MockMvcRequestBuilders.delete(URI_DELETE_OFFICE_BY_ID + 2)).andReturn()
         val status = mvcResult.response.status
         assertEquals(200, status)
     }

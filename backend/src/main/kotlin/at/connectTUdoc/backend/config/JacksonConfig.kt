@@ -1,6 +1,7 @@
 package at.connectTUdoc.backend.config
 
 import at.connectTUdoc.backend.helper.MedConnectConstants
+import com.fasterxml.jackson.annotation.Nulls
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -23,6 +24,12 @@ class JacksonConfig {
     @Bean
     fun lowerCaseGetters() = JsonMapperBuilderCustomizer { builder ->
         builder.accessorNaming(DefaultAccessorNamingStrategy.Provider().withFirstCharAcceptance(true, false))
+    }
+
+    /** Refuses lists such as [null], because the code expects real entries. */
+    @Bean
+    fun noNullInLists() = JsonMapperBuilderCustomizer { builder ->
+        builder.changeDefaultNullHandling { it.withContentNulls(Nulls.FAIL) }
     }
 
     @Bean

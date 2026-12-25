@@ -129,7 +129,8 @@ class ChatController(
     @GetMapping("/attachment/{messageid}")
     @Operation(summary = "Get the attachment of a specific message")
     fun getAttachmentToMessage(@PathVariable messageid: Long): ResponseEntity<ByteArray> {
-        val attachment = chatService.findChatMessageById(messageid, currentUid()).chatAttachment!!
+        val attachment = chatService.findChatMessageById(messageid, currentUid()).chatAttachment
+            ?: throw ResourceNotFoundException("Diese Nachricht hat keinen Anhang.")
         val disposition = ContentDisposition.attachment().filename(attachment.fileName!!, Charsets.UTF_8).build()
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())

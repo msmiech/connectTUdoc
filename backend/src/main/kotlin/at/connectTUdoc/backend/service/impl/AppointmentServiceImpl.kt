@@ -11,6 +11,7 @@ import at.connectTUdoc.backend.model.Appointment
 import at.connectTUdoc.backend.model.DayType
 import at.connectTUdoc.backend.model.Office
 import at.connectTUdoc.backend.model.Patient
+import at.connectTUdoc.backend.model.TimeSlot
 import at.connectTUdoc.backend.service.AppointmentService
 import at.connectTUdoc.backend.service.PatientService
 import java.time.DayOfWeek
@@ -66,24 +67,14 @@ class AppointmentServiceImpl(
     private fun availableAppointments(office: Office, day: LocalDate): List<Appointment> {
         val taken = appointmentRepository.findAppointmentsByOfficeAndAppointmentBeginBetween(office, day.atStartOfDay(), day.plusDays(1).atStartOfDay())
         return timeSlotBeginnings(office, day.dayOfWeek.toDayType()).mapNotNull { slot ->
-            val begin = day.atTime(slot)
-            val end = day.atTime(slot.plusMinutes(30))
-            if (taken.any { it.overlaps(begin, end) }) null
+            val wanted = TimeSlot(day.atTime(slot), day.atTime(slot.plusMinutes(30)))
+            if (taken.any { it.timeSlot().overlaps(wanted) }) null
             else Appointment().apply {
-                appointmentBegin = begin
-                appointmentEnd = end
+                appointmentBegin = wanted.begin
+                appointmentEnd = wanted.end
                 this.office = office
             }
         }
-    }
-
-    private fun Appointment.overlaps(begin: LocalDateTime, end: LocalDateTime): Boolean {
-        val takenBegin = appointmentBegin!!
-        val takenEnd = appointmentEnd!!
-        return takenBegin.isAfter(begin) && takenBegin.isBefore(end) ||
-                takenEnd.isAfter(begin) && takenEnd.isBefore(end) ||
-                takenBegin.isBefore(begin) && takenEnd.isAfter(end) ||
-                takenBegin.isEqual(begin) || takenEnd.isEqual(end)
     }
 
     /** Only takes IDs, the time and a name from the caller. Everything else comes from the login and the database. */

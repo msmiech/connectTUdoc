@@ -93,7 +93,7 @@ private val ACCESS = listOf(
 
     access("POST /office", LOGGED_IN - ALL_STAFF, body = """{"name":"New"}"""), // staff already has an office
     access("PUT /office", ONLY_DOCTOR, body = """{"id":1,"name":"New"}"""),
-    access("DELETE /office/{id}", ONLY_DOCTOR, "/office/1"),
+    access("DELETE /office/{id}", setOf(User.DOCTOR_ELSEWHERE), "/office/2"), // their office, because office 1 has chats
     access("GET /office/{id}/patients/unconfirmed", STAFF, "/office/1/patients/unconfirmed"),
     access("DELETE /office/{officeid}/patient/{patientid}", STAFF, "/office/1/patient/1"),
     access("PUT /office/{officeid}/patient/{patientid}", STAFF, "/office/1/patient/1", CODE)

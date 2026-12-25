@@ -1,0 +1,26 @@
+package at.connectTUdoc.backend.config
+
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.core.NestedExceptionUtils.getMostSpecificCause
+import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.RestControllerAdvice
+import java.sql.SQLException
+
+/** SQL standard, class 22: the data does not fit, for example because a text is too long. */
+private const val DATA_EXCEPTION = "22"
+
+/** Only the database knows some limits. If a request breaks them, the caller has to change the request. */
+@RestControllerAdvice
+class InvalidDataHandler {
+
+    @ExceptionHandler
+    fun handle(e: DataIntegrityViolationException, response: HttpServletResponse) {
+        val state = (getMostSpecificCause(e) as? SQLException)?.sqlState.orEmpty()
+        if (!state.startsWith(DATA_EXCEPTION)) {
+            throw e // something else is wrong
+        }
+        response.sendError(HttpStatus.BAD_REQUEST.value(), "Ein Text ist zu lang oder enthält ungültige Zeichen.")
+    }
+}

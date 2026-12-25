@@ -19,8 +19,5 @@ class ChatAttachmentDTO {
 
     override fun hashCode(): Int = Objects.hash(fileName, fileType)
 
-    fun validate() {
-        check(fileContent?.isNotEmpty() == true) { "Empty file attached" }
-        check(!fileName.isNullOrEmpty()) { "File name was empty" }
-    }
+    fun hasNameAndContent(): Boolean = !fileName.isNullOrEmpty() && fileContent?.isNotEmpty() == true
 }

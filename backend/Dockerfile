@@ -1,15 +1,15 @@
-FROM maven:3.9-eclipse-temurin-25
-LABEL maintainer="ws18_ase_qse_03"
-WORKDIR /
+FROM maven:3.9-eclipse-temurin-25 AS build
+WORKDIR /build
+COPY pom.xml .
+RUN mvn --batch-mode --quiet dependency:go-offline
+COPY src src
+# The tests need Docker themselves, so CI runs them
+RUN mvn --batch-mode --quiet package -DskipTests
 
-COPY pom.xml /pom.xml
-RUN mvn verify clean --fail-never
-
-COPY src /src
-# Skipping tests for docker because no db available at build time
-RUN mvn package -DskipTests
-# HTTP port
-EXPOSE 9100
-# HTTPS port
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+RUN useradd --system app && mkdir attachments && chown app attachments
+COPY --from=build /build/target/Backend.jar .
+USER app
 EXPOSE 8443
-CMD ["java", "-jar","target/Backend.jar"]
+CMD ["java", "-jar", "Backend.jar"]

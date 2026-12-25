@@ -1,0 +1,29 @@
+name: Demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  demo: # QR-05
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start the demo
+        run: docker compose up --detach --wait
+      - name: Log in and try the permissions
+        run: sh scripts/demo.sh
+      - name: Show the logs
+        if: failure()
+        run: docker compose logs

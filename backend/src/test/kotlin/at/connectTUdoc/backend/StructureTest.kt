@@ -23,9 +23,7 @@ private val STILL_WITH_FRAMEWORK = setOf(
     "AppointmentRepository", "ChatMessageRepository", "ChatThreadRepository", "MedicalWorkerRepository", "MedicineRepository",
     "OfficeRepository", "PatientRepository", "RegistrationCodeRepository", "SpecialityRepository",
     // Use cases
-    "AppointmentServiceImpl", "ChatServiceImpl", "MedicalWorkerServiceImpl", "MedicineServiceImpl", "OfficeServiceImpl", "PatientServiceImpl",
-    // Login, files, notifications and HTTP answers
-    "CurrentUserKt", "FileStorageService", "FirebaseService", "MyFileNotFoundException", "ResourceNotFoundException", "UserNotAuthenticatedException"
+    "AppointmentServiceImpl", "ChatServiceImpl", "MedicalWorkerServiceImpl", "MedicineServiceImpl", "OfficeServiceImpl", "PatientServiceImpl"
 )
 
 /** QR-04: the rules (domain) and use cases (application) do not know how they are called and stored (adapter). */

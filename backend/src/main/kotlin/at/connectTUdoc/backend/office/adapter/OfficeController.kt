@@ -1,7 +1,7 @@
 package at.connectTUdoc.backend.office.adapter
 
-import at.connectTUdoc.backend.common.application.FirebaseService
-import at.connectTUdoc.backend.common.application.currentUid
+import at.connectTUdoc.backend.common.adapter.currentUid
+import at.connectTUdoc.backend.common.application.NotificationService
 import at.connectTUdoc.backend.office.application.MedicalWorkerService
 import at.connectTUdoc.backend.office.application.OfficeDTO
 import at.connectTUdoc.backend.office.application.OfficeService
@@ -28,7 +28,7 @@ class OfficeController(
     private val officeService: OfficeService,
     private val medicalWorkerService: MedicalWorkerService,
     private val patientService: PatientService,
-    private val firebaseService: FirebaseService
+    private val notificationService: NotificationService
 ) {
 
     @GetMapping
@@ -95,7 +95,7 @@ class OfficeController(
     @PostMapping("/subscribe")
     @Operation(summary = "Subscribes to notifications")
     fun subscribe(@RequestBody registrationToken: String): Boolean {
-        firebaseService.subscribeToTopic(registrationToken, "office-${getOfficeByMedicalWorkerLoggedIn().id}")
+        notificationService.subscribeToTopic(registrationToken, "office-${getOfficeByMedicalWorkerLoggedIn().id}")
         return true
     }
 

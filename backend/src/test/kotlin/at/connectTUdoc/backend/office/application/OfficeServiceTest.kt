@@ -88,7 +88,7 @@ class OfficeServiceTest {
             .willReturn(offices)
 
         given(officeRepository.findOfficesByName(""))
-            .willThrow(ResourceNotFoundException())
+            .willThrow(ResourceNotFoundException("No such office"))
 
         given(officeRepository.findOfficeByOfficeWorkersContaining(modelMapper.map(medicalWorkerDTO, MedicalWorker::class.java)))
             .willReturn(Optional.of(TestUtilsMedConnect.getSingleOffice()))

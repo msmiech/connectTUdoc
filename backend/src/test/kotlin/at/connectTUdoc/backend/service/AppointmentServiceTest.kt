@@ -3,11 +3,17 @@ package at.connectTUdoc.backend.service
 import at.connectTUdoc.backend.dao.*
 import at.connectTUdoc.backend.exception.ResourceNotFoundException
 import at.connectTUdoc.backend.model.Appointment
+import at.connectTUdoc.backend.model.DayType
+import at.connectTUdoc.backend.model.Office
+import at.connectTUdoc.backend.model.OfficeHour
 import at.connectTUdoc.backend.model.Patient
 import at.connectTUdoc.backend.service.impl.AppointmentServiceImpl
 import at.connectTUdoc.backend.service.impl.PatientServiceImpl
 import at.connectTUdoc.backend.utils.TestUtilsMedConnect
+import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.util.Optional
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -97,5 +103,39 @@ class AppointmentServiceTest {
 
         val appointments = this.appointmentService.getAppointmentBetweenDatesByOffice(5L, "01-02-2017", "15-02-2017", STAFF_UID)
         assertEquals(0, appointments.size)
+    }
+
+    /** FR-02: for some office hours, such as 09:10 to 23:59, the list never ended. */
+    @Test
+    fun getAvailableAppointments_offersHalfHoursInsideAllOfficeHours() {
+        for (closing in listOf(LocalTime.of(23, 59), LocalTime.of(23, 30), LocalTime.of(12, 0))) {
+            for (opening in (0 until 24 * 60 step 10).map { LocalTime.MIN.plusMinutes(it.toLong()) }) {
+                val office = Office().apply { setOfficeHours(mutableListOf(ImpatientOfficeHour(opening, closing))) }
+                given(officeRepository.findById(5L)).willReturn(Optional.of(office))
+
+                val offered = appointmentService.getAvailableAppointmentsByOfficeAndDate(5L, "12-12-2018")
+
+                val minutesOpen = Duration.between(opening, closing).toMinutes()
+                val expected = (0 until minutesOpen / 30).map { LocalDate.of(2018, 12, 12).atTime(opening).plusMinutes(it * 30) }
+                assertEquals(expected, offered.map { it.appointmentBegin }, "$opening to $closing")
+                assertEquals(expected.map { it.plusMinutes(30) }, offered.map { it.appointmentEnd }, "$opening to $closing")
+            }
+        }
+    }
+}
+
+/** Stops an endless loop before it uses up the memory. */
+private class ImpatientOfficeHour(opening: LocalTime, closing: LocalTime) : OfficeHour() {
+    private var reads = 0
+
+    override var endTime: LocalTime? = closing
+        get() {
+            check(++reads < 1000) { "The list of free appointments does not end" }
+            return field
+        }
+
+    init {
+        beginTime = opening
+        daytype = DayType.MITTWOCH
     }
 }

@@ -7,11 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import java.time.LocalDateTime
 
-private const val OVERLAPS = """
-    ((a.appointmentBegin <= :start AND a.appointmentEnd >= :end) OR
-    (a.appointmentBegin >= :start AND a.appointmentEnd <= :end) OR
-    (a.appointmentBegin > :start AND a.appointmentBegin < :end) OR
-    (a.appointmentEnd > :start AND a.appointmentEnd < :end))"""
+/** The same rule as TimeSlot.overlaps */
+private const val OVERLAPS = "a.appointmentBegin < :end AND :start < a.appointmentEnd"
 
 interface AppointmentRepository : JpaRepository<Appointment, Long> {
 

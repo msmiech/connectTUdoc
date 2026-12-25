@@ -31,6 +31,8 @@ class Appointment {
     var appointmentEnd: LocalDateTime? = null
     var patientName: String? = null
 
+    fun timeSlot() = TimeSlot(appointmentBegin!!, appointmentEnd!!)
+
     /** SEC-04: the patient and the staff of the office, nobody else. */
     fun isOpenTo(uid: String): Boolean = patient?.uid == uid || office?.hasStaff(uid) == true
 

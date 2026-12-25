@@ -14,6 +14,7 @@ import at.connectTUdoc.backend.model.Patient
 import at.connectTUdoc.backend.service.AppointmentService
 import at.connectTUdoc.backend.service.PatientService
 import java.time.DayOfWeek
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -54,18 +55,13 @@ class AppointmentServiceImpl(
         return modelMapper.mapAll(appointmentRepository.findAppointmentsByPatient(modelMapper.mapTo<Patient>(patient), currentMinute()))
     }
 
-    private fun timeSlotBeginnings(office: Office, dayType: DayType): List<LocalTime> {
-        val beginnings = mutableListOf<LocalTime>()
-        for (hours in office.getOfficehours()!!.filter { it.daytype == dayType }) {
-            var begin = hours.beginTime!!
-            beginnings += begin
-            while (begin.plusMinutes(59).isBefore(hours.endTime)) {
-                begin = begin.plusMinutes(30)
-                beginnings += begin
-            }
+    /** Every half hour that fits into the office hours. Counts them first, because adding to a [LocalTime] starts again at midnight. */
+    private fun timeSlotBeginnings(office: Office, dayType: DayType): List<LocalTime> =
+        office.getOfficehours()!!.filter { it.daytype == dayType }.flatMap { hours ->
+            val begin = hours.beginTime!!
+            val minutesOpen = Duration.between(begin, hours.endTime!!).toMinutes()
+            (0 until minutesOpen / 30).map { begin.plusMinutes(it * 30) }
         }
-        return beginnings
-    }
 
     private fun availableAppointments(office: Office, day: LocalDate): List<Appointment> {
         val taken = appointmentRepository.findAppointmentsByOfficeAndAppointmentBeginBetween(office, day.atStartOfDay(), day.plusDays(1).atStartOfDay())
@@ -167,7 +163,7 @@ class AppointmentServiceImpl(
         }
 
     private fun Office.isOpen(begin: LocalDateTime, end: LocalDateTime): Boolean =
-        begin.dayOfWeek == end.dayOfWeek && getOfficehours()!!.any {
+        begin.toLocalDate() == end.toLocalDate() && getOfficehours()!!.any {
             it.daytype == begin.dayOfWeek.toDayType() &&
                     !it.beginTime!!.isAfter(begin.toLocalTime()) &&
                     !it.endTime!!.isBefore(end.toLocalTime())

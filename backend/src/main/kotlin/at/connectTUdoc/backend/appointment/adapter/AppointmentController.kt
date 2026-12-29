@@ -2,8 +2,8 @@ package at.connectTUdoc.backend.appointment.adapter
 
 import at.connectTUdoc.backend.appointment.application.AppointmentDTO
 import at.connectTUdoc.backend.appointment.application.AppointmentService
-import at.connectTUdoc.backend.common.application.currentUid
-import at.connectTUdoc.backend.common.application.currentUser
+import at.connectTUdoc.backend.common.adapter.currentUid
+import at.connectTUdoc.backend.common.adapter.currentUser
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.web.bind.annotation.CrossOrigin
@@ -30,7 +30,7 @@ class AppointmentController(private val appointmentService: AppointmentService) 
 
     @GetMapping("/patient")
     @Operation(summary = "Get a list of all appointments of the the currently logged in user")
-    fun getAllAppointmentsOfPatient(): List<AppointmentDTO> = appointmentService.getAllAppointmentsOfLoggedInUser()
+    fun getAllAppointmentsOfPatient(): List<AppointmentDTO> = appointmentService.getAllAppointmentsOfUser(currentUser())
 
     @PostMapping
     @Operation(summary = "Create a new appointment")

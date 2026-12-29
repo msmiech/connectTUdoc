@@ -4,13 +4,10 @@ import at.connectTUdoc.backend.chat.application.FileStorageException
 import at.connectTUdoc.backend.chat.application.FileStorageService
 import at.connectTUdoc.backend.chat.application.MyFileNotFoundException
 import java.io.IOException
-import java.net.MalformedURLException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.StandardOpenOption
-import org.springframework.core.io.Resource
-import org.springframework.core.io.UrlResource
 import org.springframework.stereotype.Service
 
 /**
@@ -47,15 +44,11 @@ class FileStorageServiceImpl(properties: FileStorageProperties) : FileStorageSer
         return file
     }
 
-    override fun loadFileAsResource(fileName: String): Resource {
-        val resource = try {
-            UrlResource(resolve(fileName).toUri())
-        } catch (e: MalformedURLException) {
-            throw MyFileNotFoundException("Datei nicht gefunden: $fileName", e)
+    override fun findFile(path: String): Path {
+        val file = resolve(path)
+        if (!Files.exists(file)) {
+            throw MyFileNotFoundException("Datei nicht gefunden: $path")
         }
-        if (!resource.exists()) {
-            throw MyFileNotFoundException("Datei nicht gefunden: $fileName")
-        }
-        return resource
+        return file
     }
 }

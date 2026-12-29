@@ -5,7 +5,6 @@ import at.connectTUdoc.backend.appointment.domain.InvalidAppointmentException
 import at.connectTUdoc.backend.appointment.domain.TimeSlot
 import at.connectTUdoc.backend.common.application.CurrentUser
 import at.connectTUdoc.backend.common.application.ResourceNotFoundException
-import at.connectTUdoc.backend.common.application.currentUser
 import at.connectTUdoc.backend.common.application.mapAll
 import at.connectTUdoc.backend.common.application.mapTo
 import at.connectTUdoc.backend.office.application.OfficeRepository
@@ -58,8 +57,8 @@ class AppointmentServiceImpl(
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Das Datum muss das Format TT-MM-JJJJ haben.", e)
         }
 
-    override fun getAllAppointmentsOfLoggedInUser(): List<AppointmentDTO> {
-        val patient = patientService.retrieveCurrentPatient(currentUser())
+    override fun getAllAppointmentsOfUser(user: CurrentUser): List<AppointmentDTO> {
+        val patient = patientService.retrieveCurrentPatient(user)
         return modelMapper.mapAll(appointmentRepository.findAppointmentsByPatient(modelMapper.mapTo<Patient>(patient), currentMinute()))
     }
 

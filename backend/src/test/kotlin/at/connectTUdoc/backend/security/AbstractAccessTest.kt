@@ -1,7 +1,7 @@
 package at.connectTUdoc.backend.security
 
 import at.connectTUdoc.backend.BackendApplication
-import at.connectTUdoc.backend.common.application.FirebaseService
+import at.connectTUdoc.backend.common.application.NotificationService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.assertAll
@@ -35,7 +35,7 @@ abstract class AbstractAccessTest {
     private lateinit var context: WebApplicationContext
 
     @MockitoBean
-    private lateinit var firebase: FirebaseService
+    private lateinit var firebase: NotificationService
     private lateinit var mvc: MockMvc
 
     @BeforeEach

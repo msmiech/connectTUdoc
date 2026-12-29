@@ -9,6 +9,7 @@ import at.connectTUdoc.backend.common.application.mapTo
 import at.connectTUdoc.backend.office.application.OfficeDTO
 import at.connectTUdoc.backend.patient.application.PatientDTO
 import java.io.IOException
+import java.nio.file.Files
 import java.time.LocalDateTime
 import java.util.UUID
 import org.modelmapper.ModelMapper
@@ -61,12 +62,12 @@ class ChatServiceImpl(
         val dto = modelMapper.mapTo<ChatMessageDTO>(chatMessage)
         val path = chatMessage.chatAttachment
         if (!path.isNullOrEmpty()) {
-            val file = fileStorageService.loadFileAsResource(path)
+            val file = fileStorageService.findFile(path)
             dto.chatAttachment = ChatAttachmentDTO().apply {
                 fileName = chatMessage.attachmentName
                 fileType = fileName?.takeIf { '.' in it }?.substringAfter('.')
                 if (withContent) {
-                    fileContent = file.contentAsByteArray
+                    fileContent = Files.readAllBytes(file)
                 }
             }
         }

@@ -13,7 +13,7 @@ interface AppointmentService {
     fun getAvailableAppointmentsByOfficeAndDate(officeId: Long, date: String): List<AppointmentDTO>
 
     /** Only appointments that have not begun yet. */
-    fun getAllAppointmentsOfLoggedInUser(): List<AppointmentDTO>
+    fun getAllAppointmentsOfUser(user: CurrentUser): List<AppointmentDTO>
 
     /**
      * Always adds a new appointment. Staff book for patients of their office, or by name for people without an account.

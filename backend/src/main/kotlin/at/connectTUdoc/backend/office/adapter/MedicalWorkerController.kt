@@ -1,6 +1,6 @@
 package at.connectTUdoc.backend.office.adapter
 
-import at.connectTUdoc.backend.common.application.currentUid
+import at.connectTUdoc.backend.common.adapter.currentUid
 import at.connectTUdoc.backend.office.application.MedicalWorkerDTO
 import at.connectTUdoc.backend.office.application.MedicalWorkerService
 import io.swagger.v3.oas.annotations.Operation

@@ -1,6 +1,6 @@
 package at.connectTUdoc.backend.medicine.adapter
 
-import at.connectTUdoc.backend.common.application.FirebaseService
+import at.connectTUdoc.backend.common.application.NotificationService
 import at.connectTUdoc.backend.utils.AbstractWebTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -23,7 +23,7 @@ class MedicineControllerTest : AbstractWebTest() {
     private lateinit var securityContext: SecurityContext
 
     @MockitoBean
-    private lateinit var firebaseService: FirebaseService
+    private lateinit var notificationService: NotificationService
 
     @Test
     fun findMedicineById_ThrowsResourceNotFoundException() {

@@ -27,5 +27,16 @@ Option 3. The features are `appointment`, `chat`, `medicine`, `office` and `pati
 ## Consequences
 
 - Everything about a feature is in one place.
-- 33 classes in `domain` and `application` still use Spring, JPA or Firebase. The test lists them. A new one fails the test, and so does a listed class that no longer needs a framework, so the list can only get shorter. Until it is empty, QR-04 stays open.
+- `StructureTest` lists the classes in `domain` and `application` that still use Spring or JPA. A new one fails the test, and so does a listed class that no longer needs a framework, so the list can only get shorter.
+- Firebase, the place where files are stored, the login token and the HTTP status of most errors are only known to adapters.
 - The features still use each other in both directions, for example offices and appointments. The test does not check this.
+
+## What we leave open
+
+27 classes stay on the list for now, so QR-04 stays open:
+
+- 12 database classes that also contain rules, such as `ChatThread.roleOf`. Without JPA, each would need a second class and code that copies between them. That is a lot of code for a backend of this size. The rules in them are plain functions and can be tested without a database.
+- 9 interfaces with queries. Spring Data writes the code for them.
+- 6 use cases. They use Spring for transactions, for finding each other and for some error answers.
+
+It is worth splitting a class once its rules and its tables change for different reasons.

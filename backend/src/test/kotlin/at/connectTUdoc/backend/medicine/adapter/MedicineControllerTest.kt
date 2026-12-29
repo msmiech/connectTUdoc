@@ -12,7 +12,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 private const val URI_MEDICINE = "/medicine"
 
 /**
- * This class hold the controller tests
+ * FR-08: a medicine can be looked up by its ID.
  */
 class MedicineControllerTest : AbstractWebTest() {
 

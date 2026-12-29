@@ -5,7 +5,7 @@ Entries are written when a release is prepared. Until then, see the merged pull 
 
 ## 1.0.0 - 2026-12-29
 
-The first release. It compares with the state of the course project in March 2019, which did not compile. Numbers in brackets are pull requests.
+The first release. It compares with the state of the course project in March 2019. Numbers in brackets are pull requests.
 
 ### Added
 
@@ -27,7 +27,6 @@ The first release. It compares with the state of the course project in March 201
 - Nobody can book a time twice, not even at the same moment (#66).
 - Unusual opening hours and appointments over several days no longer block an office or the backend (#69).
 - Odd requests get a fitting answer instead of an error of the backend (#73).
-- The project compiles again (#15).
 
 ### Security
 

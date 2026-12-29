@@ -3,6 +3,7 @@ name: Backend
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -38,3 +39,33 @@ jobs:
           name: test-reports
           path: backend/target/surefire-reports
           if-no-files-found: ignore
+      - name: Keep the list of components
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: components
+          path: backend/target/classes/META-INF/sbom/application.cdx.json
+          if-no-files-found: error
+
+  draft: # a person checks and publishes it
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ci-files
+      - name: Prepare the files
+        run: sh scripts/release_files.sh "$GITHUB_REF_NAME" ci-files release
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag
+          --title "$GITHUB_REF_NAME" --notes-file release/notes.md release/files/*

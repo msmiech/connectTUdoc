@@ -5,7 +5,7 @@
 
     <groupId>at.ws18_ase_qse_03</groupId>
     <artifactId>connectTUdoc_backend</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>1.0.0</version>
     <packaging>jar</packaging>
 
     <name>connectTUdoc_backend</name>
@@ -154,7 +154,11 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
-            <!-- Kotlin and Java side by side until everything is converted. Kotlin compiles first. -->
+            <!-- Writes the list of all components (SBOM) to META-INF/sbom. Set up by Spring Boot. -->
+            <plugin>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+            </plugin>
             <plugin>
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-maven-plugin</artifactId>

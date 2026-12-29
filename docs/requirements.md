@@ -5,7 +5,6 @@ IDs are stable: they are never reused or renumbered.
 **Source:** *README* means the README of 2019. *Code* means derived from what the 2019 code does. *2026* means added during the refresh.
 
 **Status:**
-- *2019*: code from 2019 exists, not fully checked since
 - *open*: missing or known to be incomplete
 - *done*: implemented, with a test or CI check that names the ID
 - *retired*: belonged to the archived web or Android client
@@ -22,7 +21,7 @@ IDs are stable: they are never reused or renumbered.
 | FR-06 | Files can be attached to messages. | README | done |
 | FR-07 | The other side is notified about a new message. | Code | done |
 | FR-08 | A medicine can be looked up by its ID. | Code | done |
-| FR-09 | Messages shown to users are in German. | README | 2019 |
+| FR-09 | Messages shown to users are in German. | README | done |
 | FR-10 | Patient and doctor can hold a video call. | README | retired |
 | FR-11 | The app recognises medication with the camera. | README | retired |
 

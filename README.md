@@ -1,8 +1,8 @@
 # connectTUdoc
 
-A prototype that connects patients and doctors' offices: office search, appointments, chat and patient registration. It started as a course project at TU Wien in winter 2018/19. Since December 2026, the backend is being refreshed step by step.
+A prototype that connects patients and doctors' offices: office search, appointments, chat and patient registration. It started as a course project at TU Wien in winter 2018/19. In December 2026, the backend was refreshed step by step.
 
-> **Status: refresh in progress.** The backend is now Kotlin on current versions, and its tests run in CI. Login and permissions are in place and tested.
+> **Status:** version 1.0.0 of the backend. The [changelog](CHANGELOG.md) says what changed since 2019.
 
 This is a prototype for learning and demonstration. Do not use it for real patient data.
 
@@ -84,12 +84,15 @@ For everyone else, a chat or an appointment does not exist. [One test](backend/s
 ## Known limits
 
 - Chat encryption, video calls and the medication scan were part of the clients and are archived with them. The backend stores the message text it receives.
+- Login and notifications were never tested with a real Firebase project. The tests and the demo use their own login server.
+- The API offers no way to delete the data of a patient.
+- Rules and use cases still depend on Spring and JPA in 27 classes. [Why](docs/adr/0008-sort-the-code-by-feature.md)
 
 ## Who built what
 
 **2018/19:** a team of five. My part was the backend features (appointments, offices, chat storage, patient registration) and the web client. Teammates built the original login, the Android app and the deployment.
 
-**Since December 2026:** the refresh is my work, done with AI assistance (Claude). AI writes most of the code and text. I decide on direction and design, and I review every pull request before it is merged. Each pull request says what AI did.
+**December 2026:** the refresh is my work, done with AI assistance (Claude). AI writes most of the code and text. I decide on direction and design, and I review every pull request before it is merged. Each pull request says what AI did.
 
 There is no licence yet, because that needs the consent of the whole team. Until then, all rights stay with the authors.
 

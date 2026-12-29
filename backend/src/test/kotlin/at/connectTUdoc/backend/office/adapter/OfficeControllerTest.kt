@@ -41,7 +41,7 @@ private const val UID_FOR_PATIENT_WITH_ID_3 = "test-patient-03"
 private const val UID_FOR_MEDICALWORKER_WITH_ID_1 = "test-staff-01"
 
 /**
- * This class contains the office controller web testing cases
+ * This class contains the office controller web testing cases, such as searching offices (FR-01) and joining one (FR-04)
  */
 class OfficeControllerTest : AbstractWebTest() {
 

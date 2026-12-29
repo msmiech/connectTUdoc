@@ -14,14 +14,14 @@ IDs are stable: they are never reused or renumbered.
 
 | ID | Requirement | Source | Status |
 |---|---|---|---|
-| FR-01 | Anyone can search offices by name, speciality or doctor. | Code | 2019 |
-| FR-02 | Anyone can see the free appointments of an office on a given day. | Code | 2019 |
-| FR-03 | Appointments can be booked, moved and cancelled. They lie in the future, inside office hours, and do not overlap in the same office. | README, code | 2019 |
-| FR-04 | A patient joins an office by giving its staff a registration code. | Code | 2019 |
-| FR-05 | A patient and an office exchange messages in one chat thread. | README | 2019 |
-| FR-06 | Files can be attached to messages. | README | 2019 |
-| FR-07 | The other side is notified about a new message. | Code | 2019 |
-| FR-08 | A medicine can be looked up by its ID. | Code | 2019 |
+| FR-01 | Anyone can search offices by name, speciality or doctor. | Code | done |
+| FR-02 | Anyone can see the free appointments of an office on a given day. | Code | done |
+| FR-03 | Appointments can be booked, moved and cancelled. They lie in the future, inside office hours, and do not overlap in the same office. | README, code | done |
+| FR-04 | A patient joins an office by giving its staff a registration code. | Code | done |
+| FR-05 | A patient and an office exchange messages in one chat thread. | README | done |
+| FR-06 | Files can be attached to messages. | README | done |
+| FR-07 | The other side is notified about a new message. | Code | done |
+| FR-08 | A medicine can be looked up by its ID. | Code | done |
 | FR-09 | Messages shown to users are in German. | README | 2019 |
 | FR-10 | Patient and doctor can hold a video call. | README | retired |
 | FR-11 | The app recognises medication with the camera. | README | retired |
@@ -37,7 +37,7 @@ IDs are stable: they are never reused or renumbered.
 | SEC-05 | Only doctors of an office can change that office and its staff. | 2026 | done |
 | SEC-06 | Registration codes cannot be guessed in practice. | 2026 | done |
 | SEC-07 | The repository contains no credentials and no real personal data. | 2026 | done |
-| SEC-08 | The API is only reachable over HTTPS. | Code | 2019 |
+| SEC-08 | The API is only reachable over HTTPS. | Code | done |
 
 ## Quality
 

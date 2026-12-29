@@ -18,7 +18,7 @@ import java.util.concurrent.Executors
 private const val PATIENT = "test-patient-03"
 private const val STAFF = "test-staff-05"
 
-/** SEC-06: nobody can register a patient by guessing the code. */
+/** FR-04, SEC-06: a code registers a patient, and nobody can do that by guessing it. */
 class RegistrationCodeTest : AbstractAccessTest() {
 
     @Autowired

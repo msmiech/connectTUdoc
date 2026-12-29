@@ -25,7 +25,7 @@ private const val MISSING = 9999L
 
 /**
  * Sends requests as different users through the real security filter chain.
- * Only the external authority and the notifications of Firebase are replaced.
+ * Only the external authority and the notifications are replaced.
  */
 @SpringBootTest(classes = [BackendApplication::class])
 @Transactional
@@ -35,7 +35,7 @@ abstract class AbstractAccessTest {
     private lateinit var context: WebApplicationContext
 
     @MockitoBean
-    private lateinit var firebase: NotificationService
+    protected lateinit var notifications: NotificationService
     private lateinit var mvc: MockMvc
 
     @BeforeEach
